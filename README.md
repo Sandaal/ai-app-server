@@ -87,7 +87,7 @@ sh install.sh
 docker run -d -p 8080:8080 -v aiapp-data:/data -e OPENAI_API_KEY=sk-... ghcr.io/sandaal/aiapp-server:latest
 ```
 
-Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The VS Code extension is in each [release](https://github.com/Sandaal/ai-app-server/releases/latest) and on [Open VSX](https://open-vsx.org/extension/sandaal/aiapp-vscode).
+Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The VS Code extension is on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=sandaal.aiapp-vscode), on [Open VSX](https://open-vsx.org/extension/sandaal/aiapp-vscode) and in each [release](https://github.com/Sandaal/ai-app-server/releases/latest).
 
 **Next:** the [10-minute quickstart](https://sandaal.github.io/ai-app-server/get-started/quickstart/).
 
