@@ -1,0 +1,11 @@
+# The model gateway: agents ask for prime-chat; the benchmark's model server answers.
+model_list:
+  - model_name: prime-chat
+    litellm_params:
+      model: openai/prime-chat
+      api_base: http://aiapp-bench-model:9100/v1
+      api_key: none
+litellm_settings:
+  drop_params: true
+general_settings:
+  master_key: sk-bench

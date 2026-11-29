@@ -42,6 +42,7 @@ Every push runs the full test suite with the race detector on Linux. Release tag
 | Web pages and components | Browser tests (Playwright) |
 | The agent mesh (v4.0.0) | End-to-end tests with real workers: permissions, limits and approvals, untrusted input, the kill switch, events and A2A |
 | The Prime Health showcase (v4.0.0): nine agents, five scenarios, the attacks | End to end with a scripted model, and with Azure OpenAI `gpt-5.4-mini`, including free-form chat |
+| The agent mesh against the usual stack (v4.0.0) | [Benchmark](build/mesh-benchmark.md) on an Azure D8s_v6 VM: the same 36 checks and a load test on both builds |
 | A2A (v4.0.0) | The official A2A Python SDK (`a2a-sdk` 1.3.1) as the client |
 
 ## Tested against fakes

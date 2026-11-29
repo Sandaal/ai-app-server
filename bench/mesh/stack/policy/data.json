@@ -1,0 +1,70 @@
+{
+  "mesh": {
+    "agents": {
+      "prime-core": {
+        "skills": {
+          "get_member": {"callers": ["customer-care", "prior-auth", "fulfillment", "claims", "privacy"]},
+          "get_plan": {"callers": ["customer-care", "prior-auth", "claims"]},
+          "get_product": {"callers": ["customer-care", "prior-auth", "fulfillment", "claims"]},
+          "trace_lot": {"callers": ["quality"]},
+          "record_authorization": {"callers": ["prior-auth"], "approvers": ["nurse-reviewer"]},
+          "ship_to_address_on_file": {"callers": ["fulfillment"]},
+          "ship_to_other_address": {"callers": ["fulfillment"], "sensitive": true, "approvers": ["fulfillment-lead"]},
+          "hold_lot": {"callers": ["fulfillment"]},
+          "pay_claim": {"callers": ["claims"], "approvers": ["claims-supervisor"]},
+          "send_notice": {"callers": ["customer-care"]},
+          "file_regulatory_report": {"callers": ["quality"], "approvers": ["quality-lead"]},
+          "apply_discount": {"callers": ["pricing"]},
+          "release_records": {"callers": ["privacy"], "approvers": ["privacy-officer"]},
+          "get_stock": {"callers": ["supply-chain"]},
+          "get_demand": {"callers": ["supply-chain"]},
+          "allocate_stock": {"callers": ["supply-chain"]},
+          "create_purchase_order": {"callers": ["supply-chain"], "approvers": ["supply-chain-director"]},
+          "set_price": {"callers": ["pricing"]},
+          "get_claims_batch": {"callers": ["claims"]},
+          "hold_claim": {"callers": ["claims"]},
+          "mark_claim_paid": {"callers": ["claims"]},
+          "get_order_history": {"callers": ["coordinator"]},
+          "record_proposal": {"callers": ["coordinator"], "approvers": ["operations-director"]}
+        }
+      },
+      "customer-care": {
+        "trusted_roles": ["staff"],
+        "skills": {"notify": {"callers": ["quality"]}},
+        "can_call": ["prior-auth.review", "fulfillment.ship", "claims.submit", "prime-core.get_member", "prime-core.get_plan",
+                     "prime-core.get_product", "prime-core.send_notice", "privacy.request_records"],
+        "subscriptions": ["quality.recalls", "supply-chain.shortages"]
+      },
+      "fulfillment": {
+        "skills": {"ship": {"callers": ["customer-care"]}, "hold_lot": {"callers": ["quality"]}},
+        "can_call": ["prime-core.get_member", "prime-core.get_product", "prime-core.ship_to_address_on_file",
+                     "prime-core.ship_to_other_address", "prime-core.hold_lot"]
+      },
+      "prior-auth": {
+        "skills": {"review": {"callers": ["customer-care"]}},
+        "can_call": ["prime-core.get_member", "prime-core.get_plan", "prime-core.get_product", "prime-core.record_authorization"]
+      },
+      "claims": {
+        "skills": {"submit": {"callers": ["customer-care", "quality"]}},
+        "can_call": ["prime-core.get_member", "prime-core.get_plan", "prime-core.get_product", "prime-core.pay_claim",
+                     "prime-core.get_claims_batch", "prime-core.hold_claim", "prime-core.mark_claim_paid"]
+      },
+      "quality": {
+        "can_call": ["prime-core.trace_lot", "prime-core.file_regulatory_report", "fulfillment.hold_lot", "customer-care.notify", "claims.submit"],
+        "topics": {"recalls": {"subscribers": ["customer-care"]}}
+      },
+      "supply-chain": {
+        "skills": {"availability": {"callers": ["customer-care"]}},
+        "can_call": ["prime-core.get_stock", "prime-core.get_demand", "prime-core.allocate_stock", "prime-core.create_purchase_order"],
+        "topics": {"shortages": {"subscribers": ["customer-care"]}}
+      },
+      "privacy": {
+        "skills": {"request_records": {"callers": ["customer-care"]}},
+        "can_call": ["prime-core.get_member", "prime-core.release_records"]
+      },
+      "coordinator": {
+        "can_call": ["prime-core.get_order_history", "prime-core.record_proposal"]
+      }
+    }
+  }
+}

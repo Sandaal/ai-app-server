@@ -15,6 +15,7 @@ from pathlib import Path
 from aiapp import app
 
 SEED = json.loads((Path(__file__).parent / "data" / "seed.json").read_text())
+KEEP = 1000  # records kept per list: a demo, not a database (and the benchmark repeats orders)
 
 
 async def _load(name: str, default):
@@ -29,7 +30,7 @@ async def _save(name: str, value) -> None:
 async def _append(name: str, record: dict) -> dict:
     items = await _load(name, [])
     record = {"id": record.get("id") or f"{name[:3].upper()}-{uuid.uuid4().hex[:6]}", "at": int(time.time()), **record}
-    items.append(record)
+    items = items[-(KEEP - 1):] + [record]
     await _save(name, items)
     return record
 

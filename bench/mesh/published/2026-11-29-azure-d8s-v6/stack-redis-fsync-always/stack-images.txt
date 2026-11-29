@@ -1,0 +1,6 @@
+aiapp-bench-agent:latest 83992337
+apache/kafka:3.9.1 203633895
+redis:7.4-alpine 16432706
+openpolicyagent/opa:1.10.1 36051353
+litellm/litellm:main-stable 707835944
+nginx:1.29-alpine 26013346

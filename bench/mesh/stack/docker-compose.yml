@@ -1,0 +1,75 @@
+# Prime Health on the usual stack: nine agent services (FastAPI, LangGraph),
+# an API gateway (nginx), Kafka for events, Redis for state, approvals and the
+# kill switch, Open Policy Agent for permissions and limits, and LiteLLM as the
+# model gateway. The model itself is the benchmark's (aiapp-bench-model), shared
+# with the AI App Server run. See ../README.md.
+#
+#   MESH_TOKENS=... CONTROLS=on docker compose -p aiapp-bench-stack up -d
+
+x-agent: &agent
+  image: aiapp-bench-agent
+  environment:
+    CONTROLS: ${CONTROLS:-on}
+    MESH_TOKENS: ${MESH_TOKENS:?set by ../run.sh}
+    LLM_KEY: sk-bench
+  volumes:
+    - ./policy:/policy:ro
+    - ../../../apps/prime-health/prime-core/data:/seed:ro
+  depends_on: [redis, kafka, opa, litellm]
+  restart: unless-stopped
+
+services:
+  prime-core:    { <<: *agent, command: [uvicorn, "agents.prime_core:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  customer-care: { <<: *agent, command: [uvicorn, "agents.customer_care:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  fulfillment:   { <<: *agent, command: [uvicorn, "agents.fulfillment:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  prior-auth:    { <<: *agent, command: [uvicorn, "agents.prior_auth:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  claims:        { <<: *agent, command: [uvicorn, "agents.claims:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  quality:       { <<: *agent, command: [uvicorn, "agents.quality:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  supply-chain:  { <<: *agent, command: [uvicorn, "agents.supply_chain:api", --host, 0.0.0.0, --port, "8000", --workers, "2", --no-access-log] }
+  privacy:       { <<: *agent, command: [uvicorn, "agents.privacy:api", --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log] }
+  coordinator:   { <<: *agent, command: [uvicorn, "agents.coordinator:api", --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log] }
+
+  gateway:
+    image: nginx:1.29-alpine
+    volumes: ["./gateway.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on: [prime-core, customer-care, fulfillment, prior-auth, claims, quality, supply-chain, privacy, coordinator]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: [redis-server, --save, "", --appendonly, "yes", --appendfsync, "${REDIS_FSYNC:-everysec}"]
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+    restart: unless-stopped
+
+  opa:
+    image: openpolicyagent/opa:1.10.1
+    command: [run, --server, --addr, ":8181", --log-level, error, /policy]
+    volumes: ["./policy:/policy:ro"]
+    restart: unless-stopped
+
+  litellm:
+    image: litellm/litellm:main-stable
+    command: [--config, /config.yaml, --port, "4000", --num_workers, "2"]
+    volumes: ["./litellm.yaml:/config.yaml:ro"]
+    restart: unless-stopped
+
+networks:
+  default:
+    name: aiapp-bench
+    external: true
