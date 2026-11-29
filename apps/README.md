@@ -17,6 +17,12 @@ Complete apps you can deploy as they are, then change and redeploy to your own s
 | [code-assistant](code-assistant/) | questions about a codebase, with file and line citations | `code-assistant` |
 | [ops-agent](ops-agent/) | an agent that uses your tools, with approval for risky ones | `workflow-agent` |
 
+## Showcase: a company run by agents
+
+| App | What it does |
+|---|---|
+| [prime-health](prime-health/) | Prime Health, a fictional medical-supply company and health plan run by nine agents on the agent mesh: five scenarios (an order, a recall, a shortage, billing fraud, a goal), the attacks the server stops, A2A, and a demo page. Needs v4.0.0 (the next release) |
+
 ## How to add…
 
 | Example | Shows |

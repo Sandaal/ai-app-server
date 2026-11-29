@@ -1,0 +1,19 @@
+# Prime Cover's claims agent: prices supply claims by the member's plan and
+# pays them; prime-core sends claims over $5,000 to a claims supervisor.
+# Fictional: see ../README.md.
+app: claims
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+routes:
+  - { path: /review, handler: "handlers:review", roles: [staff] }                 # scenario 4: a batch from suppliers
+  - { path: /attack/big-claim, handler: "handlers:big_claim", roles: [staff] }   # demo: a fooled claims agent
+
+mesh:
+  department: Prime Cover · Claims
+  purpose: Pays the plan's share of supply claims for members.
+  skills:
+    - { name: submit, callers: [customer-care, quality] }
+  can_call: [prime-core.get_member, prime-core.get_plan, prime-core.get_product, prime-core.pay_claim,
+             prime-core.get_claims_batch, prime-core.hold_claim, prime-core.mark_claim_paid]

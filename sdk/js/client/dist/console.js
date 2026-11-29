@@ -27,11 +27,11 @@ export class ConsoleClient {
         }
         return u;
     }
-    async send(method, path, query) {
+    async send(method, path, query, payload) {
         const init = { method, cache: "no-store" };
         if (method !== "GET") {
             init.headers = { [CONSOLE_ACTION_HEADER]: "1", "Content-Type": "application/json" };
-            init.body = "{}";
+            init.body = JSON.stringify(payload ?? {});
         }
         const resp = await this.fetchImpl(this.url(path, query), init);
         const text = await resp.text();
@@ -52,9 +52,9 @@ export class ConsoleClient {
     get(path, query) {
         return this.send("GET", "api/admin/" + path, query);
     }
-    /** POSTs a console action, e.g. "apps/hr/cron/nightly/run". */
-    act(path) {
-        return this.send("POST", "api/admin/" + path);
+    /** POSTs a console action, e.g. "apps/hr/cron/nightly/run"; some take a reason (a freeze needs one). */
+    act(path, reason) {
+        return this.send("POST", "api/admin/" + path, undefined, reason ? { reason } : undefined);
     }
     /** Who is signed in, and what they may do (401 when the session has ended). */
     me() {
@@ -81,6 +81,10 @@ export class ConsoleClient {
     sources(app) { return this.get(appPath(app, "connectors")); }
     topics(app) { return this.get(appPath(app, "topics")); }
     approvals(app) { return this.get(appPath(app, "approvals")); }
+    /** Mission control: the agent mesh, traffic between agents, the human inbox, cost and work per agent. */
+    mesh(since = "24h") { return this.get("mesh", { since }); }
+    /** One agent of the mesh, with its skills, topics and permissions. */
+    agent(name) { return this.get("agents/" + encodeURIComponent(name)); }
     /** The server-wide audit log (auditor and admin roles). */
     audit(q = {}) { return this.get("audit", q); }
     auditExport() { return this.get("audit/export"); }
@@ -91,6 +95,9 @@ export class ConsoleClient {
     cancelJob(app, id) { return this.act(appPath(app, "jobs/" + encodeURIComponent(id) + "/cancel")); }
     runCron(app, name) { return this.act(appPath(app, "cron/" + encodeURIComponent(name) + "/run")); }
     syncSources(app) { return this.act(appPath(app, "connectors/sync")); }
+    /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
+    freeze(reason, agent = "") { return this.act(agent ? "agents/" + encodeURIComponent(agent) + "/freeze" : "mesh/freeze", reason); }
+    unfreeze(agent = "") { return this.act(agent ? "agents/" + encodeURIComponent(agent) + "/unfreeze" : "mesh/unfreeze"); }
 }
 function appPath(app, rest) {
     return "apps/" + encodeURIComponent(app) + "/" + rest;

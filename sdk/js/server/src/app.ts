@@ -414,6 +414,101 @@ export class Span {
 
 // --- the app ---------------------------------------------------------------
 
+const MESH_REFUSALS = ["not_an_agent", "unknown_agent", "unknown_skill", "not_granted", "not_allowed", "loop", "too_many_hops", "too_many_calls", "approval_required", "unknown_call"];
+
+/** The server refused a call to another agent; `code` says why (not_granted, not_allowed, loop, ...). */
+export class AgentCallRefused extends Error {
+  constructor(readonly code: string, message: string) { super(message); this.name = "AgentCallRefused"; }
+}
+
+/** The call is above the skill's limit: it runs once a person approves it; `callId` is for `app.agents.result`. */
+export class ApprovalPending extends AgentCallRefused {
+  constructor(readonly callId: string, message: string) { super("approval_required", message); this.name = "ApprovalPending"; }
+}
+
+/** A call that was above a limit, as `app.agents.result` returns it. */
+export type MeshCallResult = { state: string; result: unknown; isError: boolean; decidedBy: string; comment: string; agent: string; skill: string };
+
+/** The other agent's skill ran and reported a failure (or a guardrail blocked it). */
+export class AgentSkillError extends Error {
+  constructor(message: string) { super(message); this.name = "AgentSkillError"; }
+}
+
+function meshError(err: unknown): unknown {
+  const msg = (err as Error)?.message ?? "";
+  const i = msg.indexOf(": ");
+  const code = i > 0 ? msg.slice(0, i) : "";
+  if (code === "approval_required") { const rest = msg.slice(i + 2); return new ApprovalPending(rest.split(":")[0], rest); }
+  return MESH_REFUSALS.includes(code) ? new AgentCallRefused(code, msg.slice(i + 2)) : err;
+}
+
+/** A skill of another agent this agent may call. */
+export type MeshSkill = { agent: string; skill: string; department: string; description: string; parameters: Record<string, unknown> };
+
+/**
+ * Calls to other agents in the agent mesh (`mesh:` in ai-app.yaml). The server
+ * checks both sides on every call: this agent's `can_call` and the skill's
+ * `callers`. The other agent sees the caller as `agent:NAME`.
+ */
+export class Agents {
+  /** Skills of other agents this agent may call. */
+  async list(): Promise<MeshSkill[]> {
+    let r: any;
+    try { r = await call("MeshList", {}); } catch (e) { throw meshError(e); }
+    return (r.skills ?? []).map((s: any) => ({ agent: s.agent, skill: s.skill, department: s.department, description: s.description,
+      parameters: JSON.parse(s.parameters_json || "{}") }));
+  }
+
+  /** Runs another agent's skill; returns its result (parsed JSON, or text). */
+  async call(agent: string, skill: string, args: Record<string, unknown> = {}): Promise<unknown> {
+    let r: any;
+    try {
+      r = await call("MeshCall", { invocation_id: invocationId(), agent, skill, arguments_json: JSON.stringify(args) });
+    } catch (e) { throw meshError(e); }
+    if (r.is_error) throw new AgentSkillError(r.content);
+    try { return JSON.parse(r.content); } catch { return r.content; }
+  }
+
+  /** A call that was above a limit: its state (waiting, done, rejected, ...) and its result once it ran. */
+  async result(callId: string): Promise<MeshCallResult> {
+    let r: any;
+    try { r = await call("MeshResult", { call_id: callId }); } catch (e) { throw meshError(e); }
+    let result: unknown = null;
+    if (r.content) { try { result = JSON.parse(r.content); } catch { result = r.content; } }
+    return { state: r.state, result, isError: r.is_error, decidedBy: r.decided_by, comment: r.comment, agent: r.agent, skill: r.skill };
+  }
+
+  /** Sends a message to another agent's route skill (default "ask") and returns its answer as text. */
+  async ask(agent: string, message: string, skill = "ask"): Promise<string> {
+    const r: any = await this.call(agent, skill, { message });
+    if (r && typeof r === "object") for (const k of ["answer", "text", "reply"]) if (typeof r[k] === "string") return r[k];
+    return typeof r === "string" ? r : JSON.stringify(r);
+  }
+
+  /** The skills this agent may call, as tools for `app.models.NAME.run`; names are AGENT__SKILL. */
+  async tools(): Promise<Tool[]> {
+    return (await this.list()).map((s) => ({
+      name: `${s.agent}__${s.skill}`.slice(0, 64),
+      description: `[${s.department}] ${s.description}`.trim(),
+      parameters: Object.keys(s.parameters).length ? s.parameters : { type: "object" },
+      fn: (args: Record<string, unknown>) => this.call(s.agent, s.skill, args),
+    }));
+  }
+
+  /**
+   * Publishes to a mesh topic: `AGENT.TOPIC`, or `TOPIC` for one of this
+   * agent's own (`mesh.topics`). The owner decides who may publish and
+   * subscribe; subscribers see this agent as `req.event.publisher`.
+   */
+  async publish(topic: string, value: unknown, o: { key?: string; headers?: Record<string, string> } = {}): Promise<number> {
+    let r: any;
+    try {
+      r = await call("MeshPublish", { topic, records: [{ key: o.key ?? "", headers: o.headers ?? {}, value: toBytes(value) }] });
+    } catch (e) { throw meshError(e); }
+    return Number(r.first_offset);
+  }
+}
+
 export class App {
   readonly models: Record<string, Model> = new Proxy({} as Record<string, Model>, {
     get: (cache, name: string | symbol) => {
@@ -427,6 +522,7 @@ export class App {
   readonly jobs = new Jobs();
   readonly events = new Events();
   readonly sql = new SQL();
+  readonly agents = new Agents();
 
   /** Declares a tool for app.models.X.run: `app.tool({ name, description, parameters }, fn)`. */
   tool = tool;
@@ -444,6 +540,23 @@ export class App {
 
   /** The app's parsed ai-app.yaml, as the core loaded it. */
   get manifest(): Record<string, any> { return JSON.parse(process.env.AIAPP_MANIFEST || "{}"); }
+
+  /**
+   * Marks this request's work as influenced by untrusted input (an email from
+   * outside, a web page, a customer's file); returns all the reasons so far.
+   * The mark follows calls to other agents, jobs and events; sensitive skills
+   * then wait for a person.
+   */
+  async untrusted(reason: string): Promise<string[]> {
+    const r = await call("Taint", { invocation_id: invocationId(), reason });
+    return r.reasons ?? [];
+  }
+
+  /** Why this request's work is untrusted ([] when it is trusted). */
+  async taint(): Promise<string[]> {
+    const r = await call("Taint", { invocation_id: invocationId() });
+    return r.reasons ?? [];
+  }
 
   /** The app's MCP tools: [{ name, description, parameters }]. */
   async mcpTools(): Promise<{ name: string; description: string; parameters: unknown }[]> {

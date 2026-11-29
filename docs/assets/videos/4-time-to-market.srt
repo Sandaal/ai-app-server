@@ -131,14 +131,14 @@ The VS Code extension creates apps from blueprints, runs tests, deploys and roll
 From idea to production in minutes, on infrastructure you control.
 
 34
-00:02:59,224 --> 00:03:02,488
-That's the end of this four-part series. Thanks for watching.
+00:02:59,224 --> 00:03:04,237
+Next in this series: the agent mesh: a company run by agents, under your rules.
 
 35
-00:03:02,868 --> 00:03:09,823
+00:03:04,617 --> 00:03:11,572
 AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
 
 36
-00:03:10,203 --> 00:03:16,731
+00:03:11,952 --> 00:03:18,480
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
 

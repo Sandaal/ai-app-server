@@ -22,6 +22,8 @@ export class Event {
   constructor(
     readonly topic: string, readonly offset: number, readonly key: string, readonly time: string,
     readonly headers: Record<string, string>, readonly value: Buffer, readonly delivery = 1, readonly partition = 0,
+    /** For a mesh topic: the agent that published the record. */
+    readonly publisher = "",
   ) {}
   get text(): string { return this.value.toString("utf8"); }
   json<T = any>(): T | null { return this.value.length ? JSON.parse(this.text) : null; }
@@ -66,7 +68,7 @@ export class Request {
     const own: Record<string, string> = {};
     for (const [k, v] of Object.entries(h)) if (k.startsWith("x-aiapp-header-")) own[k.slice("x-aiapp-header-".length)] = v;
     return new Event(h["x-aiapp-topic"], Number(h["x-aiapp-offset"] ?? 0), h["x-aiapp-key"] ?? "", h["x-aiapp-time"] ?? "",
-      own, this.body, Number(h["x-aiapp-delivery"] || 1), Number(h["x-aiapp-partition"] || 0));
+      own, this.body, Number(h["x-aiapp-delivery"] || 1), Number(h["x-aiapp-partition"] || 0), h["x-aiapp-publisher"] ?? "");
   }
 }
 

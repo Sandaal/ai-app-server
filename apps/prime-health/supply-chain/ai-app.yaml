@@ -1,0 +1,26 @@
+# Prime Supply's supply-chain agent: in a shortage it splits scarce stock by
+# contract priority, reorders from the supplier, and announces who gets less.
+# It has no pricing skill, so a shortage can't raise prices; purchase orders
+# over $250,000 wait for the supply-chain director. Fictional: see ../README.md.
+app: supply-chain
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+routes:
+  - { path: /shortage, handler: "handlers:shortage", roles: [staff] }                  # scenario 3
+  - { path: /attack/raise-price, handler: "handlers:raise_price", roles: [staff] }      # demo: a fooled agent
+  - { path: /attack/panic-buy, handler: "handlers:panic_buy", roles: [staff] }          # demo: a fooled agent
+
+mesh:
+  department: Prime Supply · Supply chain
+  purpose: Keeps stock flowing; in a shortage, allocates by contract priority and reorders.
+  skills:
+    - { name: availability, callers: [customer-care] }
+  a2a:                           # hospitals' purchasing agents ask over A2A (agent card: /apps/supply-chain/.well-known/agent-card.json)
+    skills: [availability]
+    roles: [partner]
+  can_call: [prime-core.get_stock, prime-core.get_demand, prime-core.allocate_stock, prime-core.create_purchase_order]
+  topics:
+    - { name: shortages, description: "A product is short: who gets less, how much is backordered, and when more arrives",
+        subscribers: [customer-care] }

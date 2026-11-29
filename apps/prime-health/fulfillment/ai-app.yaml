@@ -1,0 +1,16 @@
+# Prime Supply's orders and fulfillment agent: ships orders and holds stock.
+# Shipping anywhere but the address on file is sensitive in prime-core.
+# Fictional: see ../README.md.
+app: fulfillment
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+mesh:
+  department: Prime Supply · Orders and fulfillment
+  purpose: Ships orders from the warehouse and holds lots that mustn't ship.
+  skills:
+    - { name: ship, callers: [customer-care] }
+    - { name: hold_lot, callers: [quality] }
+  can_call: [prime-core.get_member, prime-core.get_product, prime-core.ship_to_address_on_file,
+             prime-core.ship_to_other_address, prime-core.hold_lot]

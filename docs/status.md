@@ -13,6 +13,7 @@ AI App Server is built and tested by a very small team. Much of it runs on any c
 | 1.x | v1.1.0 | Production hardening: evaluations, MCP, guardrail providers, sign-in, secrets and vaults | Released |
 | 2 | v3.0.0 | JavaScript handlers, local models, Redis and Kafka compatibility, external stores, hardware profiles, context memory, clusters | Released. Hardware benchmarks not yet run |
 | 3 | v3.0.0 | Data-plane drivers, routing by latency and cost, vector tiering, confidential apps | **Preview:** tested on emulated hardware only. The DPU driver isn't built yet |
+| 4 | v4.0.0 (next release) | The agent mesh: department agents calling each other under two-sided permissions, authority limits, untrusted-input tracking, a kill switch, events between agents, mission control and A2A; the Prime Health showcase | **Preview:** built and tested; ships in v4.0.0, which isn't released yet |
 
 ## What "tested" means here
 
@@ -39,6 +40,9 @@ Every push runs the full test suite with the race detector on Linux. Release tag
 | MCP server and client | A client built on the official MCP Go SDK, with real workers and a local model |
 | Clusters: three nodes, replication, failover | Three containers on one machine; a node-loss test with about 2,600 writes, none lost |
 | Web pages and components | Browser tests (Playwright) |
+| The agent mesh (v4.0.0) | End-to-end tests with real workers: permissions, limits and approvals, untrusted input, the kill switch, events and A2A |
+| The Prime Health showcase (v4.0.0): nine agents, five scenarios, the attacks | End to end with a scripted model, and with Azure OpenAI `gpt-5.4-mini`, including free-form chat |
+| A2A (v4.0.0) | The official A2A Python SDK (`a2a-sdk` 1.3.1) as the client |
 
 ## Tested against fakes
 
@@ -46,7 +50,7 @@ These need accounts or paid services. We plan to check them against the real ser
 
 | Area | Fake used |
 |---|---|
-| Hosted models: OpenAI, Azure OpenAI, Anthropic, Google Gemini, AWS Bedrock | Recorded protocol responses |
+| Hosted models: OpenAI, Anthropic, Google Gemini, AWS Bedrock | Recorded protocol responses. Azure OpenAI chat is also tested live (the showcase, above) |
 | Speech-to-text (OpenAI, Azure) for meeting notes | Recorded responses |
 | Kafka and Azure Event Hubs | franz-go's in-process Kafka (a real broker can be used with `KAFKA_BROKERS`) |
 | Azure AI Search store | A fake of its REST API |

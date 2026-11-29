@@ -647,6 +647,96 @@ class ToolCallResponse(_message.Message):
     is_error: bool
     def __init__(self, content: _Optional[str] = ..., is_error: _Optional[bool] = ...) -> None: ...
 
+class MeshListRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class MeshSkill(_message.Message):
+    __slots__ = ("agent", "skill", "description", "parameters_json", "department")
+    AGENT_FIELD_NUMBER: _ClassVar[int]
+    SKILL_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    PARAMETERS_JSON_FIELD_NUMBER: _ClassVar[int]
+    DEPARTMENT_FIELD_NUMBER: _ClassVar[int]
+    agent: str
+    skill: str
+    description: str
+    parameters_json: str
+    department: str
+    def __init__(self, agent: _Optional[str] = ..., skill: _Optional[str] = ..., description: _Optional[str] = ..., parameters_json: _Optional[str] = ..., department: _Optional[str] = ...) -> None: ...
+
+class MeshListResponse(_message.Message):
+    __slots__ = ("skills",)
+    SKILLS_FIELD_NUMBER: _ClassVar[int]
+    skills: _containers.RepeatedCompositeFieldContainer[MeshSkill]
+    def __init__(self, skills: _Optional[_Iterable[_Union[MeshSkill, _Mapping]]] = ...) -> None: ...
+
+class MeshCallRequest(_message.Message):
+    __slots__ = ("invocation_id", "agent", "skill", "arguments_json")
+    INVOCATION_ID_FIELD_NUMBER: _ClassVar[int]
+    AGENT_FIELD_NUMBER: _ClassVar[int]
+    SKILL_FIELD_NUMBER: _ClassVar[int]
+    ARGUMENTS_JSON_FIELD_NUMBER: _ClassVar[int]
+    invocation_id: str
+    agent: str
+    skill: str
+    arguments_json: str
+    def __init__(self, invocation_id: _Optional[str] = ..., agent: _Optional[str] = ..., skill: _Optional[str] = ..., arguments_json: _Optional[str] = ...) -> None: ...
+
+class MeshCallResponse(_message.Message):
+    __slots__ = ("content", "is_error")
+    CONTENT_FIELD_NUMBER: _ClassVar[int]
+    IS_ERROR_FIELD_NUMBER: _ClassVar[int]
+    content: str
+    is_error: bool
+    def __init__(self, content: _Optional[str] = ..., is_error: _Optional[bool] = ...) -> None: ...
+
+class MeshPublishRequest(_message.Message):
+    __slots__ = ("topic", "records")
+    TOPIC_FIELD_NUMBER: _ClassVar[int]
+    RECORDS_FIELD_NUMBER: _ClassVar[int]
+    topic: str
+    records: _containers.RepeatedCompositeFieldContainer[EventRecord]
+    def __init__(self, topic: _Optional[str] = ..., records: _Optional[_Iterable[_Union[EventRecord, _Mapping]]] = ...) -> None: ...
+
+class MeshResultRequest(_message.Message):
+    __slots__ = ("call_id",)
+    CALL_ID_FIELD_NUMBER: _ClassVar[int]
+    call_id: str
+    def __init__(self, call_id: _Optional[str] = ...) -> None: ...
+
+class MeshResultResponse(_message.Message):
+    __slots__ = ("state", "content", "is_error", "decided_by", "comment", "agent", "skill")
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_FIELD_NUMBER: _ClassVar[int]
+    IS_ERROR_FIELD_NUMBER: _ClassVar[int]
+    DECIDED_BY_FIELD_NUMBER: _ClassVar[int]
+    COMMENT_FIELD_NUMBER: _ClassVar[int]
+    AGENT_FIELD_NUMBER: _ClassVar[int]
+    SKILL_FIELD_NUMBER: _ClassVar[int]
+    state: str
+    content: str
+    is_error: bool
+    decided_by: str
+    comment: str
+    agent: str
+    skill: str
+    def __init__(self, state: _Optional[str] = ..., content: _Optional[str] = ..., is_error: _Optional[bool] = ..., decided_by: _Optional[str] = ..., comment: _Optional[str] = ..., agent: _Optional[str] = ..., skill: _Optional[str] = ...) -> None: ...
+
+class TaintRequest(_message.Message):
+    __slots__ = ("invocation_id", "reason")
+    INVOCATION_ID_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    invocation_id: str
+    reason: str
+    def __init__(self, invocation_id: _Optional[str] = ..., reason: _Optional[str] = ...) -> None: ...
+
+class TaintResponse(_message.Message):
+    __slots__ = ("reasons",)
+    REASONS_FIELD_NUMBER: _ClassVar[int]
+    reasons: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, reasons: _Optional[_Iterable[str]] = ...) -> None: ...
+
 class ApprovalRequestMsg(_message.Message):
     __slots__ = ("job_id", "key", "title", "details_json", "timeout_s")
     JOB_ID_FIELD_NUMBER: _ClassVar[int]

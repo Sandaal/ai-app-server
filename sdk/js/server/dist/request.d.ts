@@ -20,7 +20,11 @@ export declare class Event {
     readonly value: Buffer;
     readonly delivery: number;
     readonly partition: number;
-    constructor(topic: string, offset: number, key: string, time: string, headers: Record<string, string>, value: Buffer, delivery?: number, partition?: number);
+    /** For a mesh topic: the agent that published the record. */
+    readonly publisher: string;
+    constructor(topic: string, offset: number, key: string, time: string, headers: Record<string, string>, value: Buffer, delivery?: number, partition?: number, 
+    /** For a mesh topic: the agent that published the record. */
+    publisher?: string);
     get text(): string;
     json<T = any>(): T | null;
 }

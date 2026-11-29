@@ -539,6 +539,9 @@
           "name": {
             "type": "string"
           },
+          "untrusted": {
+            "type": "boolean"
+          },
           "url": {
             "type": "string"
           }
@@ -549,6 +552,7 @@
     },
     "mcp_server": {
       "additionalProperties": false,
+      "description": "Publish the app's tools and routes to MCP clients at /apps/APP/mcp.",
       "properties": {
         "instructions": {
           "type": "string"
@@ -596,6 +600,169 @@
           "type": "string"
         },
         "vocabulary": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "mesh": {
+      "additionalProperties": false,
+      "description": "Make the app an agent in the agent mesh: its department, purpose, skills other agents may call (callers) and the skills it may call (can_call).",
+      "properties": {
+        "a2a": {
+          "additionalProperties": false,
+          "properties": {
+            "roles": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "skills": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "can_call": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "department": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "remote": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "approval_timeout": {
+                "type": "string"
+              },
+              "approvers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "callers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "description": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "route": {
+                "type": "string"
+              },
+              "sensitive": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "subscriptions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "consumer": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "handler": {
+                "type": "string"
+              },
+              "max_attempts": {
+                "type": "integer"
+              },
+              "topic": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "topics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "max_bytes": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "publishers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "subscribers": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "trusted_roles": {
           "items": {
             "type": "string"
           },
@@ -882,6 +1049,9 @@
               }
             },
             "type": "object"
+          },
+          "untrusted": {
+            "type": "boolean"
           }
         },
         "type": "object"

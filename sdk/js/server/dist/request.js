@@ -27,7 +27,10 @@ export class Event {
     value;
     delivery;
     partition;
-    constructor(topic, offset, key, time, headers, value, delivery = 1, partition = 0) {
+    publisher;
+    constructor(topic, offset, key, time, headers, value, delivery = 1, partition = 0, 
+    /** For a mesh topic: the agent that published the record. */
+    publisher = "") {
         this.topic = topic;
         this.offset = offset;
         this.key = key;
@@ -36,6 +39,7 @@ export class Event {
         this.value = value;
         this.delivery = delivery;
         this.partition = partition;
+        this.publisher = publisher;
     }
     get text() { return this.value.toString("utf8"); }
     json() { return this.value.length ? JSON.parse(this.text) : null; }
@@ -77,7 +81,7 @@ export class Request {
         for (const [k, v] of Object.entries(h))
             if (k.startsWith("x-aiapp-header-"))
                 own[k.slice("x-aiapp-header-".length)] = v;
-        return new Event(h["x-aiapp-topic"], Number(h["x-aiapp-offset"] ?? 0), h["x-aiapp-key"] ?? "", h["x-aiapp-time"] ?? "", own, this.body, Number(h["x-aiapp-delivery"] || 1), Number(h["x-aiapp-partition"] || 0));
+        return new Event(h["x-aiapp-topic"], Number(h["x-aiapp-offset"] ?? 0), h["x-aiapp-key"] ?? "", h["x-aiapp-time"] ?? "", own, this.body, Number(h["x-aiapp-delivery"] || 1), Number(h["x-aiapp-partition"] || 0), h["x-aiapp-publisher"] ?? "");
     }
 }
 /** Return this from a handler to control the status code and headers. */

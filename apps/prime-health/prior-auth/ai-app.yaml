@@ -1,0 +1,17 @@
+# Prime Cover's prior authorization agent: reads the doctor's order, checks
+# the plan's criteria and records the authorization. Outside the criteria,
+# prime-core sends it to a nurse reviewer. Fictional: see ../README.md.
+app: prior-auth
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+models:
+  chat: { use: prime-chat }      # the server's gateway.yaml picks the model (see ../README.md)
+
+mesh:
+  department: Prime Cover · Prior authorization
+  purpose: Decides whether a member's plan covers equipment that needs prior authorization, from the doctor's order and the plan's rules.
+  skills:
+    - { name: review, callers: [customer-care] }
+  can_call: [prime-core.get_member, prime-core.get_plan, prime-core.get_product, prime-core.record_authorization]

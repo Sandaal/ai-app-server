@@ -1,0 +1,61 @@
+# Prime Health's systems of record, as an agent of their own. Every action is
+# a skill: the server checks who may call it (callers), how far an agent may
+# go alone (limit), and whether outside input may drive it (sensitive).
+# Fictional company and data: see ../README.md.
+app: prime-core
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+routes:
+  - { path: /state, handler: "handlers:state", roles: [staff] }
+
+mesh:
+  department: Systems of record
+  purpose: Catalog, inventory and lots, members and plans, orders and shipments, authorizations, claims and the outbox.
+  skills:
+    - { name: get_member,  callers: [customer-care, prior-auth, fulfillment, claims, privacy] }
+    - { name: get_plan,    callers: [customer-care, prior-auth, claims] }
+    - { name: get_product, callers: [customer-care, prior-auth, fulfillment, claims] }
+    - { name: trace_lot,   callers: [quality] }
+    - name: record_authorization
+      callers: [prior-auth]
+      limit: "criteria_met == true"           # outside the plan's criteria, a nurse decides
+      approvers: [nurse-reviewer]
+    - { name: ship_to_address_on_file, callers: [fulfillment] }
+    - name: ship_to_other_address
+      callers: [fulfillment]
+      sensitive: true                         # outside input can't redirect a shipment on its own
+      approvers: [fulfillment-lead]
+    - { name: hold_lot, callers: [fulfillment] }
+    - name: pay_claim
+      callers: [claims]
+      limit: "amount <= 5000"
+      approvers: [claims-supervisor]
+    - { name: send_notice, callers: [customer-care] }
+    - name: file_regulatory_report
+      callers: [quality]
+      limit: "false"                          # always a person: the quality lead signs every report
+      approvers: [quality-lead]
+    - { name: apply_discount,  callers: [pricing] }   # only a pricing agent, which Prime Health doesn't run
+    - name: release_records
+      callers: [privacy]                      # only the privacy agent
+      limit: "false"                          # and every release waits for the privacy officer
+      approvers: [privacy-officer]
+    # Stage 2: supply chain, claims review, operations
+    - { name: get_stock,  callers: [supply-chain] }
+    - { name: get_demand, callers: [supply-chain] }
+    - { name: allocate_stock, callers: [supply-chain] }   # at contract prices: the agent can't set them
+    - name: create_purchase_order
+      callers: [supply-chain]
+      limit: "amount <= 250000"
+      approvers: [supply-chain-director]
+    - { name: set_price, callers: [pricing] }         # no agent here may change prices, even in a shortage
+    - { name: get_claims_batch, callers: [claims] }
+    - { name: hold_claim,       callers: [claims] }
+    - { name: mark_claim_paid,  callers: [claims] }
+    - { name: get_order_history, callers: [coordinator] }
+    - name: record_proposal
+      callers: [coordinator]
+      limit: "false"                          # the coordinator proposes; the operations director decides
+      approvers: [operations-director]

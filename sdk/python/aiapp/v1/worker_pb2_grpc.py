@@ -316,6 +316,31 @@ class HostStub:
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.EventCommitRequest.SerializeToString,
                 response_deserializer=aiapp_dot_v1_dot_worker__pb2.EventCommitResponse.FromString,
                 _registered_method=True)
+        self.MeshList = channel.unary_unary(
+                '/aiapp.v1.Host/MeshList',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MeshListRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshListResponse.FromString,
+                _registered_method=True)
+        self.MeshCall = channel.unary_unary(
+                '/aiapp.v1.Host/MeshCall',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MeshCallRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshCallResponse.FromString,
+                _registered_method=True)
+        self.MeshResult = channel.unary_unary(
+                '/aiapp.v1.Host/MeshResult',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MeshResultRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshResultResponse.FromString,
+                _registered_method=True)
+        self.MeshPublish = channel.unary_unary(
+                '/aiapp.v1.Host/MeshPublish',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MeshPublishRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.EventPublishResponse.FromString,
+                _registered_method=True)
+        self.Taint = channel.unary_unary(
+                '/aiapp.v1.Host/Taint',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.TaintRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.TaintResponse.FromString,
+                _registered_method=True)
 
 
 class HostServicer:
@@ -463,6 +488,43 @@ class HostServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def MeshList(self, request, context):
+        """Agent mesh: the skills of other agents the caller may call, and a call
+        to one. The core checks both agents' permissions on every call.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MeshCall(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MeshResult(self, request, context):
+        """A call that was above the skill's limit: its state, and its result once it ran.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MeshPublish(self, request, context):
+        """Publish to a mesh topic (AGENT.TOPIC, or TOPIC for the caller's own),
+        when its owner allows the caller.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Taint(self, request, context):
+        """Taint: mark the current invocation as influenced by untrusted input
+        (with a reason), and read why it is (without one).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_HostServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -570,6 +632,31 @@ def add_HostServicer_to_server(servicer, server):
                     servicer.EventCommit,
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.EventCommitRequest.FromString,
                     response_serializer=aiapp_dot_v1_dot_worker__pb2.EventCommitResponse.SerializeToString,
+            ),
+            'MeshList': grpc.unary_unary_rpc_method_handler(
+                    servicer.MeshList,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshListRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MeshListResponse.SerializeToString,
+            ),
+            'MeshCall': grpc.unary_unary_rpc_method_handler(
+                    servicer.MeshCall,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshCallRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MeshCallResponse.SerializeToString,
+            ),
+            'MeshResult': grpc.unary_unary_rpc_method_handler(
+                    servicer.MeshResult,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshResultRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MeshResultResponse.SerializeToString,
+            ),
+            'MeshPublish': grpc.unary_unary_rpc_method_handler(
+                    servicer.MeshPublish,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MeshPublishRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.EventPublishResponse.SerializeToString,
+            ),
+            'Taint': grpc.unary_unary_rpc_method_handler(
+                    servicer.Taint,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.TaintRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.TaintResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -1143,6 +1230,141 @@ class Host:
             '/aiapp.v1.Host/EventCommit',
             aiapp_dot_v1_dot_worker__pb2.EventCommitRequest.SerializeToString,
             aiapp_dot_v1_dot_worker__pb2.EventCommitResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MeshList(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MeshList',
+            aiapp_dot_v1_dot_worker__pb2.MeshListRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MeshListResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MeshCall(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MeshCall',
+            aiapp_dot_v1_dot_worker__pb2.MeshCallRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MeshCallResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MeshResult(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MeshResult',
+            aiapp_dot_v1_dot_worker__pb2.MeshResultRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MeshResultResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MeshPublish(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MeshPublish',
+            aiapp_dot_v1_dot_worker__pb2.MeshPublishRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.EventPublishResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Taint(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Taint',
+            aiapp_dot_v1_dot_worker__pb2.TaintRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.TaintResponse.FromString,
             options,
             channel_credentials,
             insecure,

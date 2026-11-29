@@ -1,0 +1,19 @@
+# Prime Health's operations coordinator: a person sets a goal; the
+# coordinator finds what stands in the way from the order history, plans the
+# work with owners, and proposes changes. Every proposal waits for the
+# operations director. Fictional: see ../README.md.
+app: coordinator
+version: 0.1.0
+runtime: python3.12
+workers: 1
+
+models:
+  chat: { use: prime-chat }      # the server's gateway.yaml picks the model (see ../README.md)
+
+routes:
+  - { path: /goal, handler: "handlers:goal", roles: [staff] }      # scenario 5
+
+mesh:
+  department: Operations
+  purpose: Turns goals into plans across departments, finds bottlenecks, and proposes changes for people to approve.
+  can_call: [prime-core.get_order_history, prime-core.record_proposal]

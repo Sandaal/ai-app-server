@@ -68,6 +68,7 @@ class Request:
             headers={k[len("x-aiapp-header-"):]: v for k, v in h.items() if k.startswith("x-aiapp-header-")},
             delivery=int(h.get("x-aiapp-delivery", "1") or 1),
             partition=int(h.get("x-aiapp-partition", "0") or 0),
+            publisher=h.get("x-aiapp-publisher", ""),
             value=self.body,
         )
 
@@ -100,6 +101,7 @@ class Event:
     value: bytes
     delivery: int = 1
     partition: int = 0
+    publisher: str = ""  # for a mesh topic: the agent that published the record
 
     def json(self) -> Any:
         return json.loads(self.value) if self.value else None

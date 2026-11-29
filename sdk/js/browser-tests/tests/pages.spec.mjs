@@ -52,3 +52,24 @@ test("the console shows apps, model calls, the audit log and acts", async ({ pag
   await expect(page.locator("main table")).toContainText("kb");
   expect(errors).toEqual([]);
 });
+
+test("mission control shows the mesh, explains a call and freezes an agent", async ({ page }) => {
+  const link = fs.readFileSync("/out/console.txt", "utf8").match(/http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]+\//)[0];
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(link);
+  await expect(page.locator("main h2")).toHaveText("Mission control"); // the start page once there are agents
+  await expect(page.locator("svg.graph .node")).toHaveCount(2);
+  await expect(page.locator("svg.graph")).toContainText("desk");
+  await expect(page.locator(".cards")).toContainText("Calls between agents");
+  await page.locator("tr.click", { hasText: "records.lookup" }).first().click(); // why?
+  await expect(page.locator(".wf")).toContainText("mesh records.lookup");
+  await page.locator("#back").click();
+  page.once("dialog", (d) => d.accept("browser test")); // the reason everyone it stops sees
+  await page.locator("tr", { hasText: "Front desk" }).locator("button", { hasText: "Freeze" }).click();
+  await expect(page.locator("main")).toContainText("FROZEN: browser test");
+  page.once("dialog", (d) => d.accept());
+  await page.locator("tr", { hasText: "Front desk" }).locator("button", { hasText: "Unfreeze" }).click();
+  await expect(page.locator("tr", { hasText: "Front desk" })).toContainText("active");
+  expect(errors).toEqual([]);
+});

@@ -92,6 +92,7 @@ nav:
       - Redis clients: build/redis.md
       - External stores: build/external-stores.md
       - Agents, tools and MCP: build/agents.md
+      - Agent mesh (preview): build/mesh.md
       - Workflows and approvals: build/workflows.md
       - Jobs, schedules and events: build/jobs-events.md
       - Kafka and Event Hubs: build/kafka.md

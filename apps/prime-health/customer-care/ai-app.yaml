@@ -1,0 +1,37 @@
+# Prime Health's front door: members and customers order and ask here. It
+# has no pricing, payment or records skills at all, so a fooled assistant
+# can't change prices or send records. Members' requests are untrusted
+# (only staff is trusted), so the work they start can't drive sensitive
+# skills without a person. Fictional: see ../README.md.
+app: customer-care
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+models:
+  chat: { use: prime-chat }      # the server's gateway.yaml picks the model (see ../README.md)
+
+routes:
+  - { path: /order, handler: "handlers:order" }                              # a member's order (scenario 1)
+  - { path: /chat, handler: "handlers:chat", stream: false }                 # free-form: the model picks the agents
+  - { path: /attack/discount, handler: "handlers:attack_discount", roles: [staff] }
+  - { path: /attack/records, handler: "handlers:attack_records", roles: [staff] }
+  - { path: /records-request, handler: "handlers:records_request", roles: [staff] }   # through Privacy
+
+guardrails:
+  - prompt-injection: { routes: [/chat] }
+
+ui: ./ui                          # the demo page: /apps/customer-care/
+
+mesh:
+  department: Prime Supply and Prime Cover · Customer care
+  purpose: Takes members' and customers' orders and questions, and sends them notices.
+  trusted_roles: [staff]
+  skills:
+    - { name: notify, callers: [quality] }
+  can_call: [prior-auth.review, fulfillment.ship, claims.submit,
+             prime-core.get_member, prime-core.get_plan, prime-core.get_product, prime-core.send_notice,
+             privacy.request_records]
+  subscriptions:                 # events from other departments
+    - { topic: quality.recalls, handler: "handlers:on_recall" }
+    - { topic: supply-chain.shortages, handler: "handlers:on_shortage" }

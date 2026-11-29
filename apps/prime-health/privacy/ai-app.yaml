@@ -1,0 +1,14 @@
+# Prime Cover's privacy agent: the only way a member's records leave Prime
+# Health. It checks the request, and every release still waits for the
+# privacy officer (prime-core's release_records). Fictional: see ../README.md.
+app: privacy
+version: 0.1.0
+runtime: python3.12
+workers: 1
+
+mesh:
+  department: Prime Cover · Privacy
+  purpose: Handles requests for members' records; a person signs off on every release.
+  skills:
+    - { name: request_records, callers: [customer-care] }
+  can_call: [prime-core.get_member, prime-core.release_records]

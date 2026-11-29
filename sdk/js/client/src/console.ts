@@ -59,11 +59,11 @@ export class ConsoleClient {
     return u;
   }
 
-  private async send<T>(method: string, path: string, query?: Query): Promise<T> {
+  private async send<T>(method: string, path: string, query?: Query, payload?: Record<string, unknown>): Promise<T> {
     const init: RequestInit = { method, cache: "no-store" };
     if (method !== "GET") {
       init.headers = { [CONSOLE_ACTION_HEADER]: "1", "Content-Type": "application/json" };
-      init.body = "{}";
+      init.body = JSON.stringify(payload ?? {});
     }
     const resp = await this.fetchImpl(this.url(path, query), init);
     const text = await resp.text();
@@ -81,9 +81,9 @@ export class ConsoleClient {
     return this.send<T>("GET", "api/admin/" + path, query);
   }
 
-  /** POSTs a console action, e.g. "apps/hr/cron/nightly/run". */
-  act<T = unknown>(path: string): Promise<T> {
-    return this.send<T>("POST", "api/admin/" + path);
+  /** POSTs a console action, e.g. "apps/hr/cron/nightly/run"; some take a reason (a freeze needs one). */
+  act<T = unknown>(path: string, reason?: string): Promise<T> {
+    return this.send<T>("POST", "api/admin/" + path, undefined, reason ? { reason } : undefined);
   }
 
   /** Who is signed in, and what they may do (401 when the session has ended). */
@@ -113,6 +113,10 @@ export class ConsoleClient {
   sources(app: string) { return this.get<Record<string, any>>(appPath(app, "connectors")); }
   topics(app: string) { return this.get<Record<string, any>>(appPath(app, "topics")); }
   approvals(app: string) { return this.get<Record<string, any>>(appPath(app, "approvals")); }
+  /** Mission control: the agent mesh, traffic between agents, the human inbox, cost and work per agent. */
+  mesh(since = "24h") { return this.get<Record<string, any>>("mesh", { since }); }
+  /** One agent of the mesh, with its skills, topics and permissions. */
+  agent(name: string) { return this.get<Record<string, any>>("agents/" + encodeURIComponent(name)); }
   /** The server-wide audit log (auditor and admin roles). */
   audit(q: AuditQuery = {}) { return this.get<{ records: Array<Record<string, any>> }>("audit", q as Query); }
   auditExport() { return this.get<{ sinks: Array<Record<string, any>> }>("audit/export"); }
@@ -124,6 +128,9 @@ export class ConsoleClient {
   cancelJob(app: string, id: string) { return this.act(appPath(app, "jobs/" + encodeURIComponent(id) + "/cancel")); }
   runCron(app: string, name: string) { return this.act(appPath(app, "cron/" + encodeURIComponent(name) + "/run")); }
   syncSources(app: string) { return this.act(appPath(app, "connectors/sync")); }
+  /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
+  freeze(reason: string, agent = "") { return this.act(agent ? "agents/" + encodeURIComponent(agent) + "/freeze" : "mesh/freeze", reason); }
+  unfreeze(agent = "") { return this.act(agent ? "agents/" + encodeURIComponent(agent) + "/unfreeze" : "mesh/unfreeze"); }
 }
 
 function appPath(app: string, rest: string): string {

@@ -1,0 +1,19 @@
+# Prime Supply's quality and recalls agent: on a recall it traces the lot,
+# holds stock, has customers notified and replacements covered, and prepares
+# the regulator report, which the quality lead signs. Fictional: see ../README.md.
+app: quality
+version: 0.1.0
+runtime: python3.12
+workers: 2
+
+routes:
+  - { path: /recall, handler: "handlers:recall", roles: [staff] }
+
+mesh:
+  department: Prime Supply · Quality and recalls
+  purpose: Runs recalls end to end, from tracing a lot to the report for the regulator.
+  can_call: [prime-core.trace_lot, prime-core.file_regulatory_report, fulfillment.hold_lot,
+             customer-care.notify, claims.submit]
+  topics:                        # events other departments subscribe to
+    - { name: recalls, description: "A recall started: the lot, the product, why, and how many shipments it reached",
+        subscribers: [customer-care] }

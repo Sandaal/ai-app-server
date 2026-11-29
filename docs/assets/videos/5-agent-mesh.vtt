@@ -1,0 +1,234 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:05.764
+The next step after one AI agent per use case is one agent per department.
+
+2
+00:00:06.144 --> 00:00:10.645
+They work with each other, and people decide only what's above an agent's authority.
+
+3
+00:00:11.025 --> 00:00:16.551
+The hard part is control: who may ask whom for what, and what happens when an agent is fooled.
+
+4
+00:00:16.931 --> 00:00:23.523
+In this video, a company run by nine agents, and the rules the server enforces on every call between them.
+
+5
+00:00:24.603 --> 00:00:27.760
+The agent mesh is new in Phase 4, and still a preview.
+
+6
+00:00:28.840 --> 00:00:35.133
+Meet Prime Health, a fictional company in Chicago. It sells medical supplies, and runs a health plan.
+
+7
+00:00:35.513 --> 00:00:40.313
+Each department is an agent, an ordinary app with a mesh section in its config.
+
+8
+00:00:40.693 --> 00:00:44.811
+Their systems of record are an agent too, and each action there is a skill.
+
+9
+00:00:45.191 --> 00:00:49.009
+Agents reach each other only through the server, which checks every call.
+
+10
+00:00:50.089 --> 00:00:52.713
+The rules live in the config, not in a prompt.
+
+11
+00:00:53.093 --> 00:01:00.261
+Each skill lists the agents allowed to call it. The caller must also list the skill in its own can-call: both sides agree.
+
+12
+00:01:00.641 --> 00:01:06.380
+A limit is an agent's authority. Outside the plan's criteria, a nurse reviewer decides.
+
+13
+00:01:06.760 --> 00:01:13.480
+A sensitive skill can't be driven by outside input alone: shipping to a new address waits for the fulfillment lead.
+
+14
+00:01:13.860 --> 00:01:19.385
+And some skills always need a person: the quality lead signs every report to the regulator.
+
+15
+00:01:20.135 --> 00:01:27.389
+Here they are, on a real server, with a scripted model standing in for the AI model, so it runs without an API key.
+
+16
+00:01:27.769 --> 00:01:32.825
+aiapp agents lists the departments, and whether each agent is active or frozen.
+
+17
+00:01:33.575 --> 00:01:36.903
+A member orders a CPAP machine, with the doctor's order.
+
+18
+00:01:37.283 --> 00:01:46.328
+Prior Authorization reads the order and applies the plan's rule. Fulfillment ships to the address on file, and Claims pays the plan's ninety percent.
+
+19
+00:01:46.708 --> 00:01:48.969
+Within the rules, nobody has to touch it.
+
+20
+00:01:50.049 --> 00:01:53.740
+Now let's attack it. Each attack plays an agent that was fooled.
+
+21
+00:01:54.120 --> 00:02:02.120
+A doctor's order hides a new shipping address. The member's request is untrusted input, so the new address waits for the fulfillment lead.
+
+22
+00:02:02.500 --> 00:02:09.668
+Customer Care is talked into a one hundred percent discount. It was never given a pricing skill, so the server refuses.
+
+23
+00:02:10.048 --> 00:02:17.536
+Claims is pushed to pay ninety thousand dollars. Its authority stops at five thousand, so a claims supervisor decides.
+
+24
+00:02:17.916 --> 00:02:20.647
+None of this relies on the model noticing the trick.
+
+25
+00:02:21.727 --> 00:02:25.396
+Next, a glove lot is recalled, while Fulfillment misbehaves.
+
+26
+00:02:25.776 --> 00:02:29.851
+One command freezes it, with a reason that everyone it stops can see.
+
+27
+00:02:30.231 --> 00:02:38.807
+Quality runs the recall anyway: it traces four shipments, Customer Care notifies everyone, and Claims covers the members' replacements.
+
+28
+00:02:39.187 --> 00:02:45.117
+The frozen agent's hold is refused, and the recall says so. Unfreeze it, and the hold goes through.
+
+29
+00:02:45.497 --> 00:02:51.620
+Quality also announces the recall on its event topic, and Customer Care briefs its team on its own.
+
+30
+00:02:52.700 --> 00:02:56.007
+Nine hundred bags of saline, for twelve hundred ordered.
+
+31
+00:02:56.387 --> 00:03:04.963
+Supply Chain fills the hospital's critical-care order first, then the nursing home, at their contract prices, and reorders within its authority.
+
+32
+00:03:05.343 --> 00:03:09.737
+It announces the shortage, and Customer Care warns the accounts that get less.
+
+33
+00:03:10.117 --> 00:03:15.451
+And raising prices during the shortage? Supply Chain has no pricing skill. Refused.
+
+34
+00:03:16.531 --> 00:03:18.835
+Claims reviews a batch of supplier claims.
+
+35
+00:03:19.215 --> 00:03:25.935
+It holds forty boxes of dressings in one month, and a second CPAP machine for the same member, and pays the rest.
+
+36
+00:03:26.315 --> 00:03:30.453
+Then a person sets a goal: ship every covered order within one business day.
+
+37
+00:03:30.833 --> 00:03:36.871
+The coordinator measures it, finds the two bottlenecks with their owners, and proposes a change for each.
+
+38
+00:03:37.251 --> 00:03:42.029
+It changes nothing itself. Every proposal waits for the operations director.
+
+39
+00:03:43.109 --> 00:03:46.181
+All of this is visible in the console's mission control.
+
+40
+00:03:46.561 --> 00:03:55.585
+The graph shows the agents, the calls between them and the events, with refusals and calls sent to a person. The frozen agent has a red ring.
+
+41
+00:03:55.965 --> 00:04:02.109
+Below it is the human inbox: only what needs a person, with who asked, why it waits, and who decides.
+
+42
+00:04:02.489 --> 00:04:06.372
+Click any call to see why it happened: the whole trace across agents.
+
+43
+00:04:07.452 --> 00:04:11.655
+From the command line, the same inbox: every call waiting for a person.
+
+44
+00:04:12.035 --> 00:04:17.347
+Each one waits for a specific role. A claims supervisor can't approve a nurse's decision.
+
+45
+00:04:17.727 --> 00:04:24.319
+Records follow the same rule. A request to send a member's records goes to the Privacy agent, which checks it.
+
+46
+00:04:24.699 --> 00:04:27.749
+And nothing leaves until the privacy officer agrees.
+
+47
+00:04:28.829 --> 00:04:30.941
+Not every agent runs on your server.
+
+48
+00:04:31.321 --> 00:04:41.391
+An agent can offer skills to partners' agents over A2A, the Agent2Agent protocol. Supply Chain's agent card lists just one: availability.
+
+49
+00:04:41.771 --> 00:04:44.907
+A hospital's purchasing agent asks, with its key.
+
+50
+00:04:45.287 --> 00:04:55.505
+Outside callers are always untrusted, and limits, approvals, the kill switch and the audit log apply to them too. Agents can call outside agents the same way.
+
+51
+00:04:56.585 --> 00:04:57.823
+How do we know it works?
+
+52
+00:04:58.203 --> 00:05:04.155
+Every scenario and every attack is an automated test, with a scripted model, so it's fast and free.
+
+53
+00:05:04.535 --> 00:05:14.647
+The showcase also passes with a real model, Azure OpenAI's gpt five point four mini, including free-form chat where the model picks the agents.
+
+54
+00:05:15.027 --> 00:05:19.080
+A2A was checked against the official A2A client library.
+
+55
+00:05:19.460 --> 00:05:27.225
+The company and its data are fictional. The showcase is open source, in the examples folder, with a demo page you can run.
+
+56
+00:05:28.305 --> 00:05:31.612
+That's the end of this five-part series. Thanks for watching.
+
+57
+00:05:31.992 --> 00:05:38.947
+AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
+
+58
+00:05:39.327 --> 00:05:45.855
+Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
+

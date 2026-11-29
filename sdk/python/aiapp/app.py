@@ -1008,6 +1008,133 @@ class Span:
         return self.__exit__(et, ev, tb)
 
 
+
+class AgentCallRefused(Exception):
+    """The server refused a call to another agent: ``code`` says why
+    (not_granted, not_allowed, unknown_agent, unknown_skill, loop,
+    too_many_hops, too_many_calls, not_an_agent)."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+class ApprovalPending(AgentCallRefused):
+    """The call is above the skill's limit (the other agent's authority): it
+    didn't run, and runs once a person approves it. ``call_id`` identifies it
+    for ``app.agents.result``."""
+
+    def __init__(self, call_id: str, message: str):
+        super().__init__("approval_required", message)
+        self.call_id = call_id
+
+
+class AgentSkillError(Exception):
+    """The other agent's skill ran and reported a failure (or a guardrail blocked it)."""
+
+
+def _skill_result(content: str):
+    try:
+        return json.loads(content)
+    except ValueError:
+        return content
+
+
+class Agents:
+    """Calls to other agents in the agent mesh (``mesh:`` in ai-app.yaml).
+
+    The server checks both sides on every call: this agent's ``can_call`` and
+    the skill's ``callers``. The other agent sees the caller as ``agent:NAME``.
+    """
+
+    async def list(self) -> list[dict]:
+        """Skills of other agents this agent may call: {"agent", "skill",
+        "department", "description", "parameters"}."""
+        c = host.client()
+        try:
+            resp = await c.stub.MeshList(pb.MeshListRequest(), metadata=c.metadata)
+        except grpc.aio.AioRpcError as e:
+            raise _refusal(e) from None
+        return [{"agent": s.agent, "skill": s.skill, "department": s.department, "description": s.description,
+                 "parameters": json.loads(s.parameters_json or "{}")} for s in resp.skills]
+
+    async def call(self, agent: str, skill: str, arguments: dict | None = None, **kwargs):
+        """Run another agent's skill and return its result (parsed JSON, or text).
+
+        Raises AgentCallRefused when the server doesn't allow the call,
+        ApprovalPending when it's above the skill's limit (it runs once a
+        person approves), and AgentSkillError when the skill fails."""
+        c = host.client()
+        args = {**(arguments or {}), **kwargs}
+        try:
+            resp = await c.stub.MeshCall(pb.MeshCallRequest(invocation_id=host.current_invocation.get(), agent=agent,
+                                                            skill=skill, arguments_json=json.dumps(args)),
+                                         metadata=c.metadata)
+        except grpc.aio.AioRpcError as e:
+            raise _refusal(e) from None
+        if resp.is_error:
+            raise AgentSkillError(resp.content)
+        return _skill_result(resp.content)
+
+    async def result(self, call_id: str) -> dict:
+        """A call that was above a limit: {"state", "result", "is_error",
+        "decided_by", "comment", "agent", "skill"}. state is waiting, running,
+        done, failed, rejected, expired, refused or interrupted."""
+        c = host.client()
+        try:
+            r = await c.stub.MeshResult(pb.MeshResultRequest(call_id=call_id), metadata=c.metadata)
+        except grpc.aio.AioRpcError as e:
+            raise _refusal(e) from None
+        return {"state": r.state, "result": _skill_result(r.content) if r.content else None, "is_error": r.is_error,
+                "decided_by": r.decided_by, "comment": r.comment, "agent": r.agent, "skill": r.skill}
+
+    async def ask(self, agent: str, message: str, *, skill: str = "ask") -> str:
+        """Send a message to another agent's route skill (default "ask") and return its answer as text."""
+        result = await self.call(agent, skill, {"message": message})
+        if isinstance(result, dict):
+            for k in ("answer", "text", "reply"):
+                if isinstance(result.get(k), str):
+                    return result[k]
+        return result if isinstance(result, str) else json.dumps(result)
+
+    async def tools(self) -> list[Tool]:
+        """The skills this agent may call, as tools for ``app.models.NAME.run``:
+        the model then decides which agent to ask. Tool names are AGENT__SKILL."""
+        out = []
+        for s in await self.list():
+            async def run(_agent=s["agent"], _skill=s["skill"], **arguments):
+                return await self.call(_agent, _skill, arguments)
+
+            name = f"{s['agent']}__{s['skill']}"[:64]
+            out.append(Tool(name=name, description=f"[{s['department']}] {s['description']}".strip(),
+                            parameters=s["parameters"] or {"type": "object"}, fn=run))
+        return out
+
+    async def publish(self, topic: str, value, *, key: str = "", headers: dict[str, str] | None = None) -> int:
+        """Publish to a mesh topic: ``AGENT.TOPIC``, or ``TOPIC`` for one of this
+        agent's own (``mesh.topics``). The topic's owner decides who may publish
+        and subscribe; subscribers see this agent as ``req.event.publisher``.
+        Returns the record's offset. Raises AgentCallRefused when not allowed."""
+        c = host.client()
+        rec = pb.EventRecord(key=key, headers=headers or {}, value=_event_bytes(value))
+        try:
+            resp = await c.stub.MeshPublish(pb.MeshPublishRequest(topic=topic, records=[rec]), metadata=c.metadata)
+        except grpc.aio.AioRpcError as e:
+            raise _refusal(e) from None
+        return resp.first_offset
+
+
+def _refusal(e: grpc.aio.AioRpcError) -> Exception:
+    if e.code() in (grpc.StatusCode.PERMISSION_DENIED, grpc.StatusCode.NOT_FOUND,
+                    grpc.StatusCode.RESOURCE_EXHAUSTED, grpc.StatusCode.FAILED_PRECONDITION):
+        detail = e.details() or ""
+        code, _, msg = detail.partition(": ")
+        if code == "approval_required":
+            return ApprovalPending(msg.partition(":")[0], msg)
+        return AgentCallRefused(code if msg else "refused", msg or detail)
+    return e
+
+
 class App:
     @staticmethod
     def workflow(fn):
@@ -1043,6 +1170,21 @@ class App:
 
         return json.loads(os.environ.get("AIAPP_MANIFEST") or "{}")
 
+    async def untrusted(self, reason: str) -> list[str]:
+        """Mark this request's work as influenced by untrusted input (an email
+        from outside, a web page, a customer's file) and return all the
+        reasons so far. The mark follows calls to other agents, jobs and
+        events; sensitive skills then wait for a person."""
+        c = host.client()
+        r = await c.stub.Taint(pb.TaintRequest(invocation_id=host.current_invocation.get(), reason=reason), metadata=c.metadata)
+        return list(r.reasons)
+
+    async def taint(self) -> list[str]:
+        """Why this request's work is untrusted ([] when it is trusted)."""
+        c = host.client()
+        r = await c.stub.Taint(pb.TaintRequest(invocation_id=host.current_invocation.get()), metadata=c.metadata)
+        return list(r.reasons)
+
     async def mcp_tools(self) -> list[dict]:
         """The app's MCP tools as {"name", "description", "parameters"} dicts."""
         c = host.client()
@@ -1065,6 +1207,7 @@ class App:
         self.jobs = Jobs()
         self.events = Events()
         self.sql = SQL()
+        self.agents = Agents()
 
 
 app = App()

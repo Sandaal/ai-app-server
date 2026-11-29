@@ -264,6 +264,64 @@ export declare class Span {
     /** Runs fn inside the span: calls made in it (models, storage, tools) become its children. */
     run<T>(fn: (span: Span) => T | Promise<T>): Promise<T>;
 }
+/** The server refused a call to another agent; `code` says why (not_granted, not_allowed, loop, ...). */
+export declare class AgentCallRefused extends Error {
+    readonly code: string;
+    constructor(code: string, message: string);
+}
+/** The call is above the skill's limit: it runs once a person approves it; `callId` is for `app.agents.result`. */
+export declare class ApprovalPending extends AgentCallRefused {
+    readonly callId: string;
+    constructor(callId: string, message: string);
+}
+/** A call that was above a limit, as `app.agents.result` returns it. */
+export type MeshCallResult = {
+    state: string;
+    result: unknown;
+    isError: boolean;
+    decidedBy: string;
+    comment: string;
+    agent: string;
+    skill: string;
+};
+/** The other agent's skill ran and reported a failure (or a guardrail blocked it). */
+export declare class AgentSkillError extends Error {
+    constructor(message: string);
+}
+/** A skill of another agent this agent may call. */
+export type MeshSkill = {
+    agent: string;
+    skill: string;
+    department: string;
+    description: string;
+    parameters: Record<string, unknown>;
+};
+/**
+ * Calls to other agents in the agent mesh (`mesh:` in ai-app.yaml). The server
+ * checks both sides on every call: this agent's `can_call` and the skill's
+ * `callers`. The other agent sees the caller as `agent:NAME`.
+ */
+export declare class Agents {
+    /** Skills of other agents this agent may call. */
+    list(): Promise<MeshSkill[]>;
+    /** Runs another agent's skill; returns its result (parsed JSON, or text). */
+    call(agent: string, skill: string, args?: Record<string, unknown>): Promise<unknown>;
+    /** A call that was above a limit: its state (waiting, done, rejected, ...) and its result once it ran. */
+    result(callId: string): Promise<MeshCallResult>;
+    /** Sends a message to another agent's route skill (default "ask") and returns its answer as text. */
+    ask(agent: string, message: string, skill?: string): Promise<string>;
+    /** The skills this agent may call, as tools for `app.models.NAME.run`; names are AGENT__SKILL. */
+    tools(): Promise<Tool[]>;
+    /**
+     * Publishes to a mesh topic: `AGENT.TOPIC`, or `TOPIC` for one of this
+     * agent's own (`mesh.topics`). The owner decides who may publish and
+     * subscribe; subscribers see this agent as `req.event.publisher`.
+     */
+    publish(topic: string, value: unknown, o?: {
+        key?: string;
+        headers?: Record<string, string>;
+    }): Promise<number>;
+}
 export declare class App {
     readonly models: Record<string, Model>;
     readonly kv: KV;
@@ -272,6 +330,7 @@ export declare class App {
     readonly jobs: Jobs;
     readonly events: Events;
     readonly sql: SQL;
+    readonly agents: Agents;
     /** Declares a tool for app.models.X.run: `app.tool({ name, description, parameters }, fn)`. */
     tool: typeof tool;
     /** Runs fn as a step of the request's trace: `await app.span("rerank", { k: 8 }, async (s) => ...)`. */
@@ -280,6 +339,15 @@ export declare class App {
     traceHeaders(): Record<string, string>;
     /** The app's parsed ai-app.yaml, as the core loaded it. */
     get manifest(): Record<string, any>;
+    /**
+     * Marks this request's work as influenced by untrusted input (an email from
+     * outside, a web page, a customer's file); returns all the reasons so far.
+     * The mark follows calls to other agents, jobs and events; sensitive skills
+     * then wait for a person.
+     */
+    untrusted(reason: string): Promise<string[]>;
+    /** Why this request's work is untrusted ([] when it is trusted). */
+    taint(): Promise<string[]>;
     /** The app's MCP tools: [{ name, description, parameters }]. */
     mcpTools(): Promise<{
         name: string;

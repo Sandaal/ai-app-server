@@ -4,7 +4,7 @@ title: Walkthrough videos
 
 # Walkthrough videos
 
-Four short walkthroughs, one for each part of the feature tour. Each has a voice-over and captions. The terminal output in them comes from a real run: the server with a local model (Ollama, llama3.2:3b) on a laptop CPU.
+Five short walkthroughs, one for each part of the feature tour. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model.
 
 The voice-over is computer-generated (offline text-to-speech). Features marked preview are built and tested on emulated hardware, and the videos say so; see [Project status](status.md).
 
@@ -51,3 +51,14 @@ The ten ready-made apps, three commands to production, versions and rollback, te
 </video>
 
 [Download MP4](assets/videos/4-time-to-market.mp4) · [Captions (SRT)](assets/videos/4-time-to-market.srt)
+
+## 5. The agent mesh (6:01)
+
+Prime Health, a fictional company run by nine department agents: the rules the server enforces on every call between them, a CPAP order, attacks by fooled agents, a recall with the kill switch, a shortage, billing fraud, a goal, mission control and A2A. The agent mesh is a preview that ships in v4.0.0, the next release; see [Agent mesh](build/mesh.md).
+
+<video controls preload="none" width="100%" poster="../assets/videos/5-agent-mesh-thumbnail.png">
+  <source src="../assets/videos/5-agent-mesh.mp4" type="video/mp4">
+  <track kind="captions" src="../assets/videos/5-agent-mesh.vtt" srclang="en" label="English">
+</video>
+
+[Download MP4](assets/videos/5-agent-mesh.mp4) · [Captions (SRT)](assets/videos/5-agent-mesh.srt)

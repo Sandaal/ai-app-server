@@ -35,8 +35,8 @@ export declare class ConsoleClient {
     private send;
     /** GETs an admin API path the console allows, e.g. "apps" or "apps/hr/jobs". */
     get<T = unknown>(path: string, query?: Query): Promise<T>;
-    /** POSTs a console action, e.g. "apps/hr/cron/nightly/run". */
-    act<T = unknown>(path: string): Promise<T>;
+    /** POSTs a console action, e.g. "apps/hr/cron/nightly/run"; some take a reason (a freeze needs one). */
+    act<T = unknown>(path: string, reason?: string): Promise<T>;
     /** Who is signed in, and what they may do (401 when the session has ended). */
     me(): Promise<ConsoleMe>;
     /** Signs out of the hosted console; returns the provider's sign-out URL, if any. */
@@ -66,6 +66,10 @@ export declare class ConsoleClient {
     sources(app: string): Promise<Record<string, any>>;
     topics(app: string): Promise<Record<string, any>>;
     approvals(app: string): Promise<Record<string, any>>;
+    /** Mission control: the agent mesh, traffic between agents, the human inbox, cost and work per agent. */
+    mesh(since?: string): Promise<Record<string, any>>;
+    /** One agent of the mesh, with its skills, topics and permissions. */
+    agent(name: string): Promise<Record<string, any>>;
     /** The server-wide audit log (auditor and admin roles). */
     audit(q?: AuditQuery): Promise<{
         records: Array<Record<string, any>>;
@@ -79,5 +83,8 @@ export declare class ConsoleClient {
     cancelJob(app: string, id: string): Promise<unknown>;
     runCron(app: string, name: string): Promise<unknown>;
     syncSources(app: string): Promise<unknown>;
+    /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
+    freeze(reason: string, agent?: string): Promise<unknown>;
+    unfreeze(agent?: string): Promise<unknown>;
 }
 export {};

@@ -1,5 +1,5 @@
-export { app, App, Model, ModelError, KV, Memory, Vectors, Jobs, Events, SQL, Span, tool, setMetadata } from "./app.js";
-export type { AgentResult, ChatOptions, Hit, Job, Message, Tool, ToolCall, EventBatch } from "./app.js";
+export { app, App, Agents, AgentCallRefused, AgentSkillError, ApprovalPending, Model, ModelError, KV, Memory, Vectors, Jobs, Events, SQL, Span, tool, setMetadata } from "./app.js";
+export type { AgentResult, ChatOptions, Hit, Job, MeshCallResult, MeshSkill, Message, Tool, ToolCall, EventBatch } from "./app.js";
 export { Request, Response, Principal, Event } from "./request.js";
 export type { ResponseInit } from "./request.js";
 export { workflow, Workflow, Suspended } from "./workflow.js";

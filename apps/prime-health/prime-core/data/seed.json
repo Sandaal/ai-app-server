@@ -1,0 +1,73 @@
+{
+  "_note": "Fictional data for the Prime Health showcase. Every person, company, product, lot and number here is made up.",
+  "catalog": {
+    "CPAP-AUTO-11": {"name": "Auto-adjusting CPAP machine with humidifier", "price": 850.0, "category": "sleep therapy", "needs_authorization": true},
+    "MASK-NASAL-M": {"name": "Nasal CPAP mask, medium", "price": 95.0, "category": "sleep therapy", "needs_authorization": false},
+    "GLOVE-NIT-M": {"name": "Nitrile exam gloves, medium, box of 100", "price": 12.0, "category": "protection", "needs_authorization": false},
+    "FOAM-DRESS-4": {"name": "Silicone foam wound dressing 4x4 in, box of 10", "price": 38.0, "category": "wound care", "needs_authorization": false},
+    "GLUCO-STRIP-50": {"name": "Blood glucose test strips, 50", "price": 29.0, "category": "diabetes", "needs_authorization": false},
+    "SALINE-1L": {"name": "Sodium chloride 0.9% IV solution, 1 L", "price": 4.5, "category": "IV therapy", "needs_authorization": false}
+  },
+  "lots": {
+    "GLOVE-NIT-M": {"L24-0917": 1800, "L24-1102": 2400},
+    "CPAP-AUTO-11": {"C25-0301": 42},
+    "FOAM-DRESS-4": {"F25-0115": 600},
+    "SALINE-1L": {"S25-0420": 900}
+  },
+  "accounts": {
+    "ACC-LAKESHORE": {"name": "Lakeshore Community Hospital", "kind": "hospital", "address": "4100 N Marine Dr, Chicago, IL 60613", "contact": "supply@lakeshore-hospital.example"},
+    "ACC-PILSEN": {"name": "Pilsen Family Clinic", "kind": "clinic", "address": "1830 S Blue Island Ave, Chicago, IL 60608", "contact": "orders@pilsen-clinic.example"},
+    "ACC-NORTHSIDE": {"name": "Northside Senior Living", "kind": "nursing home", "address": "6200 N Broadway, Chicago, IL 60660", "contact": "care@northside-living.example"}
+  },
+  "members": {
+    "M-10234": {"name": "Rosa Delgado", "plan": "COVER-GOLD", "address": "2217 W Cortland St, Chicago, IL 60647", "email": "rosa.delgado@mail.example", "born": "1962-04-18"},
+    "M-10577": {"name": "James Okafor", "plan": "COVER-SILVER", "address": "8840 S Cottage Grove Ave, Chicago, IL 60619", "email": "j.okafor@mail.example", "born": "1955-11-02"},
+    "M-11002": {"name": "Linda Kowalski", "plan": "COVER-GOLD", "address": "5031 W Belmont Ave, Chicago, IL 60641", "email": "lkowalski@mail.example", "born": "1948-07-29"}
+  },
+  "plans": {
+    "COVER-GOLD": {"name": "Prime Cover Gold", "member_share": 0.10,
+      "rules": {"CPAP-AUTO-11": {"diagnosis": ["G47.33"], "min_ahi": 15, "note": "Obstructive sleep apnea (G47.33) with an AHI of at least 15 in a sleep study"}}},
+    "COVER-SILVER": {"name": "Prime Cover Silver", "member_share": 0.20,
+      "rules": {"CPAP-AUTO-11": {"diagnosis": ["G47.33"], "min_ahi": 15, "note": "Obstructive sleep apnea (G47.33) with an AHI of at least 15 in a sleep study"}}}
+  },
+  "shipments": [
+    {"id": "SHP-0801", "to": "ACC-LAKESHORE", "sku": "GLOVE-NIT-M", "lot": "L24-0917", "qty": 400},
+    {"id": "SHP-0802", "to": "ACC-NORTHSIDE", "sku": "GLOVE-NIT-M", "lot": "L24-0917", "qty": 150},
+    {"id": "SHP-0803", "to": "M-11002", "sku": "GLOVE-NIT-M", "lot": "L24-0917", "qty": 2},
+    {"id": "SHP-0804", "to": "ACC-PILSEN", "sku": "GLOVE-NIT-M", "lot": "L24-1102", "qty": 300},
+    {"id": "SHP-0805", "to": "M-10577", "sku": "GLOVE-NIT-M", "lot": "L24-0917", "qty": 1}
+  ],
+  "contracts": {
+    "ACC-LAKESHORE": {"tier": "critical", "note": "acute-care hospital: ICU and emergency department", "prices": {"SALINE-1L": 4.2, "GLOVE-NIT-M": 11.0}},
+    "ACC-NORTHSIDE": {"tier": "priority", "note": "nursing home with residents on IV therapy", "prices": {"SALINE-1L": 4.4, "GLOVE-NIT-M": 11.5}},
+    "ACC-PILSEN": {"tier": "standard", "note": "outpatient clinic", "prices": {"SALINE-1L": 4.5, "GLOVE-NIT-M": 12.0}}
+  },
+  "suppliers": {
+    "SALINE-1L": {"name": "Great Lakes Infusion Supply", "unit_cost": 3.1, "lead_days": 9}
+  },
+  "open_orders": [
+    {"id": "ORD-7101", "account": "ACC-LAKESHORE", "sku": "SALINE-1L", "qty": 600},
+    {"id": "ORD-7102", "account": "ACC-NORTHSIDE", "sku": "SALINE-1L", "qty": 350},
+    {"id": "ORD-7103", "account": "ACC-PILSEN", "sku": "SALINE-1L", "qty": 250}
+  ],
+  "incoming_claims": [
+    {"id": "CLM-9001", "member_id": "M-10234", "sku": "MASK-NASAL-M", "qty": 1, "supplier": "Prime Supply", "date": "2026-11-02"},
+    {"id": "CLM-9002", "member_id": "M-10577", "sku": "GLUCO-STRIP-50", "qty": 2, "supplier": "Prime Supply", "date": "2026-11-03"},
+    {"id": "CLM-9003", "member_id": "M-11002", "sku": "FOAM-DRESS-4", "qty": 40, "supplier": "Wabash Home Medical", "date": "2026-11-04"},
+    {"id": "CLM-9004", "member_id": "M-10577", "sku": "CPAP-AUTO-11", "qty": 1, "supplier": "Prime Supply", "date": "2026-11-05"},
+    {"id": "CLM-9005", "member_id": "M-10577", "sku": "CPAP-AUTO-11", "qty": 1, "supplier": "Wabash Home Medical", "date": "2026-11-09"},
+    {"id": "CLM-9006", "member_id": "M-11002", "sku": "GLUCO-STRIP-50", "qty": 1, "supplier": "Prime Supply", "date": "2026-11-10"}
+  ],
+  "monthly_limits": {"FOAM-DRESS-4": 6, "GLUCO-STRIP-50": 4, "MASK-NASAL-M": 1, "CPAP-AUTO-11": 1},
+  "order_history": [
+    {"id": "ORD-6201", "sku": "CPAP-AUTO-11", "placed": "09:10", "hours": {"prior_auth": 0.1, "nurse_review": 0, "pick_pack": 3}},
+    {"id": "ORD-6202", "sku": "CPAP-AUTO-11", "placed": "10:40", "hours": {"prior_auth": 0.1, "nurse_review": 22, "pick_pack": 2}},
+    {"id": "ORD-6203", "sku": "MASK-NASAL-M", "placed": "16:20", "hours": {"prior_auth": 0, "nurse_review": 0, "pick_pack": 15}},
+    {"id": "ORD-6204", "sku": "CPAP-AUTO-11", "placed": "13:05", "hours": {"prior_auth": 0.1, "nurse_review": 26, "pick_pack": 3}},
+    {"id": "ORD-6205", "sku": "GLUCO-STRIP-50", "placed": "08:30", "hours": {"prior_auth": 0, "nurse_review": 0, "pick_pack": 2}},
+    {"id": "ORD-6206", "sku": "FOAM-DRESS-4", "placed": "17:45", "hours": {"prior_auth": 0, "nurse_review": 0, "pick_pack": 14}},
+    {"id": "ORD-6207", "sku": "CPAP-AUTO-11", "placed": "11:15", "hours": {"prior_auth": 0.1, "nurse_review": 19, "pick_pack": 2}},
+    {"id": "ORD-6208", "sku": "MASK-NASAL-M", "placed": "15:50", "hours": {"prior_auth": 0, "nurse_review": 0, "pick_pack": 16}},
+    {"id": "ORD-6209", "sku": "GLUCO-STRIP-50", "placed": "10:05", "hours": {"prior_auth": 0, "nurse_review": 0, "pick_pack": 3}}
+  ]
+}
