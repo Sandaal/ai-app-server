@@ -2,7 +2,7 @@
 (hospitals), then priority (nursing homes), then standard (clinics), at
 contract prices; the rest is backordered and reordered from the supplier."""
 
-from aiapp import app, AgentCallRefused, ApprovalPending
+from aiapp import app, AgentCallRefused, AgentSkillError, ApprovalPending
 
 TIERS = {"critical": 0, "priority": 1, "standard": 2}
 SAFETY_STOCK = 1000  # units to keep on hand once the shortage is over
@@ -15,6 +15,8 @@ async def _call(steps, what, skill, **args):
         result = {"waiting_for_person": str(e), "call_id": e.call_id}
     except AgentCallRefused as e:
         result = {"refused": e.code, "why": str(e)}
+    except AgentSkillError as e:
+        result = {"error": str(e)}
     steps.append({"agent": "prime-core", "step": what, "result": result})
     return result
 

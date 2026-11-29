@@ -1,0 +1,8 @@
+# The model Prime Health's agents ask for (prime-chat): the Azure OpenAI
+# deployment the template creates. The endpoint comes from
+# AZURE_OPENAI_ENDPOINT; the key is read from Key Vault (AZURE_KEY_VAULT_URL)
+# with the server's managed identity, so it is never in the container's settings.
+deployments:
+  azure: { provider: azure-openai, deployment: prime-chat, api_key_env: "kv:azure-openai-api-key" }
+models:
+  prime-chat: { targets: [azure] }

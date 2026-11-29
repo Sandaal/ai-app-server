@@ -1,0 +1,85 @@
+{
+ "aiapp": {
+  "agent logic": {
+   "lines": 555,
+   "files": [
+    "claims/handlers.py",
+    "claims/tools.py",
+    "coordinator/handlers.py",
+    "customer-care/handlers.py",
+    "customer-care/tools.py",
+    "fulfillment/tools.py",
+    "prime-core/handlers.py",
+    "prime-core/tools.py",
+    "prior-auth/tools.py",
+    "privacy/tools.py",
+    "quality/handlers.py",
+    "supply-chain/handlers.py",
+    "supply-chain/tools.py"
+   ]
+  },
+  "configuration": {
+   "lines": 175,
+   "files": [
+    "claims/ai-app.yaml",
+    "coordinator/ai-app.yaml",
+    "customer-care/ai-app.yaml",
+    "fulfillment/ai-app.yaml",
+    "prime-core/ai-app.yaml",
+    "prior-auth/ai-app.yaml",
+    "privacy/ai-app.yaml",
+    "quality/ai-app.yaml",
+    "supply-chain/ai-app.yaml"
+   ],
+   "of which permissions, limits and topics (mesh:)": 111
+  },
+  "deployment": {
+   "lines": 32,
+   "files": [
+    "deploy.sh"
+   ]
+  },
+  "total": 762
+ },
+ "stack": {
+  "agent logic": {
+   "lines": 616,
+   "files": [
+    "agents/claims.py",
+    "agents/coordinator.py",
+    "agents/customer_care.py",
+    "agents/fulfillment.py",
+    "agents/prime_core.py",
+    "agents/prior_auth.py",
+    "agents/privacy.py",
+    "agents/quality.py",
+    "agents/supply_chain.py"
+   ]
+  },
+  "platform and safety code": {
+   "lines": 319,
+   "files": [
+    "meshlib/__init__.py",
+    "setup_keys.py"
+   ]
+  },
+  "policy": {
+   "lines": 111,
+   "files": [
+    "policy/data.json",
+    "policy/mesh.rego"
+   ]
+  },
+  "infrastructure configuration": {
+   "lines": 107,
+   "files": [
+    "Dockerfile",
+    "docker-compose.yml",
+    "gateway.conf",
+    "litellm.yaml",
+    "requirements.txt"
+   ]
+  },
+  "total": 1153
+ }
+}

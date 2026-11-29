@@ -1,7 +1,7 @@
 {
  "aiapp": {
   "agent logic": {
-   "lines": 526,
+   "lines": 555,
    "files": [
     "claims/handlers.py",
     "claims/tools.py",
@@ -34,16 +34,16 @@
    "of which permissions, limits and topics (mesh:)": 111
   },
   "deployment": {
-   "lines": 30,
+   "lines": 32,
    "files": [
     "deploy.sh"
    ]
   },
-  "total": 731
+  "total": 762
  },
  "stack": {
   "agent logic": {
-   "lines": 597,
+   "lines": 616,
    "files": [
     "agents/claims.py",
     "agents/coordinator.py",
@@ -57,7 +57,7 @@
    ]
   },
   "platform and safety code": {
-   "lines": 317,
+   "lines": 319,
    "files": [
     "meshlib/__init__.py",
     "setup_keys.py"
@@ -80,6 +80,6 @@
     "requirements.txt"
    ]
   },
-  "total": 1132
+  "total": 1153
  }
 }

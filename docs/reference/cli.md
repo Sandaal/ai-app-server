@@ -10,7 +10,7 @@ aiapp serve [--addr 127.0.0.1:8080] [--data-dir ~/.aiapp] [--apps-dir DIR] [--en
             [--worker-memory 2GB] [--worker-max-file 1GB] [--vector-quantization auto|int8|none]
             [--data-plane auto|host|dpu] [--vector-cold-after 24h] [--key-broker URL]
             [--python PATH] [--wheelhouse DIR] [--log-level info]
-            [--gateway FILE] [--console-config FILE] [--audit-export FILE]
+            [--gateway FILE] [--console-config FILE] [--audit-export FILE] [--kv-sync always|1s]
 aiapp health                          check the server answers
 aiapp version
 ```

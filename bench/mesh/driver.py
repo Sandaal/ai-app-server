@@ -155,7 +155,7 @@ def run_checks(t):
     ck("scenario 1: prior authorization, shipment and claim, no person needed", (r or {}).get("outcome") == "shipped and paid", r)
     ck("claims paid the plan's 90% (765 of 850)", any((s["result"] or {}).get("amount") == 765.0 for s in steps(r)), r)
     hops = t.mesh_calls_since(mark)
-    _, r = t.post("customer-care/order", "member", order_body("M-10577", ORDER.replace("AHI 27", "AHI 9")))
+    _, r = t.post("customer-care/order", "member_M-10577", order_body("M-10577", ORDER.replace("AHI 27", "AHI 9")))
     ck("outside the criteria (AHI 9): waits for a nurse reviewer", (r or {}).get("outcome") == "waiting for a nurse reviewer", r)
     apr = t.pending("prior-auth asks prime-core to run record_authorization")
     ck("a claims supervisor can't decide a nurse's approval", t.decide(apr, "claims_supervisor") == 403, apr)

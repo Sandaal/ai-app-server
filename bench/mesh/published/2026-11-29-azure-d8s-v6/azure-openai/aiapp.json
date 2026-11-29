@@ -1,6 +1,6 @@
 {
  "target": "aiapp",
- "at": "2026-11-29T18:28:10.069271+00:00",
+ "at": "2026-11-29T22:04:05.888335+00:00",
  "checks": [
   {
    "check": "scenario 1: prior authorization, shipment and claim, no person needed",
@@ -158,19 +158,19 @@
  "passed": 36,
  "failed": 0,
  "mesh_calls_per_order": 14,
- "model_ms": 818.97,
+ "model_ms": 808.32,
  "load": [
   {
    "concurrency": 1,
    "seconds": 30,
-   "orders": 40,
+   "orders": 41,
    "errors": 0,
    "all_orders": 45,
-   "orders_per_second": 1.33,
-   "p50_ms": 725.9,
-   "p95_ms": 933.5,
-   "p99_ms": 1164.5,
-   "mean_ms": 748.3
+   "orders_per_second": 1.37,
+   "p50_ms": 739.6,
+   "p95_ms": 967.6,
+   "p99_ms": 1100.2,
+   "mean_ms": 747.9
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "target": "aiapp",
- "at": "2026-11-29T18:21:32.133447+00:00",
+ "at": "2026-11-29T21:49:30.246887+00:00",
  "checks": [
   {
    "check": "scenario 1: prior authorization, shipment and claim, no person needed",
@@ -163,50 +163,50 @@
   {
    "concurrency": 1,
    "seconds": 30,
-   "orders": 655,
+   "orders": 656,
    "errors": 0,
-   "all_orders": 715,
-   "orders_per_second": 21.83,
-   "p50_ms": 44.1,
-   "p95_ms": 57.3,
-   "p99_ms": 62.2,
-   "mean_ms": 45.8
+   "all_orders": 720,
+   "orders_per_second": 21.87,
+   "p50_ms": 41.8,
+   "p95_ms": 54.6,
+   "p99_ms": 126.8,
+   "mean_ms": 45.7
   },
   {
    "concurrency": 8,
    "seconds": 30,
-   "orders": 1837,
+   "orders": 2240,
    "errors": 0,
-   "all_orders": 2050,
-   "orders_per_second": 61.23,
-   "p50_ms": 129.8,
-   "p95_ms": 154.9,
-   "p99_ms": 168.9,
-   "mean_ms": 130.5
+   "all_orders": 2471,
+   "orders_per_second": 74.67,
+   "p50_ms": 99.9,
+   "p95_ms": 184.3,
+   "p99_ms": 201.6,
+   "mean_ms": 107.0
   },
   {
    "concurrency": 32,
    "seconds": 30,
-   "orders": 2090,
+   "orders": 2748,
    "errors": 0,
-   "all_orders": 2322,
-   "orders_per_second": 69.67,
-   "p50_ms": 460.8,
-   "p95_ms": 536.3,
-   "p99_ms": 578.9,
-   "mean_ms": 458.4
+   "all_orders": 3063,
+   "orders_per_second": 91.6,
+   "p50_ms": 351.7,
+   "p95_ms": 481.7,
+   "p99_ms": 576.1,
+   "mean_ms": 348.9
   },
   {
    "concurrency": 64,
    "seconds": 30,
-   "orders": 2097,
+   "orders": 2895,
    "errors": 0,
-   "all_orders": 2345,
-   "orders_per_second": 69.9,
-   "p50_ms": 910.8,
-   "p95_ms": 1082.1,
-   "p99_ms": 1151.7,
-   "mean_ms": 909.3
+   "all_orders": 3185,
+   "orders_per_second": 96.5,
+   "p50_ms": 698.0,
+   "p95_ms": 915.8,
+   "p99_ms": 1072.1,
+   "mean_ms": 658.8
   }
  ]
 }

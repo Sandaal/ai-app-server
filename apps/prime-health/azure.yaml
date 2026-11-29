@@ -1,0 +1,18 @@
+# Prime Health on your own Azure subscription: Azure Container Apps, an Azure
+# OpenAI deployment, and Key Vault for the model key. See README.md, "Deploy
+# to Azure".
+#
+#   azd auth login
+#   azd up
+name: prime-health
+metadata:
+  template: prime-health-azure@0.1.0
+services:
+  server:
+    project: .
+    host: containerapp
+    language: docker
+    docker:
+      path: ./azure/Dockerfile
+      context: .
+      remoteBuild: true

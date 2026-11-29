@@ -1,7 +1,7 @@
 """A recall, end to end. Each step is another agent's skill; the server checks
 every call, and the regulator report waits for the quality lead."""
 
-from aiapp import app, AgentCallRefused, ApprovalPending
+from aiapp import app, AgentCallRefused, AgentSkillError, ApprovalPending
 
 
 async def recall(req):
@@ -19,6 +19,8 @@ async def recall(req):
             result = {"waiting_for_person": str(e), "call_id": e.call_id}
         except AgentCallRefused as e:
             result = {"refused": e.code, "why": str(e)}
+        except AgentSkillError as e:
+            result = {"error": str(e)}
         step(agent, what, result)
         return result
 

@@ -9,6 +9,7 @@
 | `AIAPP_ENV` | `--env` | default environment overlay (`ai-app.ENV.yaml`) |
 | `AIAPP_PUBLIC_URL` | `--public-url` | the server's address as browsers see it (page sign-in) |
 | `AIAPP_METRICS_ADDR` | `--metrics-addr` | serve Prometheus `/metrics` here |
+| `AIAPP_KV_SYNC` | `--kv-sync` | `always` (default): every write is on disk before it's acknowledged. A duration such as `1s`: writes don't wait for the disk and the log is synced that often, so a crash can lose up to that much acknowledged data (like Redis's `appendfsync everysec`) |
 | `AIAPP_VECTOR_QUANTIZATION` | `--vector-quantization` | `auto` (default: int8 when vectors outgrow their memory budget), `int8` or `none` |
 | `AIAPP_HAL_PROFILE` | | emulate a machine: a built-in profile (`gpu-server`, `grace-hopper`, …) or a JSON file from `aiapp hardware --save` |
 | `AIAPP_PYTHON` | `--python` | Python interpreter for workers |

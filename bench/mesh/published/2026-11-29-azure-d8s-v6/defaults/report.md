@@ -1,20 +1,20 @@
 # Prime Health on AI App Server and on the usual stack
 
-Results from `bench/mesh/run.sh`, 20261129-182121. Same machine, one build at a time, the same model server, checks and load.
+Results from `bench/mesh/run.sh`, 20261129-214858. Same machine, one build at a time, the same model server, checks and load.
 
 ## Operations
 
 | | AI App Server | Usual stack |
 |---|---|---|
-| Services to run | 1 (the server; agents run as its workers) | 15 (9 agent services, gateway, Kafka, Redis, OPA, LiteLLM) |
+| Services to run | 1 (the server; agents run as its workers) | 14 (9 agent services, gateway, Kafka, Redis, OPA, LiteLLM) |
 | Container images | 153 MiB | 1,024 MiB (6 images) |
-| Start to ready | 2.6 s | 38.1 s |
-| Memory, idle | 327 MiB | 4,483 MiB |
-| Agent logic (lines) | 526 | 597 |
-| Platform and safety code (lines) | 0 | 317 |
+| Start to ready | 2.6 s | 140.9 s |
+| Memory, idle | 328 MiB | 4,488 MiB |
+| Agent logic (lines) | 555 | 616 |
+| Platform and safety code (lines) | 0 | 319 |
 | Permissions, limits, topics (lines) | 111 (in the apps' `mesh:` sections) | 111 (OPA policy and data) |
-| Other configuration and deployment (lines) | 94 | 107 |
-| **Total lines** | **731** | **1132** |
+| Other configuration and deployment (lines) | 96 | 107 |
+| **Total lines** | **762** | **1153** |
 
 ## Safety
 
@@ -41,15 +41,15 @@ Calls between agents per order: AI App Server 14, usual stack 14. Model server l
 
 | Clients | AI App Server orders/s | p50 | p95 | p99 | errors | Usual stack orders/s | p50 | p95 | p99 | errors |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 21.83 | 44.1 ms | 57.3 ms | 62.2 ms | 0 | 17.1 | 57.8 ms | 63.3 ms | 72.3 ms | 0 |
-| 8 | 61.23 | 129.8 ms | 154.9 ms | 168.9 ms | 0 | 44.3 | 172.6 ms | 225.7 ms | 508.2 ms | 0 |
-| 32 | 69.67 | 460.8 ms | 536.3 ms | 578.9 ms | 0 | 49.83 | 631.6 ms | 849.0 ms | 952.7 ms | 0 |
-| 64 | 69.9 | 910.8 ms | 1082.1 ms | 1151.7 ms | 0 | 47.8 | 1306.2 ms | 1817.9 ms | 2063.3 ms | 0 |
+| 1 | 21.87 | 41.8 ms | 54.6 ms | 126.8 ms | 0 | 18.3 | 53.8 ms | 61.5 ms | 70.0 ms | 0 |
+| 8 | 74.67 | 99.9 ms | 184.3 ms | 201.6 ms | 0 | 62.13 | 127.9 ms | 163.9 ms | 180.0 ms | 0 |
+| 32 | 91.6 | 351.7 ms | 481.7 ms | 576.1 ms | 0 | 69.97 | 452.4 ms | 587.4 ms | 652.1 ms | 0 |
+| 64 | 96.5 | 698.0 ms | 915.8 ms | 1072.1 ms | 0 | 65.27 | 958.8 ms | 1303.7 ms | 1466.9 ms | 0 |
 
-Under load: peak memory AI App Server 661 MiB, usual stack 4,627 MiB; mean CPU 343% and 405% (100% is one core).
+Under load: peak memory AI App Server 539 MiB, usual stack 4,603 MiB; mean CPU 248% and 474% (100% is one core).
 
-CPU per order, AI App Server: 61 ms (mean CPU over the load test, divided by the orders).
-CPU per order, usual stack: 101 ms (mean CPU over the load test, divided by the orders).
+CPU per order, AI App Server: 35 ms (mean CPU over the load test, divided by the orders).
+CPU per order, usual stack: 87 ms (mean CPU over the load test, divided by the orders).
 
 Model use, AI App Server: 1.00 requests and 135 tokens per order (as the model server counted them).
 Model use, usual stack: 1.00 requests and 135 tokens per order (as the model server counted them).

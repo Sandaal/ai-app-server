@@ -6,7 +6,14 @@
 
 Each department is an AI agent, and the agents work with each other through AI App Server's **agent mesh**. People decide only what is above an agent's authority, or what outside input influenced. **The server enforces those rules on every call**, whatever a model says.
 
-> **Fictional.** The company, people, products, lots, plans and numbers are all made up. Prime Health is inspired by medical-supply distributors in general and imitates no real company. It gives no medical advice, and it is a demo, not a certified (HIPAA or other) system.
+> **Fictional.** The company, people, products, lots, plans and numbers are all made up. Prime Health is inspired by medical-supply distributors in general and imitates no real company. It gives no medical advice.
+
+> **A production-grade sample, conditions apply:**
+> - **The agent mesh is a preview** until v4.0.0 is released.
+> - **The systems of record (`prime-core`) hold fictional data.** They are real enough to run: one entry per record, updated atomically, so concurrent orders never overwrite each other, stock can't be oversold and each claim is decided once. In your company they'd be your own systems, called the same way.
+> - **Members are identified by their credential:** a sign-in (OIDC) with a `member_id` claim, or an API key issued to one member (`member:M-10234`). A member can act only for themselves, whatever the request says. For real members, configure sign-in (see [Sign-in](https://sandaal.github.io/ai-app-server/operate/sign-in/)).
+> - **It isn't certified.** No HIPAA or other compliance review or penetration test has been done, and none of its rules are clinical guidance.
+> - **What is tested:** the scenarios and attacks end to end, with a scripted model and with Azure OpenAI; resilience (concurrency, a freeze under load, a crash with approvals waiting, a soak run); and a load test against the usual stack ([benchmark](../../bench/mesh)). See "How it's tested".
 
 **Needs** AI App Server v4.0.0 or later, with the agent mesh. v4.0.0 is the next release: until it ships, the showcase doesn't run on a released server.
 
@@ -173,6 +180,32 @@ aiapp approvals prime-core               # then: aiapp approve prime-core apr_..
 aiapp audit --type mesh_call             # every call between agents
 ```
 
+## Deploy to Azure
+
+Prime Health deploys to your own Azure subscription with the [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/) (`azd`). From this folder:
+
+```bash
+azd auth login
+azd up                 # asks for a subscription, a region and a resource group
+bash azure/keys.sh     # the demo's API keys, in demo-keys.json
+```
+
+`azd up` builds the nine apps into an image on top of the AI App Server image (`azure/Dockerfile`; v4.0 or later) and creates:
+
+| Resource | For |
+|---|---|
+| Azure Container Apps (one replica), with an Azure Files NFS share | the server and the nine agents; the data |
+| Azure OpenAI, deployment `prime-chat` (`gpt-5.4-mini`) | the agents' model |
+| Key Vault | the model key, read by the server's managed identity |
+| Container registry, managed identity, Log Analytics, virtual network | the image, access, logs |
+
+Then open the `DEMO_PAGE` URL that `azd up` printed, and paste `demo-keys.json` into the page's Keys box.
+
+- **Your own Azure OpenAI deployment:** `azd env set PRIME_CREATE_OPENAI false`, plus `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY`. The deployment must be named `prime-chat`, or change `azure/gateway.yaml`.
+- **Quota:** set `PRIME_MODEL_SKU` to the deployment type your subscription has quota for (`GlobalStandard`, `DataZoneStandard` or `Standard`).
+- **Members:** for real members, add sign-in to `customer-care/ai-app.yaml` (Entra ID or another OIDC provider) with a `member_id` claim; see [Sign-in](https://sandaal.github.io/ai-app-server/operate/sign-in/).
+- **Cost:** the share (100 GiB premium), the container app and the registry cost money while they exist; the model is billed per token. `azd down --purge` deletes everything.
+
 ## How it's tested
 
 `scripts/e2e-prime.sh`, in the server's repository, runs all nine apps with the scripted model (or, with `MODEL=azure`, a real Azure OpenAI model, adding free-form chat checks):
@@ -180,6 +213,13 @@ aiapp audit --type mesh_call             # every call between agents
 - the attacks;
 - approvals by the right roles, and refusals by the wrong ones;
 - the kill switch during a recall.
+
+`scripts/e2e-prime-resilience.sh` tries to break it:
+- **identity:** a member can't order for another member, and a key not issued to one member can't order at all;
+- **concurrency:** 400 orders, 32 at a time, with every order and claim recorded; six shortages at once allocate exactly the stock, never more;
+- **a freeze under load:** freezing Fulfillment mid-load refuses orders cleanly, and every shipped order has its claim;
+- **a crash:** after `kill -9` and a restart, every acknowledged order is still there, the approvals that were waiting still wait, and each approved call runs exactly once;
+- **a soak run:** 2,000 covered orders with no errors, and exactly 2,000 orders and claims recorded.
 
 ## Where to go next
 

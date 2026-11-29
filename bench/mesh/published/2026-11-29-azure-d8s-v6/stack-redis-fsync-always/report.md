@@ -1,20 +1,20 @@
 # Prime Health on AI App Server and on the usual stack
 
-Results from `bench/mesh/run.sh`, 20261129-183111. Same machine, one build at a time, the same model server, checks and load.
+Results from `bench/mesh/run.sh`, 20261129-220035. Same machine, one build at a time, the same model server, checks and load.
 
 ## Operations
 
 | | AI App Server | Usual stack |
 |---|---|---|
-| Services to run | 1 (the server; agents run as its workers) | 15 (9 agent services, gateway, Kafka, Redis, OPA, LiteLLM) |
+| Services to run | 1 (the server; agents run as its workers) | 14 (9 agent services, gateway, Kafka, Redis, OPA, LiteLLM) |
 | Container images | – | 1,024 MiB (6 images) |
-| Start to ready | – | 39.1 s |
-| Memory, idle | 0 MiB | 4,483 MiB |
-| Agent logic (lines) | 526 | 597 |
-| Platform and safety code (lines) | 0 | 317 |
+| Start to ready | – | 38.7 s |
+| Memory, idle | 0 MiB | 4,484 MiB |
+| Agent logic (lines) | 555 | 616 |
+| Platform and safety code (lines) | 0 | 319 |
 | Permissions, limits, topics (lines) | 111 (in the apps' `mesh:` sections) | 111 (OPA policy and data) |
-| Other configuration and deployment (lines) | 94 | 107 |
-| **Total lines** | **731** | **1132** |
+| Other configuration and deployment (lines) | 96 | 107 |
+| **Total lines** | **762** | **1153** |
 
 ## Safety
 
@@ -42,8 +42,8 @@ Calls between agents per order: AI App Server –, usual stack 14. Model server 
 | Clients | AI App Server orders/s | p50 | p95 | p99 | errors | Usual stack orders/s | p50 | p95 | p99 | errors |
 |---|---|---|---|---|---|---|---|---|---|---|
 
-Under load: peak memory AI App Server –, usual stack 4,623 MiB; mean CPU – and 290% (100% is one core).
+Under load: peak memory AI App Server –, usual stack 4,593 MiB; mean CPU – and 344% (100% is one core).
 
-CPU per order, usual stack: 103 ms (mean CPU over the load test, divided by the orders).
+CPU per order, usual stack: 86 ms (mean CPU over the load test, divided by the orders).
 
 Model use, usual stack: 1.00 requests and 135 tokens per order (as the model server counted them).

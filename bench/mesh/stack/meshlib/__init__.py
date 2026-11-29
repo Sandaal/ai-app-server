@@ -141,7 +141,8 @@ class App:
                 work = Work(p, [], [] if trusted or not CONTROLS else [f"a request from key:{p['name']}"])
                 tok = _work.set(work)
                 try:
-                    return JSONResponse(await fn(Req(body, p)))
+                    out = await fn(Req(body, p))
+                    return out if isinstance(out, JSONResponse) else JSONResponse(out)
                 finally:
                     _work.reset(tok)
 

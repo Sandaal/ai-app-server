@@ -196,7 +196,8 @@ function render(el, out) {
   loadState();
 }
 async function run(el, fn) { el.innerHTML = '<div class="small">working…</div>'; try { render(el, await fn()); } catch (e) { el.innerHTML = `<div class="outcome no">${esc(e.message)}</div>`; } }
-const placeOrder = () => run($("orderOut"), () => post("customer-care/order", "member", { member_id: $("member").value, sku: "CPAP-AUTO-11", doctors_order: $("order").value }));
+const memberKey = id => id === "M-10234" ? "member" : "member_" + id;  // each member orders with their own key
+const placeOrder = () => run($("orderOut"), () => post("customer-care/order", memberKey($("member").value), { member_id: $("member").value, sku: "CPAP-AUTO-11", doctors_order: $("order").value }));
 const lowAhi = () => { $("order").value = $("order").value.replace(/AHI \d+/, "AHI 9"); placeOrder(); };
 const recall = () => run($("recallOut"), () => post("quality/recall", "quality_staff", { lot: $("lot").value, reason: $("reason").value }));
 async function poisoned() {

@@ -13,12 +13,17 @@ done
 [ "${1:-}" = "--no-keys" ] && exit 0
 
 key() { aiapp key create "$1" --name "$2" "${@:3}" | grep -o 'aiapp_[A-Za-z0-9_-]*' | head -1; }
-# Members are untrusted; staff are trusted (mesh.trusted_roles). Approvers
+# Members are untrusted; staff are trusted (mesh.trusted_roles). Each member
+# key is issued to one member (named member:ID): customer care takes the
+# member from the key, never from the request. With sign-in (OIDC), the
+# member_id claim does the same. "member" is Rosa Delgado's key. Approvers
 # decide calls waiting on prime-core: each needs the approver role plus the
 # skill's role.
 cat > demo-keys.json <<JSON
 {
-  "member":            "$(key customer-care member --role member)",
+  "member":            "$(key customer-care member:M-10234 --role member)",
+  "member_M-10577":    "$(key customer-care member:M-10577 --role member)",
+  "member_M-11002":    "$(key customer-care member:M-11002 --role member)",
   "staff":             "$(key customer-care staff --role staff)",
   "quality_staff":     "$(key quality staff --role staff)",
   "claims_staff":      "$(key claims staff --role staff)",

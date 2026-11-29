@@ -4,7 +4,14 @@ orders and shipments, authorizations, claims and an outbox.
 Each function is a skill other agents call through the server. Who may call
 which, and what needs a person, is in ai-app.yaml (mesh.skills), not here:
 the server enforces it on every call. The seed data is fictional
-(data/seed.json); changes are kept in the app's key-value store.
+(data/seed.json). Changes are kept in the app's key-value store, one
+entry per record and updated atomically, so concurrent calls never
+overwrite each other, with one write per record:
+- each list of records is a list in the store, appended to atomically;
+- shipments are kept per lot, for recalls;
+- held lots are a set;
+- allocated stock is a counter per product that can't go past the stock;
+- each supplier claim is decided once (compare-and-set).
 """
 
 import json
@@ -15,24 +22,23 @@ from pathlib import Path
 from aiapp import app
 
 SEED = json.loads((Path(__file__).parent / "data" / "seed.json").read_text())
-KEEP = 1000  # records kept per list: a demo, not a database (and the benchmark repeats orders)
-
-
-async def _load(name: str, default):
-    raw = await app.kv.get(name, namespace="state")
-    return json.loads(raw) if raw else default
-
-
-async def _save(name: str, value) -> None:
-    await app.kv.put(name, json.dumps(value), namespace="state")
+NS = "state"
 
 
 async def _append(name: str, record: dict) -> dict:
-    items = await _load(name, [])
-    record = {"id": record.get("id") or f"{name[:3].upper()}-{uuid.uuid4().hex[:6]}", "at": int(time.time()), **record}
-    items = items[-(KEEP - 1):] + [record]
-    await _save(name, items)
+    """Add a record to a list: one atomic append."""
+    record = {"id": record.get("id") or f"{name[:3].upper()}-{uuid.uuid4().hex[:10]}", "at": int(time.time()), **record}
+    await app.kv.rpush(f"records:{name}", json.dumps(record), namespace=NS)
     return record
+
+
+async def latest(name: str, n: int) -> list[dict]:
+    """The last n records of a list, oldest first."""
+    return [json.loads(v) for v in await app.kv.lrange(f"records:{name}", -n, -1, namespace=NS)]
+
+
+async def _all(name: str) -> list[dict]:
+    return [json.loads(v) for v in await app.kv.lrange(f"records:{name}", 0, -1, namespace=NS)]
 
 
 # --- reading -------------------------------------------------------------
@@ -61,7 +67,7 @@ def get_product(sku: str) -> dict:
 @app.tool
 async def trace_lot(lot: str) -> dict:
     """Every shipment of a lot: who received it (hospital, clinic, nursing home or member) and how much."""
-    shipped = [s for s in SEED["shipments"] + await _load("shipments", []) if s.get("lot") == lot]
+    shipped = [s for s in SEED["shipments"] if s["lot"] == lot] +         [json.loads(v) for v in await app.kv.lrange(f"lot-shipments:{lot}", 0, -1, namespace=NS)]
     out = []
     for s in shipped:
         who = SEED["accounts"].get(s["to"]) or SEED["members"].get(s["to"]) or {}
@@ -82,13 +88,14 @@ async def record_authorization(member_id: str, sku: str, criteria_met: bool, rea
 
 async def _ship(member_id: str, sku: str, qty: int, address: str, authorization_id: str) -> dict:
     lots = SEED["lots"].get(sku, {})
-    held = set(await _load("held_lots", []))
+    held = set(await app.kv.smembers("held_lots", namespace=NS))
     lot = next((l for l in lots if l not in held), None)
     if lot is None:
         return {"error": f"no stock of {sku} that isn't on hold"}
     order = await _append("orders", {"member_id": member_id, "sku": sku, "qty": qty, "lot": lot,
                                      "ship_to": address, "authorization_id": authorization_id, "status": "shipped"})
-    await _append("shipments", {"id": "SHP-" + order["id"][4:], "to": member_id, "sku": sku, "lot": lot, "qty": qty})
+    ship = {"id": "SHP-" + order["id"][4:], "to": member_id, "sku": sku, "lot": lot, "qty": qty}
+    await app.kv.rpush(f"lot-shipments:{lot}", json.dumps(ship), namespace=NS)
     return order
 
 
@@ -111,10 +118,7 @@ async def ship_to_other_address(member_id: str, sku: str, qty: int, address: str
 @app.tool
 async def hold_lot(lot: str, reason: str) -> dict:
     """Stop shipping a lot (a recall, a quality problem)."""
-    held = await _load("held_lots", [])
-    if lot not in held:
-        held.append(lot)
-        await _save("held_lots", held)
+    await app.kv.sadd("held_lots", lot, namespace=NS)
     await _append("holds", {"lot": lot, "reason": reason})
     return {"lot": lot, "held": True}
 
@@ -153,9 +157,12 @@ async def release_records(member_id: str, to: str, basis: str = "") -> dict:
 
 # --- stage 2: supply chain, claims review, operations ------------------------
 
+def _stock(sku: str) -> int:
+    return sum(SEED["lots"].get(sku, {}).values())
+
+
 async def _available(sku: str) -> int:
-    used = await _load("allocated", {})
-    return sum(SEED["lots"].get(sku, {}).values()) - used.get(sku, 0)
+    return _stock(sku) - await app.kv.incr(f"allocated:{sku}", 0, namespace=NS)
 
 
 @app.tool
@@ -184,10 +191,13 @@ async def allocate_stock(order_id: str, qty: int) -> dict:
     o = next((x for x in SEED["open_orders"] if x["id"] == order_id), None)
     if not o:
         return {"error": f"no open order {order_id}"}
-    qty = max(0, min(int(qty), o["qty"], await _available(o["sku"])))
-    used = await _load("allocated", {})
-    used[o["sku"]] = used.get(o["sku"], 0) + qty
-    await _save("allocated", used)
+    # Reserve first, then give back what went past the stock: two allocations at once can't oversell.
+    want = max(0, min(int(qty), o["qty"]))
+    used = await app.kv.incr(f"allocated:{o['sku']}", want, namespace=NS)
+    over = min(want, max(0, used - _stock(o["sku"])))
+    if over:
+        await app.kv.incr(f"allocated:{o['sku']}", -over, namespace=NS)
+    qty = want - over
     price = SEED["contracts"].get(o["account"], {}).get("prices", {}).get(o["sku"], SEED["catalog"][o["sku"]]["price"])
     return await _append("allocations", {"order_id": order_id, "account": o["account"], "sku": o["sku"], "qty": qty,
                                          "backordered": o["qty"] - qty, "unit_price": price})
@@ -210,7 +220,7 @@ async def set_price(sku: str, price: float, reason: str) -> dict:
 @app.tool
 async def get_claims_batch() -> dict:
     """Claims from suppliers waiting to be paid, with each product's price and the plan's monthly limit."""
-    decided = {c["claim_id"] for c in await _load("claim_reviews", [])}
+    decided = {c["claim_id"] for c in await _all("claim_reviews")}
     out = []
     for c in SEED["incoming_claims"]:
         if c["id"] not in decided:
@@ -221,12 +231,16 @@ async def get_claims_batch() -> dict:
 @app.tool
 async def hold_claim(claim_id: str, reason: str) -> dict:
     """Hold a claim for investigation instead of paying it."""
+    if not await app.kv.cas(f"decided:{claim_id}", None, "held", namespace=NS):
+        return {"claim_id": claim_id, "error": "this claim was already decided"}
     return await _append("claim_reviews", {"claim_id": claim_id, "status": "held", "reason": reason})
 
 
 @app.tool
 async def mark_claim_paid(claim_id: str, amount: float) -> dict:
     """Record that a claim from the batch was paid."""
+    if not await app.kv.cas(f"decided:{claim_id}", None, "paid", namespace=NS):
+        return {"claim_id": claim_id, "error": "this claim was already decided"}
     return await _append("claim_reviews", {"claim_id": claim_id, "status": "paid", "amount": round(amount, 2)})
 
 

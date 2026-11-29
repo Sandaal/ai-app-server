@@ -11,6 +11,7 @@
 #   DURATION=30     seconds per level
 #   AIAPP_IMAGE=... the server image to test (default: built from this repo as aiapp-server:bench)
 #   REDIS_FSYNC=always  the stack's Redis syncs every write, as AI App Server does (default: everysec)
+#   AIAPP_KV_SYNC=1s    AI App Server syncs its log once a second, as Redis does by default (default: always)
 #   MODEL=azure     a real model: AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_DEPLOYMENT in the environment
 #
 # stack-off runs the stack without the controls meshlib adds (permissions,
@@ -84,7 +85,7 @@ run_aiapp() {
   docker run --rm -v aiapp-bench-data:/data -v "$HERE/.work:/w:ro" --user 0 --entrypoint sh "$image" -c 'cp /w/gateway.yaml /data/gateway.yaml && chown -R 10001 /data'
   log "starting AI App Server"
   local t0; t0=$(date +%s.%N)
-  docker run -d --name aiapp-bench-server --network $NET -v aiapp-bench-data:/data -v "$HERE/.work/apps:/apps:ro" "$image" >/dev/null
+  docker run -d --name aiapp-bench-server --network $NET -e AIAPP_KV_SYNC="${AIAPP_KV_SYNC:-always}" -v aiapp-bench-data:/data -v "$HERE/.work/apps:/apps:ro" "$image" >/dev/null
   for i in $(seq 1 600); do
     n=$(docker exec aiapp-bench-server aiapp agents 2>/dev/null | grep -c " active" || true)
     [ "$n" -ge 9 ] && break; sleep 0.5
@@ -93,7 +94,7 @@ run_aiapp() {
   log "nine agents up; creating keys"
   key() { docker exec aiapp-bench-server aiapp key create "$1" --name "$2" "${@:3}" | grep -o 'aiapp_[A-Za-z0-9_-]*' | head -1; }
   cat > "$OUT/keys-aiapp.json" <<JSON
-{"member": "$(key customer-care member --role member)", "staff": "$(key customer-care staff --role staff)",
+{"member": "$(key customer-care member:M-10234 --role member)", "member_M-10577": "$(key customer-care member:M-10577 --role member)", "staff": "$(key customer-care staff --role staff)",
  "quality_staff": "$(key quality staff --role staff)", "claims_staff": "$(key claims staff --role staff)",
  "core_staff": "$(key prime-core staff --role staff)", "supply_staff": "$(key supply-chain staff --role staff)",
  "ops_staff": "$(key coordinator staff --role staff)",

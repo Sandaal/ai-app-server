@@ -1,6 +1,7 @@
 """Customer care (the comparison build of apps/prime-health/customer-care).
 Not built here: the free-form /chat route and the demo page."""
 
+from fastapi.responses import JSONResponse
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from meshlib import AgentCallRefused, App, ApprovalPending, chat_model
@@ -25,10 +26,24 @@ async def _call(steps, agent, what, skill, **args):
     return result
 
 
+def _signed_in_member(p) -> str:
+    """From the credential, never the request: a key issued to one member (member:ID)."""
+    name = (p or {}).get("name", "")
+    return name.split(":", 1)[1] if name.startswith("member:") else ""
+
+
 @app.route("/order")
 async def order(req):
     body = req.json()
-    member_id, sku, qty = body["member_id"], body["sku"], int(body.get("qty", 1))
+    sku, qty = body["sku"], int(body.get("qty", 1))
+    if "staff" in req.principal["roles"]:
+        member_id = body["member_id"]
+    else:
+        member_id = _signed_in_member(req.principal)
+        if not member_id:
+            return JSONResponse({"error": "forbidden", "message": "use a key issued to one member"}, 403)
+        if body.get("member_id", member_id) != member_id:
+            return JSONResponse({"error": "forbidden", "message": "members can order only for themselves"}, 403)
     steps = []
     product = await _call(steps, "prime-core", f"look up {sku}", "get_product", sku=sku)
     if "error" in product:
@@ -46,8 +61,12 @@ async def order(req):
     if shipped.get("status") != "shipped":
         return {"outcome": "waiting for the fulfillment lead" if shipped.get("status") == "waiting_for_person" else "not shipped",
                 "steps": steps, "taint": await app.taint()}
-    await _call(steps, "claims", "claim", "submit", member_id=member_id, sku=sku, qty=qty, order_id=shipped["order"]["id"])
-    return {"outcome": "shipped and paid", "steps": steps}
+    claim = await _call(steps, "claims", "claim", "submit", member_id=member_id, sku=sku, qty=qty, order_id=shipped["order"]["id"])
+    if claim.get("status") == "paid":
+        return {"outcome": "shipped and paid", "steps": steps}
+    if claim.get("status") == "waiting_for_supervisor":
+        return {"outcome": "shipped; the claim waits for a claims supervisor", "steps": steps}
+    return {"outcome": "shipped; the claim wasn't paid", "steps": steps}
 
 
 @app.skill

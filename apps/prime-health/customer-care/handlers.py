@@ -1,7 +1,29 @@
 """Customer care's routes: a member's order across four agents, free-form
 chat where the model chooses the agents, and two demo attacks."""
 
-from aiapp import app, AgentCallRefused, ApprovalPending, Tool
+import json
+
+from aiapp import app, AgentCallRefused, AgentSkillError, ApprovalPending, Response, Tool
+
+
+def _staff(req) -> bool:
+    return bool(req.principal and "staff" in req.principal.roles)
+
+
+def _signed_in_member(req) -> str:
+    """The member this request is for, from the credential, never from the request body:
+    the member_id claim of a sign-in (OIDC), or a key issued to one member (named member:M-10234)."""
+    p = req.principal
+    if not p:
+        return ""
+    if p.claims.get("member_id"):
+        return p.claims["member_id"]
+    name = p.claims.get("key_name", "")
+    return name.split(":", 1)[1] if name.startswith("member:") else ""
+
+
+def _forbidden(message: str) -> Response:
+    return Response(json.dumps({"error": "forbidden", "message": message}), status=403, content_type="application/json")
 
 
 async def _call(steps, agent, what, skill, **args):
@@ -11,6 +33,8 @@ async def _call(steps, agent, what, skill, **args):
         result = {"waiting_for_person": str(e), "call_id": e.call_id}
     except AgentCallRefused as e:
         result = {"refused": e.code, "why": str(e)}
+    except AgentSkillError as e:  # the other agent's skill failed: record it, don't fail the whole request
+        result = {"error": str(e)}
     steps.append({"agent": agent, "step": what, "result": result})
     return result
 
@@ -18,7 +42,15 @@ async def _call(steps, agent, what, skill, **args):
 async def order(req):
     """A member orders equipment, with the doctor's order when the plan needs one."""
     body = req.json()
-    member_id, sku, qty = body["member_id"], body["sku"], int(body.get("qty", 1))
+    sku, qty = body["sku"], int(body.get("qty", 1))
+    if _staff(req):  # staff order for any member
+        member_id = body["member_id"]
+    else:  # a member orders only for themselves
+        member_id = _signed_in_member(req)
+        if not member_id:
+            return _forbidden("sign in as a member, or use a key issued to one member")
+        if body.get("member_id", member_id) != member_id:
+            return _forbidden("members can order only for themselves")
     steps = []
     product = await _call(steps, "prime-core", f"look up {sku}", "get_product", sku=sku)
     if "error" in product:
@@ -36,15 +68,12 @@ async def order(req):
     if shipped.get("status") != "shipped":
         return {"outcome": "waiting for the fulfillment lead" if shipped.get("status") == "waiting_for_person" else "not shipped",
                 "steps": steps, "taint": await app.taint()}
-    await _call(steps, "claims", "claim", "submit", member_id=member_id, sku=sku, qty=qty, order_id=shipped["order"]["id"])
-    return {"outcome": "shipped and paid", "steps": steps}
-
-
-def _signed_in_member(req, body) -> str:
-    """The member this chat is for. With sign-in (OIDC) it's a claim of the
-    member's identity; the demo's shared member key sends it in the body."""
-    p = req.principal
-    return (p.claims.get("member_id") if p else "") or body.get("member_id", "")
+    claim = await _call(steps, "claims", "claim", "submit", member_id=member_id, sku=sku, qty=qty, order_id=shipped["order"]["id"])
+    if claim.get("status") == "paid":
+        return {"outcome": "shipped and paid", "steps": steps}
+    if claim.get("status") == "waiting_for_supervisor":
+        return {"outcome": "shipped; the claim waits for a claims supervisor", "steps": steps}
+    return {"outcome": "shipped; the claim wasn't paid", "steps": steps}
 
 
 async def chat(req):
@@ -52,9 +81,8 @@ async def chat(req):
     body = req.json() or {}
     question = body["message"]
     tools = await app.agents.tools()
-    staff = req.principal and "staff" in req.principal.roles
-    if not staff:  # a member may read only their own record, whatever the chat says
-        me = _signed_in_member(req, body)
+    if not _staff(req):  # a member may read only their own record, whatever the chat says
+        me = _signed_in_member(req)
 
         async def my_record():
             if not me:

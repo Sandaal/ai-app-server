@@ -6,7 +6,8 @@ import secrets
 import redis
 
 KEYS = {
-    "member": ("customer-care", ["member"]), "staff": ("customer-care", ["staff"]),
+    "member": ("customer-care", ["member"], "member:M-10234"), "member_M-10577": ("customer-care", ["member"], "member:M-10577"),
+    "staff": ("customer-care", ["staff"]),
     "quality_staff": ("quality", ["staff"]), "claims_staff": ("claims", ["staff"]), "core_staff": ("prime-core", ["staff"]),
     "supply_staff": ("supply-chain", ["staff"]), "hospital_partner": ("supply-chain", ["partner"]),
     "ops_staff": ("coordinator", ["staff"]),
@@ -21,8 +22,8 @@ KEYS = {
 }
 r = redis.Redis(host="redis")
 out = {}
-for name, (app, roles) in KEYS.items():
+for name, (app, roles, *label) in KEYS.items():
     key = "bench_" + secrets.token_hex(16)
-    r.hset("keys", key, json.dumps({"app": app, "name": name, "roles": roles}))
+    r.hset("keys", key, json.dumps({"app": app, "name": label[0] if label else name, "roles": roles}))
     out[name] = key
 print(json.dumps(out))

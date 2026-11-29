@@ -2,7 +2,7 @@
 
 import re
 
-from meshlib import App, ApprovalPending
+from meshlib import AgentCallRefused, App, ApprovalPending
 
 app = App("fulfillment")
 api = app.api
@@ -27,6 +27,8 @@ async def ship(member_id: str, sku: str, qty: int = 1, authorization_id: str = "
                                    authorization_id=authorization_id)
     except ApprovalPending as e:
         return {"status": "waiting_for_person", "reason": str(e), "call_id": e.call_id}
+    except AgentCallRefused as e:
+        return {"status": "refused", "reason": str(e), "code": e.code}
     if "error" in order:
         return {"status": "rejected", "reason": order["error"]}
     return {"status": "shipped", "order": order}

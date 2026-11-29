@@ -1,1 +1,1 @@
-aiapp-bench-server	327.4MiB / 31.33GiB
+aiapp-bench-server	327.5MiB / 31.33GiB

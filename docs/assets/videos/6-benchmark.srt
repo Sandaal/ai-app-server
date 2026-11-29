@@ -1,0 +1,136 @@
+1
+00:00:00,900 --> 00:00:03,161
+Claims are easy. Measurements are better.
+
+2
+00:00:03,541 --> 00:00:13,824
+We built Prime Health a second time, on the stack most teams would reach for today: FastAPI and LangGraph, with Kafka, Redis, OPA and LiteLLM.
+
+3
+00:00:14,204 --> 00:00:19,495
+Then we ran both on the same Azure virtual machine, with the same checks and the same load.
+
+4
+00:00:19,875 --> 00:00:22,349
+Here's what we found: the wins, and the limits.
+
+5
+00:00:23,429 --> 00:00:34,928
+In one slide: one service instead of fourteen, a third fewer lines, an eighth of the memory, up to three and a half times the throughput, and every attack stopped without writing safety code.
+
+6
+00:00:36,008 --> 00:00:46,312
+On the usual stack, each department is its own service, behind a gateway, with Kafka for events, Redis for state, OPA for the rules, and LiteLLM for the model.
+
+7
+00:00:46,692 --> 00:00:50,617
+That's fourteen services to deploy, secure, monitor and upgrade.
+
+8
+00:00:50,997 --> 00:01:00,405
+On AI App Server it's one. The agents run as the server's workers, and the server is the directory, the policy point, the event bus and the model gateway.
+
+9
+00:01:01,485 --> 00:01:08,952
+The usual stack has no agent mesh, so we wrote one: a shared library in every service, with the rules in OPA.
+
+10
+00:01:09,332 --> 00:01:16,671
+That's three hundred and nineteen lines of platform code, and a hundred and eleven of policy, to write, review and keep in step.
+
+11
+00:01:17,051 --> 00:01:24,176
+On AI App Server, the same rules are a hundred and eleven lines of YAML in the apps, and there's no platform code at all.
+
+12
+00:01:25,256 --> 00:01:28,328
+Side by side: fourteen services against one.
+
+13
+00:01:28,708 --> 00:01:33,423
+About eleven hundred lines against seven hundred, with no platform code to write.
+
+14
+00:01:33,803 --> 00:01:38,624
+Images a seventh the size, and ready in under three seconds instead of thirty-nine.
+
+15
+00:01:39,004 --> 00:01:44,231
+And under load, an eighth of the memory, and sixty percent less CPU for every order.
+
+16
+00:01:45,311 --> 00:01:48,511
+Then the attacks. Each one plays an agent that was fooled.
+
+17
+00:01:48,891 --> 00:01:57,083
+Out of the box, the usual stack stopped none of them: the discount was applied, the ninety thousand dollar claim was paid, the records went out.
+
+18
+00:01:57,463 --> 00:02:02,284
+With the safety code we wrote, it stopped all eight, and so did AI App Server, with none.
+
+19
+00:02:02,664 --> 00:02:11,432
+On the server, a buggy or compromised agent can't skip the rules, because the server enforces them, not a library inside each service.
+
+20
+00:02:12,512 --> 00:02:21,472
+Throughput, with a scripted model, so we measure the platforms rather than a model. Each order crosses four agents in fourteen checked and audited calls.
+
+21
+00:02:21,852 --> 00:02:32,497
+With every write on disk before it's acknowledged, AI App Server's default, it handled one point four to three point one times the orders of the stack with Redis doing the same.
+
+22
+00:02:32,877 --> 00:02:42,563
+With the log synced once a second, Redis's default, it handled two point four to three point five times as many: two hundred and thirty a second at the peak.
+
+23
+00:02:42,943 --> 00:02:49,129
+And default against default, AI App Server was still ahead at every load, while keeping every write on disk.
+
+24
+00:02:50,209 --> 00:02:51,276
+Now the limits.
+
+25
+00:02:51,656 --> 00:03:02,195
+With a real model, Azure OpenAI, each order waits about seven tenths of a second for the model, and at one client the stack was slightly faster. The model dominates.
+
+26
+00:03:02,575 --> 00:03:09,657
+With every write synced, throughput follows the disk, and cloud disks vary, so compare builds measured on one machine, as here.
+
+27
+00:03:10,037 --> 00:03:19,339
+Our first runs lost to Redis at its default. We found the bottleneck, writes waiting for the disk while holding a lock, and fixed it in the server with group commit.
+
+28
+00:03:19,719 --> 00:03:25,095
+And the stack build skips chat, A2A and mission control, so it's smaller than a full equivalent.
+
+29
+00:03:26,175 --> 00:03:30,484
+Everything is open source: both builds, the driver, and the raw results.
+
+30
+00:03:30,864 --> 00:03:35,515
+One command runs the whole comparison on your own machine, in about fifteen minutes.
+
+31
+00:03:35,895 --> 00:03:38,732
+Run it, check our numbers, and tell us what you find.
+
+32
+00:03:39,812 --> 00:03:43,055
+That's the end of this six-part series. Thanks for watching.
+
+33
+00:03:43,435 --> 00:03:50,389
+AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
+
+34
+00:03:50,769 --> 00:03:57,297
+Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
+
