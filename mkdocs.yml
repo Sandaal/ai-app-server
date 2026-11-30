@@ -61,6 +61,11 @@ markdown_extensions:
 nav:
   - Home: index.md
   - "The AI-run company: executive briefing": executive.md
+  - Adopt it in your business:
+      - adopt/index.md
+      - E-commerce: adopt/ecommerce.md
+      - Healthcare: adopt/healthcare.md
+      - Insurance: adopt/insurance.md
   - Status and help wanted: status.md
   - Walkthrough videos: videos.md
   - Get started:

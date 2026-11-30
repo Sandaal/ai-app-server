@@ -53,6 +53,19 @@ Measured against the same company on the usual stack, on one Azure VM:
 <sub>The agent mesh is a preview, new in v4.0. Prime Health is a fictional company.</sub>
 <br clear="right">
 
+## For businesses
+
+Four steps, each an hour or less, from first look to your own evidence:
+
+| Step | What you'll know |
+|---|---|
+| 1. **See it:** the [executive briefing](https://sandaal.github.io/ai-app-server/executive/) (9 minutes) | What an organization of agents looks like, and how it stays under your control |
+| 2. **Try it:** run [Prime Health](apps/prime-health#run-it) on a laptop, with no API key | Nine agents, five business scenarios, and the attacks the server stops |
+| 3. **Deploy it:** [`azd up`](apps/prime-health#deploy-to-azure) to your own Azure subscription | The same sample with Azure OpenAI and Key Vault, in your environment |
+| 4. **Verify it:** rerun the [benchmark](bench/mesh) | Whether our numbers hold on your machine |
+
+Then follow the **[adoption playbook](https://sandaal.github.io/ai-app-server/adopt/)**: one workflow in 30 days, live with people deciding the exceptions by day 60, the next department by day 90. There are guides for **[e-commerce](https://sandaal.github.io/ai-app-server/adopt/ecommerce/)**, **[healthcare](https://sandaal.github.io/ai-app-server/adopt/healthcare/)** and **[insurance](https://sandaal.github.io/ai-app-server/adopt/insurance/)**.
+
 ## Why AI App Server?
 
 An AI demo takes a day. The production app takes months, because the model call is the easy part. Around it you need a vector database and ingestion pipeline, memory and a cache, a job queue, a gateway across model providers, guardrails, sign-in and audit, and deploys, monitoring and backups. That's **eight systems** to choose, secure, pay for and run, for every app.
