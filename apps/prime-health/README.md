@@ -204,7 +204,7 @@ Then open the `DEMO_PAGE` URL that `azd up` printed, and paste `demo-keys.json` 
 - **Your own Azure OpenAI deployment:** `azd env set PRIME_CREATE_OPENAI false`, plus `AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY`. The deployment must be named `prime-chat`, or change `azure/gateway.yaml`.
 - **Quota:** set `PRIME_MODEL_SKU` to the deployment type your subscription has quota for (`GlobalStandard`, `DataZoneStandard` or `Standard`).
 - **Members:** for real members, add sign-in to `customer-care/ai-app.yaml` (Entra ID or another OIDC provider) with a `member_id` claim; see [Sign-in](https://sandaal.github.io/ai-app-server/operate/sign-in/).
-- **Cost:** the share (100 GiB premium), the container app and the registry cost money while they exist; the model is billed per token. `azd down --purge` deletes everything.
+- **Size and cost:** `PRIME_CPU` and `PRIME_MEMORY` size the server (default 2.0 and 4Gi; Prime Health peaks around 550 MiB). `azd env set PRIME_MIN_REPLICAS 0` lets it scale to zero when idle; the first request after an idle spell then waits for it to start. The share (100 GiB premium), the container app while running, and the registry cost money while they exist; the model is billed per token. `azd down --purge` deletes everything.
 
 ## How it's tested
 

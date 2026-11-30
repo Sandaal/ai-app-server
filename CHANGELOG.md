@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Executive briefing: the AI-run company.** A 9-minute film for CEOs and CTOs on Prime Health as the organization of the future. It covers the three waves of AI, the board's questions, a day at Prime Health, the controls, the attacks, A2A, the benchmark, production-grade testing and Prime Health live on Azure. With it, an interactive page on the docs site: chapters, CEO and CTO tracks, the benchmark with a durability switch, and an attack explorer.
+- **Prime Health on Azure:**
+  - `azure/keys.sh` creates any demo keys still missing when it's run again, because `az containerapp exec` sometimes loses a command's output.
+  - The template takes `PRIME_CPU`, `PRIME_MEMORY` and `PRIME_MIN_REPLICAS`; with `0`, the deployment scales to zero when idle.
+
 ## v4.0.0 (2026-11-29)
 
 Phase 4 (ADRs 0054 to 0062), in the v4.0 plan:

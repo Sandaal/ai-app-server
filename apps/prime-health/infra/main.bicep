@@ -41,6 +41,10 @@ param serverImage string = 'mcr.microsoft.com/k8se/quickstart:latest'
 param cpu string = '2.0'
 param memory string = '4Gi'
 
+@description('1 keeps the server running; 0 lets it scale to zero when idle (much cheaper; the first request after an idle spell waits for it to start). Data is kept either way.')
+@allowed(['0', '1'])
+param minReplicas string = '1'
+
 var token = toLower(uniqueString(subscription().id, resourceGroup().id, environmentName))
 var tags = { 'azd-env-name': environmentName }
 
@@ -220,7 +224,7 @@ resource server 'Microsoft.App/containerApps@2025-01-01' = {
         }
       ]
       // One replica: two servers must never open the same data volume.
-      scale: { minReplicas: 1, maxReplicas: 1 }
+      scale: { minReplicas: int(minReplicas), maxReplicas: 1 }
       volumes: [{ name: 'data', storageType: 'NfsAzureFile', storageName: envStorage.name }]
     }
   }

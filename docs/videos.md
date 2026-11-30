@@ -4,6 +4,8 @@ title: Walkthrough videos
 
 # Walkthrough videos
 
+For executives: [The AI-run company](executive.md), a 9-minute briefing on Prime Health as the organization of the future, with chapters, CEO and CTO tracks and the benchmark.
+
 Six short walkthroughs, one for each part of the feature tour. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM.
 
 The voice-over is computer-generated (offline text-to-speech). Features marked preview are built and tested on emulated hardware, and the videos say so; see [Project status](status.md).

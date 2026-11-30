@@ -60,6 +60,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - "The AI-run company: executive briefing": executive.md
   - Status and help wanted: status.md
   - Walkthrough videos: videos.md
   - Get started:

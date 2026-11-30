@@ -7,6 +7,9 @@
     "createOpenAiAccount": { "value": "${PRIME_CREATE_OPENAI=true}" },
     "openAiEndpoint": { "value": "${AZURE_OPENAI_ENDPOINT=}" },
     "openAiKey": { "value": "${AZURE_OPENAI_API_KEY=}" },
-    "modelSku": { "value": "${PRIME_MODEL_SKU=GlobalStandard}" }
+    "modelSku": { "value": "${PRIME_MODEL_SKU=GlobalStandard}" },
+    "cpu": { "value": "${PRIME_CPU=2.0}" },
+    "memory": { "value": "${PRIME_MEMORY=4Gi}" },
+    "minReplicas": { "value": "${PRIME_MIN_REPLICAS=1}" }
   }
 }
