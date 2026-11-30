@@ -55,12 +55,13 @@ These need accounts or paid services. We plan to check them against the real ser
 | Speech-to-text (OpenAI, Azure) for meeting notes | Recorded responses |
 | Kafka and Azure Event Hubs | franz-go's in-process Kafka (a real broker can be used with `KAFKA_BROKERS`) |
 | Azure AI Search store | A fake of its REST API |
-| Azure Key Vault, Azure AI Content Safety, Entra ID sign-in | Fakes of their APIs |
+| Azure Key Vault | Live: the Prime Health deployment on Azure reads its model key with a managed identity |
+| Azure AI Content Safety, Entra ID sign-in | Fakes of their APIs |
 | Connectors: S3, Azure Blob, SharePoint, OneDrive | Fakes. SQL Server is compiled but not run; private Git with tokens isn't tried |
 | Commercial SIEMs and token-introspection providers | Generic protocol tests |
 | Model routing to prefill/decode engines such as NVIDIA Dynamo | Fake OpenAI-compatible backends with set latencies |
 | Key brokers for confidential apps | A fake broker that speaks the server's protocol |
-| Azure deployment (azd) | Templates compile; not deployed |
+| Azure deployment (azd) | Prime Health's template deployed to Azure Container Apps with `azd up` and checked live with a real model; the general `deploy/azd` templates compile but weren't deployed |
 
 ## Tested on emulated hardware
 

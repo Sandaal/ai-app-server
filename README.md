@@ -19,13 +19,39 @@ Vector search, memory, jobs, a model gateway, guardrails, sign-in and audit are 
 ---
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From aiapp new to a chat that answers from your documents with sources, in three commands" width="820"></p>
-<p align="center"><sub>A real run: a local model on CPU via Ollama, with waits shortened. · <a href="https://sandaal.github.io/ai-app-server/videos/">Walkthrough videos</a> (3 to 5 minutes each)</sub></p>
+<p align="center"><sub>A real run: a local model on CPU via Ollama, with waits shortened. · <a href="https://sandaal.github.io/ai-app-server/videos/">Walkthrough videos</a> (3 to 7 minutes each) · <a href="https://sandaal.github.io/ai-app-server/executive/">Executive briefing</a> (9 minutes)</sub></p>
 
 ```bash
 aiapp new knowledge-chat hr-bot --provider openai   # a complete app, ready to run
 cd hr-bot && aiapp source add ./policies/            # your documents
 aiapp deploy                                         # live: chat with citations at /apps/hr-bot/
 ```
+
+## The AI-run company
+
+<a href="https://sandaal.github.io/ai-app-server/executive/"><img src="docs/assets/videos/executive-briefing-thumbnail.png" alt="Executive briefing: the AI-run company is closer than you think" width="560" align="right"></a>
+
+Nobody can say exactly how AI will reshape the way companies work. One shape is emerging: **departments run by AI agents**, working with each other and with partners' agents, while **people decide the exceptions**.
+
+**[Prime Health](apps/prime-health)** is that company, with nine department agents. It runs on AI App Server's **agent mesh**, with the controls enforced on every call between agents:
+- permissions on both sides of each call;
+- authority limits;
+- untrusted-input tracking;
+- a kill switch;
+- mission control;
+- A2A for partners' agents.
+
+Measured against the same company on the usual stack, on one Azure VM:
+- **1 service instead of 14**;
+- **762 lines instead of 1,153**, with no safety code to write;
+- **an eighth of the memory**;
+- **1.4 to 3.5 times the orders per second** at equal durability;
+- **every attack stopped**, where the stack out of the box stopped none.
+
+**[Watch the executive briefing](https://sandaal.github.io/ai-app-server/executive/)** (9 minutes, for CEOs and CTOs) · [Read the benchmark](https://sandaal.github.io/ai-app-server/build/mesh-benchmark/) · [Deploy Prime Health to your Azure](apps/prime-health#deploy-to-azure)
+
+<sub>The agent mesh is a preview, new in v4.0. Prime Health is a fictional company.</sub>
+<br clear="right">
 
 ## Why AI App Server?
 
@@ -93,7 +119,7 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 
 ## Project status and help wanted
 
-**v3.0** is the current release. The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Hosted model providers and Azure services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
+**v4.0** is the current release. The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Hosted model providers and Azure services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
 
 🙌 **Have that hardware, or cloud credits?** [Open a hardware offer](https://github.com/Sandaal/ai-app-server/issues/new?template=hardware-offer.yml). Remote access for a few days helps verify a feature for everyone.
 
@@ -104,6 +130,7 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 | [`apps/`](apps/) | Complete, tested apps for ten use cases, and examples of every extension point |
 | [`sdk/`](sdk/) | Source of the Python SDK (including how each blueprint works) and the JavaScript client and web components |
 | [`deploy/`](deploy/) | Helm chart, Azure (`azd`) templates and a systemd unit |
+| [`bench/`](bench/) | The agent mesh benchmark: Prime Health on the usual stack, the driver, and the published results |
 | [`schema/`](schema/) | JSON Schema for `ai-app.yaml`, for editor checks |
 | [`docs/`](docs/) | Source of the [documentation site](https://sandaal.github.io/ai-app-server/) |
 
