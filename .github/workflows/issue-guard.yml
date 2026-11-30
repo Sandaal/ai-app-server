@@ -1,0 +1,125 @@
+# Protects the issue tracker, and the use-case form in particular, from bulk posting and spam.
+#
+# For every issue opened, edited or reopened by someone outside the project:
+# - more than 16 issues from outside the project in one hour: the rest are closed and locked
+#   until a maintainer reviews them (a circuit breaker against bulk posting);
+# - more than 7 issues from one account in a day: closed and locked as spam;
+# - a second use case from one account within 7 days: closed, with a pointer to the first;
+# - more than 7 links, or more than 9,000 characters: closed and locked as spam;
+# - accounts younger than 7 days: labelled needs-review (left open);
+# - anything that looks like an email address, phone number or ID number: a reminder that issues are public.
+#
+# Security: it never checks out or runs code from the repository or the issue. Issue text is read
+# from the event payload inside the script, never interpolated into a shell command.
+name: Issue guard
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  issues: write
+
+jobs:
+  guard:
+    if: >-
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+      && github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const HOUR = 3600e3, DAY = 24 * HOUR;
+            const LIMITS = { burstPerHour: 16, perAccountPerDay: 7, useCaseDays: 7, links: 7, chars: 9000, accountDays: 7 };
+            const MAINTAINERS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const author = issue.user.login;
+            const labels = issue.labels.map(l => l.name);
+            const isUseCase = labels.includes('use-case');
+            const text = `${issue.title}\n${issue.body || ''}`;
+            const now = Date.now();
+
+            // Someone else edited or reopened it (only maintainers can): that's a review, leave it alone.
+            if (context.payload.sender.login !== author) return;
+            // An author editing an issue that's already closed changes nothing.
+            if (context.payload.action === 'edited' && issue.state === 'closed') return;
+            // An author reopening an issue the guard closed: close it again, quietly.
+            if (context.payload.action === 'reopened' && labels.includes('spam-suspect')) {
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'not_planned' });
+              return;
+            }
+
+            const label = async (...names) =>
+              github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: names });
+            const comment = async body =>
+              github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
+            const shut = async (why, lock) => {
+              await label('spam-suspect');
+              if (why) await comment(why);
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'not_planned' });
+              if (lock) await github.rest.issues.lock({ owner, repo, issue_number: issue.number, lock_reason: 'spam' });
+              core.notice(`#${issue.number} by ${author} closed: ${why || 'spam'}`);
+            };
+
+            // Recent issues, newest first (pull requests excluded).
+            const recent = (await github.rest.issues.listForRepo({
+              owner, repo, state: 'all', sort: 'created', direction: 'desc', per_page: 100,
+              since: new Date(now - LIMITS.useCaseDays * DAY).toISOString(),
+            })).data.filter(i => !i.pull_request);
+            const outside = i => !MAINTAINERS.includes(i.author_association);
+            const createdWithin = (i, ms) => now - Date.parse(i.created_at) <= ms;
+            const olderThanThis = i => i.number < issue.number;
+
+            // 1. Circuit breaker: a flood of issues from outside the project.
+            const burst = recent.filter(i => outside(i) && createdWithin(i, HOUR));
+            if (burst.length > LIMITS.burstPerHour && burst.filter(olderThanThis).length >= LIMITS.burstPerHour) {
+              return shut('Unusually many issues arrived in the last hour, so this one is closed until a maintainer reviews it. If it\'s genuine, we\'ll reopen it; there\'s no need to post it again.', true);
+            }
+
+            // 2. Bulk posting from one account.
+            const mine = recent.filter(i => i.user.login === author);
+            if (mine.filter(i => createdWithin(i, DAY)).length > LIMITS.perAccountPerDay) {
+              return shut(null, true);
+            }
+
+            // 3. Content that looks like spam.
+            const links = (text.match(/https?:\/\/|www\./gi) || []).length;
+            if (links > LIMITS.links || text.length > LIMITS.chars) {
+              return shut(null, true);
+            }
+
+            // 4. One use case per account per week; more detail goes into the first.
+            if (isUseCase && context.payload.action === 'opened') {
+              const earlier = mine.filter(i => i.number !== issue.number && i.labels.some(l => (l.name || l) === 'use-case') && i.state === 'open');
+              if (earlier.length) {
+                await comment(`Thanks! You already have a use case open (#${earlier[0].number}). Please add this there, so the conversation stays in one place.`);
+                await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'duplicate' });
+                return;
+              }
+            }
+
+            // 5. New accounts: keep open, but flag for a maintainer.
+            const user = (await github.rest.users.getByUsername({ username: author })).data;
+            if (now - Date.parse(user.created_at) < LIMITS.accountDays * DAY) {
+              await label('needs-review');
+            }
+
+            // 6. Personal data in a public issue.
+            const personal = [
+              /[\w.+-]+@[\w-]+\.[\w.-]+/,                 // email address
+              /(\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/, // phone number
+              /\b\d{3}-\d{2}-\d{4}\b/,                    // US Social Security number
+            ];
+            const flagged = (await github.rest.issues.listComments({ owner, repo, issue_number: issue.number })).data
+              .some(c => c.user.type === 'Bot' && c.body.includes('looks like personal information'));
+            if (personal.some(p => p.test(text)) && !flagged) {
+              await label('needs-review');
+              await comment('Part of this issue looks like personal information (an email address, a phone number or an ID number). Issues are public: please edit it out. A maintainer will check too.');
+            }
+
+            if (isUseCase && context.payload.action === 'opened') {
+              await comment('Thanks for sharing your use case! A maintainer will read it and reply here. Meanwhile, the [adoption playbook](https://sandaal.github.io/ai-app-server/adopt/) shows what a first pilot looks like.');
+            }

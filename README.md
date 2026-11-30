@@ -66,6 +66,8 @@ Four steps, each an hour or less, from first look to your own evidence:
 
 Then follow the **[adoption playbook](https://sandaal.github.io/ai-app-server/adopt/)**: one workflow in 30 days, live with people deciding the exceptions by day 60, the next department by day 90. There are guides for **[e-commerce](https://sandaal.github.io/ai-app-server/adopt/ecommerce/)**, **[healthcare](https://sandaal.github.io/ai-app-server/adopt/healthcare/)** and **[insurance](https://sandaal.github.io/ai-app-server/adopt/insurance/)**.
 
+Have a workflow in mind? **[Tell us your use case](https://github.com/Sandaal/ai-app-server/issues/new?template=use-case.yml)**: the best fits become pilots and design partnerships.
+
 ## Why AI App Server?
 
 An AI demo takes a day. The production app takes months, because the model call is the easy part. Around it you need a vector database and ingestion pipeline, memory and a cache, a job queue, a gateway across model providers, guardrails, sign-in and audit, and deploys, monitoring and backups. That's **eight systems** to choose, secure, pay for and run, for every app.
@@ -147,4 +149,4 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 | [`schema/`](schema/) | JSON Schema for `ai-app.yaml`, for editor checks |
 | [`docs/`](docs/) | Source of the [documentation site](https://sandaal.github.io/ai-app-server/) |
 
-The server itself is distributed as binaries and a Docker image, and is free to use. The SDKs, example apps and templates here are licensed under the [Apache License 2.0](LICENSE). Questions and bug reports are welcome as [issues](https://github.com/Sandaal/ai-app-server/issues); for security issues see [SECURITY.md](SECURITY.md).
+The server itself is distributed as binaries and a Docker image, and is free to use. The SDKs, example apps and templates here are licensed under the [Apache License 2.0](LICENSE). Questions and ideas are welcome in [Discussions](https://github.com/Sandaal/ai-app-server/discussions), and bug reports as [issues](https://github.com/Sandaal/ai-app-server/issues); for security issues see [SECURITY.md](SECURITY.md).

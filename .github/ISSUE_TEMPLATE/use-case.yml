@@ -1,0 +1,87 @@
+name: Business use case
+description: Tell us about a workflow you'd like agents to run, for a pilot or as a design partner
+title: "Use case: "
+labels: [use-case]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! We read every use case. It helps us choose what to build next, and the best fits become pilots and design partnerships.
+
+        **This issue is public.** Describe the workflow, not the data:
+        - no names, email addresses or phone numbers, of you or anyone else;
+        - no patient, customer or policyholder data;
+        - no passwords, keys or confidential figures.
+
+        If you'd rather talk privately, say so at the end and we'll suggest a way.
+
+        The [adoption playbook](https://sandaal.github.io/ai-app-server/adopt/) shows what a first pilot looks like.
+  - type: dropdown
+    id: industry
+    attributes:
+      label: Industry
+      options:
+        - E-commerce and retail
+        - Healthcare
+        - Insurance
+        - Financial services
+        - Manufacturing and supply chain
+        - Public sector
+        - Other
+    validations: { required: true }
+  - type: dropdown
+    id: size
+    attributes:
+      label: Organization size (optional)
+      options:
+        - Fewer than 50 people
+        - 50 to 499
+        - 500 to 4,999
+        - 5,000 or more
+        - Rather not say
+  - type: textarea
+    id: workflow
+    attributes:
+      label: The workflow
+      description: What happens today, step by step, and which departments or roles take part. Volumes help, roughly ("about 400 claims a day").
+      placeholder: "for example: Low-value claims arrive by email. Intake checks the policy, an adjuster decides, finance pays…"
+    validations: { required: true }
+  - type: textarea
+    id: authority
+    attributes:
+      label: What must stay with people?
+      description: Decisions an agent must never take alone, limits on amounts, and who should decide the exceptions.
+      placeholder: "for example: payments above $2,500, every denial, any change to bank details"
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where would it run?
+      multiple: true
+      options:
+        - Azure
+        - AWS
+        - Google Cloud
+        - On-premises
+        - Not decided
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Requirements and constraints (optional)
+      description: Regulations, sign-in, data residency, systems it must connect to, models you can or can't use.
+  - type: dropdown
+    id: interest
+    attributes:
+      label: What would you like?
+      options:
+        - A pilot with our help
+        - To be a design partner (shape the product, early access)
+        - Feedback on whether it fits
+        - Just sharing the idea
+    validations: { required: true }
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you submit
+      options:
+        - label: I understand this issue is public, and it contains no personal, patient, customer or confidential data.
+          required: true

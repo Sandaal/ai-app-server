@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Questions and ideas
+    url: https://github.com/Sandaal/ai-app-server/discussions
+    about: Ask a question, share an idea or show what you built, in Discussions.
   - name: Project status and help wanted
     url: https://sandaal.github.io/ai-app-server/status/
     about: What is tested on real hardware, what is emulated, and what we need.
