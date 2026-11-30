@@ -1,6 +1,6 @@
 # Audit log and SIEM
 
-The server keeps an encrypted audit log of what happens, without prompts or answers:
+The server keeps an audit log of what happens, without prompts or answers. It holds metadata only and is stored unencrypted, as JSON lines, in the data folder's `audit` directory: protect the folder, and export the records to your SIEM if they must be kept where an administrator can't change them.
 
 | Record type | Written when |
 |---|---|

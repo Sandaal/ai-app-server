@@ -18,9 +18,9 @@ The server starts safe: it listens on `127.0.0.1` only, and the CLI works only o
 
 | Area | Protection |
 |---|---|
-| Data at rest | everything encrypted with keys derived from the master key: documents, vectors, memory, jobs, events, secrets, the audit log |
+| Data at rest | documents, vectors, memory, jobs, events and secrets encrypted (AES-256-GCM), with data keys wrapped by the master key. The audit log holds metadata only and isn't encrypted: protect the data folder, or export it to your SIEM |
 | Logs and traces | never contain prompts or answers; only names, ids, sizes and timings |
-| Apps | each runs in its own Python processes with memory and file-size limits; apps can't read each other's data |
+| Apps | each runs in its own processes with memory and file-size limits, and can't reach another app's data through the server. App code runs as the server's own account, so it isn't a sandbox: deploy only code you trust |
 | Deploys | a new version must start and pass a health check before it serves; a broken version is refused |
 | Admin | the CLI and the local console use a socket in the data folder, not the network; the hosted console can't reach keys, secrets, deploys or backups |
 | Sign-in | tokens are verified (signature, issuer, audience, expiry); page sign-in uses PKCE and sealed cookies, with CSRF protection |
