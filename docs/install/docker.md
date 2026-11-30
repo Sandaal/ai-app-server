@@ -1,6 +1,6 @@
 # Run with Docker
 
-The image is `ghcr.io/sandaal/aiapp-server` for amd64 and arm64. Tags: `latest`, a minor line such as `4.0`, or an exact version such as `4.0.0`.
+The image is `ghcr.io/sandaal/aiapp-server` for amd64 and arm64. Tags: `latest`, a minor line such as `4.0`, or an exact version such as `4.0.1`.
 
 ## Start a server
 

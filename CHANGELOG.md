@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v4.0.1 (2026-11-30)
+
+- **The audit log is encrypted at rest** (ADR 0063). Each record is sealed with AES-256-GCM, with a data key of its own wrapped by the master key, like the rest of the data. The first start of v4.0.1 encrypts the records earlier versions wrote. After that, plain lines added to the log files are ignored. Earlier documentation said the audit log was already encrypted; it wasn't, and now it is. Downgrading to v4.0.0 hides the encrypted records from the older server.
+- **The audit log survives a crash mid-write:** a partial last line is cut off at start, instead of swallowing the next record.
+- **Security and governance pack:** a page for security teams, with the questions they ask, the answers and the evidence, an OWASP Top 10 for LLM applications mapping, and what isn't done yet.
+- **Use-case form and Discussions** on the public repository, with an issue guard against bulk posting and spam.
+- **Adoption playbook** and guides for e-commerce, healthcare and insurance.
 - **Executive briefing: the AI-run company.** A 9-minute film for CEOs and CTOs on Prime Health as the organization of the future. It covers the three waves of AI, the board's questions, a day at Prime Health, the controls, the attacks, A2A, the benchmark, production-grade testing and Prime Health live on Azure. With it, an interactive page on the docs site: chapters, CEO and CTO tracks, the benchmark with a durability switch, and an attack explorer.
 - **Prime Health on Azure:**
   - `azure/keys.sh` creates any demo keys still missing when it's run again, because `az containerapp exec` sometimes loses a command's output.

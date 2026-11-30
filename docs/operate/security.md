@@ -1,5 +1,7 @@
 # Security checklist
 
+For a security review, [Security and governance](../adopt/security.md) answers the usual questions, with the evidence and what isn't done yet.
+
 The server starts safe: it listens on `127.0.0.1` only, and the CLI works only on the server machine. Before others can reach it, go through this list.
 
 ## Before opening it to the network
@@ -18,7 +20,7 @@ The server starts safe: it listens on `127.0.0.1` only, and the CLI works only o
 
 | Area | Protection |
 |---|---|
-| Data at rest | documents, vectors, memory, jobs, events and secrets encrypted (AES-256-GCM), with data keys wrapped by the master key. The audit log holds metadata only and isn't encrypted: protect the data folder, or export it to your SIEM |
+| Data at rest | documents, vectors, memory, jobs, events, secrets and the audit log encrypted (AES-256-GCM), with data keys wrapped by the master key. (The audit log is encrypted from v4.0.1.) |
 | Logs and traces | never contain prompts or answers; only names, ids, sizes and timings |
 | Apps | each runs in its own processes with memory and file-size limits, and can't reach another app's data through the server. App code runs as the server's own account, so it isn't a sandbox: deploy only code you trust |
 | Deploys | a new version must start and pass a health check before it serves; a broken version is refused |

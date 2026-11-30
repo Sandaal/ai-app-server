@@ -17,7 +17,7 @@ code --install-extension sandaal.aiapp-vscode
 
 It's on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=sandaal.aiapp-vscode) and on [Open VSX](https://open-vsx.org/extension/sandaal/aiapp-vscode) (for VSCodium, Cursor and other editors that use Open VSX).
 
-For an offline machine, download `aiapp-vscode-VERSION.vsix` from the [Download](../download.md) page and run `code --install-extension aiapp-vscode-4.0.0.vsix`, or in VS Code: Extensions view → `…` menu → *Install from VSIX…*.
+For an offline machine, download `aiapp-vscode-VERSION.vsix` from the [Download](../download.md) page and run `code --install-extension aiapp-vscode-4.0.1.vsix`, or in VS Code: Extensions view → `…` menu → *Install from VSIX…*.
 
 The extension talks to a server on the same machine (`aiapp serve`).
 

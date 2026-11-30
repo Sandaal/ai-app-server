@@ -95,6 +95,8 @@ mesh:
 - [ ] Someone has practiced freezing and unfreezing an agent.
 - [ ] The audit log goes to your SIEM ([audit export](../operate/audit.md)).
 
+For your security team's questions, and the evidence behind each answer, see [Security and governance](security.md).
+
 ## Questions
 
 Ask in [Discussions](https://github.com/Sandaal/ai-app-server/discussions). To propose a pilot or become a design partner, [tell us your use case](https://github.com/Sandaal/ai-app-server/issues/new?template=use-case.yml): describe the workflow, not the data, because it's public. What's tested, and how, is on the [Project status](../status.md) page.
