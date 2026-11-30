@@ -1,7 +1,7 @@
 # Agent mesh benchmark
 
-!!! note "Preview: the agent mesh comes in v4.0.0"
-    These results are for the agent mesh, which ships in v4.0.0. That release isn't out yet, so the server image tested was built from the current source. Each number comes from one run on one machine size.
+!!! note "Preview: the agent mesh is new in v4.0.0"
+    These results are for the agent mesh, a preview in v4.0.0. The server image tested was built from the v4.0.0 source just before the release. Each number comes from one run on one machine size.
 
 How much does the server save you when you build a company of agents? We built the [Prime Health showcase](https://github.com/Sandaal/ai-app-server/tree/main/apps/prime-health) twice and measured both builds on the same machine:
 
@@ -113,11 +113,11 @@ You need Docker and bash: Linux, macOS, or Git Bash on Windows.
 
 ```bash
 git clone https://github.com/Sandaal/ai-app-server && cd ai-app-server
-AIAPP_IMAGE=ghcr.io/sandaal/aiapp-server:latest bash bench/mesh/run.sh
+AIAPP_IMAGE=ghcr.io/sandaal/aiapp-server:4.0 bash bench/mesh/run.sh
 REDIS_FSYNC=always bash bench/mesh/run.sh stack       # the stack syncing every write
 AIAPP_KV_SYNC=1s bash bench/mesh/run.sh aiapp         # AI App Server syncing once a second
 ```
 
-The image must include the agent mesh: v4.0.0 or later, once it's released. A full run takes about 15 minutes and writes `report.md` and the raw data to `bench/mesh/results/`. See [`bench/mesh/README.md`](https://github.com/Sandaal/ai-app-server/tree/main/bench/mesh) for the options, such as `MODEL=azure`.
+The image must include the agent mesh: v4.0.0 or later. A full run takes about 15 minutes and writes `report.md` and the raw data to `bench/mesh/results/`. See [`bench/mesh/README.md`](https://github.com/Sandaal/ai-app-server/tree/main/bench/mesh) for the options, such as `MODEL=azure`.
 
 Prime Health is fictional: its company, people and data are made up.

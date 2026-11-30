@@ -244,7 +244,7 @@ And we built the same company on the usual stack, and measured both. That's the 
 
 62
 00:06:06,724 --> 00:06:16,239
-It's a production-grade sample, with conditions: the mesh is a preview until version four, members must sign in, and the company and its data are fictional.
+It's a production-grade sample, with conditions: the mesh is a preview, new in version four, members must sign in, and the company and its data are fictional.
 
 63
 00:06:16,619 --> 00:06:21,909

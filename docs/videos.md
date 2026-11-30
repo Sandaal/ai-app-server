@@ -66,7 +66,7 @@ The eight new features of v4.0.0:
 - mission control;
 - A2A.
 
-Then a CPAP order, attacks by fooled agents, a recall with the kill switch, a shortage, billing fraud, a goal, the human inbox and partners' agents over A2A. The agent mesh is a preview that ships in v4.0.0, the next release; see [Agent mesh](build/mesh.md).
+Then a CPAP order, attacks by fooled agents, a recall with the kill switch, a shortage, billing fraud, a goal, the human inbox and partners' agents over A2A. The agent mesh is a preview, new in v4.0.0; see [Agent mesh](build/mesh.md).
 
 <video controls preload="none" width="100%" poster="../assets/videos/5-agent-mesh-thumbnail.png">
   <source src="../assets/videos/5-agent-mesh.mp4" type="video/mp4">

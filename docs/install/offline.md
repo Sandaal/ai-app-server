@@ -9,13 +9,13 @@ On a connected machine, download the archive for the target platform and `SHA256
 === "Linux / macOS"
 
     ```bash
-    sh install.sh --archive aiapp_3.0.0_linux_amd64.tar.gz
+    sh install.sh --archive aiapp_4.0.0_linux_amd64.tar.gz
     ```
 
 === "Windows"
 
     ```powershell
-    powershell -ExecutionPolicy Bypass -File install.ps1 -Archive .\aiapp_3.0.0_windows_amd64.zip
+    powershell -ExecutionPolicy Bypass -File install.ps1 -Archive .\aiapp_4.0.0_windows_amd64.zip
     ```
 
 ## 2. Bring the Python packages

@@ -2,8 +2,8 @@
 
 An **agent mesh** is a set of department agents (Payments, Compliance, Customer Service and so on) that call each other through the server. Each agent is an ordinary app with a `mesh:` section. The server checks the permissions on every call between agents, so they don't depend on what a prompt says.
 
-!!! note "Preview: coming in v4.0.0"
-    The agent mesh is new in Phase 4 and ships in v4.0.0, which isn't released yet; the current release doesn't have it. Built and tested:
+!!! note "Preview: new in v4.0.0"
+    The agent mesh is new in v4.0.0 (Phase 4) and still a preview: built and tested, and still growing. Built and tested:
 
     - agents and the directory
     - calls between agents, with permissions on both sides

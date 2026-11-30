@@ -9,13 +9,13 @@ Each department is an AI agent, and the agents work with each other through AI A
 > **Fictional.** The company, people, products, lots, plans and numbers are all made up. Prime Health is inspired by medical-supply distributors in general and imitates no real company. It gives no medical advice.
 
 > **A production-grade sample, conditions apply:**
-> - **The agent mesh is a preview** until v4.0.0 is released.
+> - **The agent mesh is a preview,** new in v4.0.0.
 > - **The systems of record (`prime-core`) hold fictional data.** They are real enough to run: one entry per record, updated atomically, so concurrent orders never overwrite each other, stock can't be oversold and each claim is decided once. In your company they'd be your own systems, called the same way.
 > - **Members are identified by their credential:** a sign-in (OIDC) with a `member_id` claim, or an API key issued to one member (`member:M-10234`). A member can act only for themselves, whatever the request says. For real members, configure sign-in (see [Sign-in](https://sandaal.github.io/ai-app-server/operate/sign-in/)).
 > - **It isn't certified.** No HIPAA or other compliance review or penetration test has been done, and none of its rules are clinical guidance.
 > - **What is tested:** the scenarios and attacks end to end, with a scripted model and with Azure OpenAI; resilience (concurrency, a freeze under load, a crash with approvals waiting, a soak run); and a load test against the usual stack ([benchmark](../../bench/mesh)). See "How it's tested".
 
-**Needs** AI App Server v4.0.0 or later, with the agent mesh. v4.0.0 is the next release: until it ships, the showcase doesn't run on a released server.
+**Needs** AI App Server v4.0.0 or later, with the agent mesh.
 
 ## The agents
 

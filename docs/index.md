@@ -7,14 +7,14 @@ hide:
 
 <div class="hero" markdown>
 
-<p class="hero-eyebrow">Free to use · v3.0 · Windows, macOS, Linux, Docker, Kubernetes</p>
+<p class="hero-eyebrow">Free to use · v4.0 · Windows, macOS, Linux, Docker, Kubernetes</p>
 
 # Ship AI apps, <br>not infrastructure.
 
 <p class="hero-lead">AI App Server runs chat over your documents, extraction, agents and approval workflows from <strong>one small config file</strong>. The web service, vector search, memory, job queue, model gateway, guardrails and audit log are already inside. One download, about 20 MB.</p>
 
 [Get started in 10 minutes](get-started/quickstart.md){ .md-button .md-button--primary }
-[Download v3.0](download.md){ .md-button }
+[Download v4.0](download.md){ .md-button }
 [See it on GitHub](https://github.com/Sandaal/ai-app-server){ .md-button }
 
 </div>

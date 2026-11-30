@@ -1,6 +1,6 @@
 {
   "name": "@aiapp-server/server",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Write AI App Server handlers in JavaScript or TypeScript: the Node.js worker runtime and SDK (app.models, app.kv, app.vectors, jobs, events, workflows, guardrails).",
   "license": "Apache-2.0",
   "type": "module",

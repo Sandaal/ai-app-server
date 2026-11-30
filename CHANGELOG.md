@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## v4.0.0 (2026-11-29)
+
+Phase 4 (ADRs 0054 to 0062), in the v4.0 plan:
+- **The agent mesh (preview):** one agent per department, working together through the server under its rules.
+- **The Prime Health showcase:** a production-grade sample, conditions apply.
+- **The agent mesh benchmark:** against the usual stack, measured on Azure.
+- **Group commit for the key-value store.**
+
+Tested end to end with real workers, with a scripted model and with Azure OpenAI; see the docs site's Project status page for what is and isn't verified.
+
 - **Agent mesh benchmark** (`bench/mesh`): Prime Health built a second time on the usual stack (FastAPI and LangGraph services, nginx, Kafka, Redis, OPA, LiteLLM, plus 319 lines of safety controls the stack doesn't have) and measured against AI App Server on the same Azure D8s_v6 VM. Both pass the same 36 checks; out of the box the stack stops none of the attacks. AI App Server runs one service instead of 14, with 762 lines instead of 1,153, an eighth of the memory and 60% less CPU per order. At equal durability it handles 1.4 to 3.5 times the orders per second; default against default (every write on disk, against Redis syncing once a second) it handles 19% to 48% more. With a real model, the model's time dominates both. See [Agent mesh benchmark](https://sandaal.github.io/ai-app-server/build/mesh-benchmark/).
 - **Group commit** (ADR 0062): data-structure writes from workers commit under their per-key lock and sync after it's released, so concurrent writes share one disk sync instead of queueing behind each other on a busy key. Nothing is acknowledged, or read by a worker, before it's on disk.
 - **`--kv-sync`** (`$AIAPP_KV_SYNC`): `always`, the default, puts every write on disk before it's acknowledged. A duration such as `1s` syncs the log on that interval instead, like Redis's `appendfsync everysec`: faster, but a crash can lose up to that much acknowledged data. The server warns about it at start-up.
