@@ -1,0 +1,70 @@
+name: Sign release
+
+# Signs each release with Sigstore (keyless: GitHub's OIDC identity of this
+# workflow, recorded in the public Rekor log). It checks the assets against
+# SHA256SUMS, signs SHA256SUMS (which covers every asset), and signs
+# images.txt, the digests of the release's Docker image. Verify with:
+#
+#   cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+#     --certificate-identity-regexp '^https://github.com/Sandaal/ai-app-server/\.github/workflows/sign\.yml@' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+#   sha256sum -c SHA256SUMS --ignore-missing
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to sign, e.g. v4.1.0
+        required: true
+
+permissions:
+  contents: write   # upload the signatures to the release
+  id-token: write   # the OIDC token Sigstore issues the signing certificate for
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download and check the assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir r && cd r
+          for i in $(seq 1 60); do   # assets are uploaded just after the release is created
+            gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS && break
+            sleep 10
+          done
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --skip-existing
+          rm -f ./*.sigstore.json images.txt
+          sha256sum -c SHA256SUMS
+      - name: Record the image digests
+        run: |
+          set -eu
+          cd r
+          v=${TAG#v}; img=ghcr.io/$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')/aiapp-server
+          for i in $(seq 1 60); do docker buildx imagetools inspect "$img:$v" >/dev/null 2>&1 && break; sleep 10; done
+          d=$(docker buildx imagetools inspect "$img:$v" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "$img:$v@$d" > images.txt
+          cat images.txt
+      - name: Sign
+        run: |
+          set -eu
+          cd r
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+          cosign sign-blob --yes --bundle images.txt.sigstore.json images.txt
+          id='^https://github.com/${{ github.repository }}/\.github/workflows/sign\.yml@'
+          for f in SHA256SUMS images.txt; do
+            cosign verify-blob --bundle "$f.sigstore.json" --certificate-identity-regexp "$id" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$f"
+          done
+      - name: Upload the signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" r/SHA256SUMS.sigstore.json r/images.txt r/images.txt.sigstore.json -R "$GITHUB_REPOSITORY" --clobber
