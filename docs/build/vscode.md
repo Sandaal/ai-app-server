@@ -3,6 +3,7 @@
 The AI App Server extension adds:
 
 - **New app from a blueprint** (Command Palette → *AI App: New App from Blueprint…*).
+- **The Prime Health showcase** from the same command: nine department agents on the [agent mesh](mesh.md), downloaded from GitHub (about 110 KB) into your workspace. Follow *Run it* in its README.
 - **Run with Hot Reload, Run Tests, Deploy**, plus *Show Model Calls*, *Show Recent Traces*, *Open Console* and *Start Local Server*.
 - An **AI Apps** view in the Explorer, with each app's versions and one-click rollback.
 - **Completion and checks for `ai-app.yaml`** (needs the [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)).

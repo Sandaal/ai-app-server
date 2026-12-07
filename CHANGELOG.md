@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Jobs keep their order within one clock tick:** jobs enqueued together, where the clock is coarse (Windows), start in the order they were enqueued.
+- **VS Code extension 4.1.1:**
+  - *New App from Blueprint…* also offers the **Prime Health showcase**: it downloads the nine apps (about 110 KB) from GitHub into the workspace.
+  - A rewritten Marketplace page (highlights, Prime Health, the ten blueprints, providers, getting started and community links), an icon, and better categories and keywords.
+
 ## v4.1.0 (2026-12-07)
 
 The first long-term-support line (proposed). Production gaps closed, in the v4.1 plan:
