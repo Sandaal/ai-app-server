@@ -31,7 +31,7 @@ Data goes to `~/.aiapp`. Use a second terminal for other commands.
 
 | Option | Command |
 |---|---|
-| A specific version | `sh install.sh --version v4.0.1` |
+| A specific version | `sh install.sh --version v4.1.0` |
 | Offline install | `sh install.sh --archive aiapp_4.0.1_darwin_arm64.tar.gz` with `SHA256SUMS` in the same folder |
 | By hand | unpack the archive; if macOS blocks the unsigned binary, run `xattr -d com.apple.quarantine ./aiapp` |
 

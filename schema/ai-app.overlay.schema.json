@@ -227,6 +227,33 @@
       },
       "type": "array"
     },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "erase": {
+          "type": "string"
+        },
+        "retention": {
+          "additionalProperties": false,
+          "properties": {
+            "kv": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "vectors": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "guardrail_mode": {
       "description": "enforce (default) or dry-run (log decisions without applying them).",
       "type": "string"
@@ -414,6 +441,9 @@
       "items": {
         "additionalProperties": false,
         "properties": {
+          "concurrency": {
+            "type": "integer"
+          },
           "handler": {
             "type": "string"
           },
@@ -421,6 +451,9 @@
             "type": "integer"
           },
           "name": {
+            "type": "string"
+          },
+          "queue": {
             "type": "string"
           },
           "timeout": {
@@ -771,6 +804,24 @@
       },
       "type": "object"
     },
+    "migrations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "down": {
+            "type": "string"
+          },
+          "up": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "models": {
       "additionalProperties": {
         "additionalProperties": false,
@@ -832,6 +883,135 @@
       "description": "Logical models the handlers call by name (app.models.NAME).",
       "type": "object"
     },
+    "ocr": {
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "policies": {
+      "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "additionalProperties": false,
+          "properties": {
+            "except": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "patterns": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "fields": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "except": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "paths": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "routes": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "claim": {
+                "type": "string"
+              },
+              "collections": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "except": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "field": {
+                "type": "string"
+              },
+              "namespaces": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "queues": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "concurrency": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "tenant_concurrency": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "rate_limit": {
       "description": "Requests per minute per client (0: the server default).",
       "type": "integer"
@@ -841,8 +1021,20 @@
       "items": {
         "additionalProperties": false,
         "properties": {
+          "async": {
+            "type": "boolean"
+          },
           "handler": {
             "type": "string"
+          },
+          "max_body": {
+            "type": "string"
+          },
+          "methods": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "path": {
             "type": "string"
@@ -853,8 +1045,44 @@
             },
             "type": "array"
           },
+          "step_up": {
+            "additionalProperties": false,
+            "properties": {
+              "acr": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "amr": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "max_age": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "stream": {
             "type": "boolean"
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "webhook": {
+            "additionalProperties": false,
+            "properties": {
+              "secret": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
           }
         },
         "type": "object"
@@ -1062,6 +1290,57 @@
       "additionalProperties": false,
       "description": "Keep the app's data in external systems: kv in Redis, vectors in PostgreSQL/pgvector or Azure AI Search.",
       "properties": {
+        "files": {
+          "additionalProperties": false,
+          "properties": {
+            "azure_blob": {
+              "additionalProperties": false,
+              "properties": {
+                "account": {
+                  "type": "string"
+                },
+                "account_key": {
+                  "type": "string"
+                },
+                "container": {
+                  "type": "string"
+                },
+                "endpoint": {
+                  "type": "string"
+                },
+                "prefix": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "s3": {
+              "additionalProperties": false,
+              "properties": {
+                "access_key": {
+                  "type": "string"
+                },
+                "bucket": {
+                  "type": "string"
+                },
+                "endpoint": {
+                  "type": "string"
+                },
+                "prefix": {
+                  "type": "string"
+                },
+                "region": {
+                  "type": "string"
+                },
+                "secret_key": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
         "kv": {
           "additionalProperties": false,
           "properties": {
@@ -1162,6 +1441,33 @@
       },
       "type": "object"
     },
+    "tables": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "indexes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "fields": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "order_by": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "type": "object"
+    },
     "topics": {
       "additionalProperties": {
         "additionalProperties": false,
@@ -1184,6 +1490,30 @@
     "ui": {
       "description": "A built-in page at /apps/APP/ (chat-widget, extract-widget, ...) or a folder of static files.",
       "type": "string"
+    },
+    "uploads": {
+      "additionalProperties": false,
+      "properties": {
+        "max_size": {
+          "type": "string"
+        },
+        "on_complete": {
+          "type": "string"
+        },
+        "per_caller": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
     },
     "version": {
       "description": "Your app's version, shown in aiapp versions and used by aiapp rollback --to.",

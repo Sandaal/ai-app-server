@@ -57,6 +57,9 @@ guardrails:
       blocklists: [brand-terms]     # your custom lists in the resource
 ```
 
+- **When the service throttles** (HTTP 429, or 503), the server waits for its `Retry-After` (at most 2 seconds) and tries again, three times in all. The free F0 tier allows only a few calls a second, and Prompt Shields counts as a call. If it is still throttled, the request is refused like any other guardrail failure, unless `on_error: allow`. For real traffic, use the S0 tier.
+- **Calls per request:** one analysis per 10,000 characters of each text checked, plus, with `prompt_shields`, one Prompt Shields call per 10,000 characters of input.
+
 ## Job results and published events
 
 Output guardrails can also check what your background jobs return and what your app publishes to topics:

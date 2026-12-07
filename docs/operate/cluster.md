@@ -73,6 +73,7 @@ The other nodes are chosen by hashing the app name, so each app lands on the sam
 - **Majority:** the cluster needs a majority of its nodes up: 2 of 3, or 3 of 5.
 - **Losing a node:** a stopped node shows as `unreachable`. When it restarts it rejoins by itself and catches up.
 - **Losing the leader:** another node takes over. When the old leader comes back, it rejoins as a follower.
+- **Upgrading:** one node at a time, followers first, then `aiapp cluster step-down` and the leader; the cluster keeps serving. `aiapp cluster status` shows each node's version. See [Upgrading a cluster without downtime](../support.md#upgrading-a-cluster-without-downtime).
 - **Leaving:** `aiapp cluster leave` takes a node out cleanly, and it restarts standalone with an empty cluster state. Remove a node that died for good with `aiapp cluster remove NODE`, so it no longer counts towards the majority.
 - **New nodes:** a new node joins as a non-voter, catches up, and only then becomes a voter. So adding a node never puts the majority at risk, even while another node is down.
 

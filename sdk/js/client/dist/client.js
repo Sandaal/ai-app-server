@@ -87,6 +87,36 @@ export class AIAppClient {
     async get(route, opts = {}) {
         return (await readBody(await this.request("GET", route, null, opts)));
     }
+    /**
+     * Uploads a large file into the app's files (uploads: in ai-app.yaml), in
+     * chunks that resume after a dropped connection: pass the same uploadId
+     * (from onProgress or a failed call) to continue where it stopped.
+     */
+    async uploadFile(file, opts = {}) {
+        const size = file.size;
+        const chunk = Math.min(opts.chunkSize ?? 8 << 20, 32 << 20);
+        let id = opts.uploadId;
+        let received = 0;
+        if (id) {
+            received = (await this.get(`/_uploads/${id}`, { signal: opts.signal })).received;
+        }
+        else {
+            const name = opts.name ?? file.name ?? "upload";
+            const r = await this.call("/_uploads", { name, size, content_type: opts.contentType ?? file.type ?? "" }, { signal: opts.signal });
+            id = r.id;
+        }
+        for (;;) {
+            const end = Math.min(received + chunk, size);
+            const resp = await this.request("PUT", `/_uploads/${id}`, file.slice(received, end), {
+                headers: { "Upload-Offset": String(received), "Content-Type": "application/octet-stream" }, signal: opts.signal
+            });
+            const r = (await readBody(resp));
+            received = r.received;
+            opts.onProgress?.({ uploadId: id, received, size });
+            if (r.done && r.file)
+                return { ...r.file, job: r.job };
+        }
+    }
     /** POSTs JSON to a streaming route and yields its events. */
     async *stream(route, body, opts = {}) {
         const resp = await this.request("POST", route, JSON.stringify(body), {

@@ -67,7 +67,9 @@ nav:
       - Healthcare: adopt/healthcare.md
       - Insurance: adopt/insurance.md
       - Security and governance: adopt/security.md
+      - "Compliance evidence: control mappings": adopt/compliance.md
   - Status and help wanted: status.md
+  - Releases, upgrades and support: support.md
   - Walkthrough videos: videos.md
   - Get started:
       - get-started/index.md
@@ -82,6 +84,7 @@ nav:
       - Kubernetes (Helm): install/kubernetes.md
       - Azure: install/azure.md
       - Offline servers: install/offline.md
+      - Regulated deployments (FedRAMP, StateRAMP): install/fedramp.md
       - Model providers: install/models.md
       - Local models: install/local-models.md
       - Upgrade and uninstall: install/upgrade.md
@@ -119,6 +122,8 @@ nav:
       - Secrets and vaults: operate/secrets.md
       - The console: operate/console.md
       - Audit log and SIEM: operate/audit.md
+      - Data retention and erasure: operate/data-lifecycle.md
+      - Field and row policies: operate/policies.md
       - Monitoring: operate/monitoring.md
       - Quotas and limits: operate/quotas.md
       - Performance and sizing: operate/sizing.md

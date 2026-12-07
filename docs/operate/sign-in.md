@@ -72,6 +72,43 @@ With `tenant_isolation: true`, each tenant's `app.kv`, `app.memory` and `app.vec
 !!! note "Not isolated per tenant"
     Uploaded files, topics and SQL insights are shared by the whole app. Keep tenant data out of them, or include the tenant in your own keys.
 
+## 5. Step-up: a recent, strong sign-in for sensitive routes
+
+Some routes, such as a payment, an approval or a data export, should need more than any valid token:
+
+```yaml
+routes:
+  - path: /pay
+    handler: "handlers:pay"
+    step_up: { max_age: 15m, amr: [mfa] }      # signed in within 15 minutes, with MFA
+  - path: /export
+    handler: "handlers:export"
+    step_up: { acr: [c1] }                      # an authentication level, or an Entra authentication context
+```
+
+Every condition you set must hold:
+
+| Setting | The sign-in must... | Read from |
+|---|---|---|
+| `max_age` | have happened within this time | `auth_time` |
+| `acr` | meet one of these levels | `acr`, or Entra's `acrs` |
+| `amr` | have used one of these methods (`mfa`, `hwk`, `fido`...) | `amr` |
+
+What happens when the sign-in doesn't qualify:
+
+- **API keys never qualify.** A key can't do MFA, so it gets `403 step_up_required`.
+- **A token that doesn't qualify** gets `401` with the standard challenge (RFC 9470). The client asks the identity provider for a new token with those parameters, then retries:
+
+    ```
+    WWW-Authenticate: Bearer error="insufficient_user_authentication", error_description="...", max_age=900, acr_values="c1"
+    ```
+
+- **A page signed in with a cookie** (section 2) is sent to sign in again. A page load is redirected; an API call from the page gets a `login` link in the 401 body. The server asks the provider for a fresh sign-in, using `prompt=login`, `max_age=0`, `acr_values`, and an essential `acr`/`acrs` claim.
+- **MCP clients and agent-mesh calls can't step up.** A step-up route refuses them, so don't publish such a route as a tool.
+
+!!! note "Microsoft Entra ID"
+    Use an **authentication context**: a Conditional Access policy bound to `c1` that requires MFA and sets the sign-in frequency. Then use `step_up: { acr: [c1] }`. Entra's v2 access tokens carry the context in `acrs`. They carry no `amr`, and `auth_time` only if you add it as an optional claim. So `amr` and `max_age` work with providers that send those claims, and with Entra ID tokens when the optional claims are configured.
+
 ## The console
 
 The server's web console has its own sign-in; see [The console](console.md#hosted-console-with-sign-in).

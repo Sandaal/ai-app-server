@@ -20,6 +20,8 @@ import json
 import os
 import uuid
 
+import grpc
+
 from aiapp import ModelError, Request, Response, app
 from aiapp.system import ParseError, parse_docx, parse_pdf
 
@@ -129,35 +131,27 @@ async def run(req: Request):
     raw = await app.kv.get(p["upload"], namespace=UPLOADS)
     if raw is None:
         raise RuntimeError("the uploaded document has expired")
-    try:
-        text, pages = document_text(p["filename"], raw)
-    except ParseError as e:
-        return {"error": str(e)}  # retrying won't help: finish with the reason
-    if not text.strip():
-        return {"error": "no text found (scanned PDFs need OCR, which is not supported yet)"}
-    truncated = len(text) > MAX_TEXT
-    text = text[:MAX_TEXT]
-
-    system = (
-        "Extract the requested fields from the document. Use only what the document says; "
-        "omit fields it does not contain rather than guessing. For each field you fill in, give the "
-        "page number from the [page N] markers (if any) and a short exact quote as evidence."
-    )
+    extra = None
     instructions = os.path.join(os.getcwd(), "instructions.md")
     if os.path.exists(instructions):
         with open(instructions, encoding="utf-8") as f:
-            system += "\n\n" + f.read()
+            extra = f.read()
+    # The server reads the document (with the app's ocr:, if any), asks the model, and grounds each
+    # field's evidence in its page and, with OCR, the box where it was found. Missing values are null.
     try:
-        out = await app.models.chat.json(text, schema=evidence_schema(load_schema()), name="extraction",
-                                         system=system, temperature=0)
-    except ModelError as e:
-        if e.code == "invalid_output":
+        out = await app.extract(raw, schema=load_schema(), filename=p["filename"], instructions=extra)
+    except grpc.aio.AioRpcError as e:
+        if e.code() in (grpc.StatusCode.FAILED_PRECONDITION, grpc.StatusCode.INVALID_ARGUMENT, grpc.StatusCode.INTERNAL):
+            return {"error": e.details()}  # retrying won't help: finish with the reason
+        if e.code() == grpc.StatusCode.UNAVAILABLE and "invalid_output" in (e.details() or ""):
             return {"error": "the model could not produce data matching schema.json"}
         raise  # provider trouble: let the job retry
+    fields = out["fields"]
     return {
         "filename": p["filename"],
-        "pages": pages,
-        "truncated": truncated,
-        "data": out.get("data", {}),
-        "evidence": out.get("evidence", {}),
+        "pages": out["pages"],
+        "truncated": out["truncated"],
+        "data": out["data"],
+        "evidence": {k: {"page": v["page"], "quote": v["quote"]} for k, v in fields.items()},
+        "fields": fields,
     }

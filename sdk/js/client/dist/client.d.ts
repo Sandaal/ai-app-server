@@ -87,6 +87,28 @@ export declare class AIAppClient {
     call<T = unknown>(route: string, body?: unknown, opts?: RequestOptions): Promise<T>;
     /** GETs a route and returns the parsed reply. */
     get<T = unknown>(route: string, opts?: RequestOptions): Promise<T>;
+    /**
+     * Uploads a large file into the app's files (uploads: in ai-app.yaml), in
+     * chunks that resume after a dropped connection: pass the same uploadId
+     * (from onProgress or a failed call) to continue where it stopped.
+     */
+    uploadFile(file: Blob, opts?: {
+        name?: string;
+        contentType?: string;
+        chunkSize?: number;
+        uploadId?: string;
+        onProgress?: (p: {
+            uploadId: string;
+            received: number;
+            size: number;
+        }) => void;
+        signal?: AbortSignal;
+    }): Promise<{
+        name: string;
+        size: number;
+        sha256: string;
+        job?: string;
+    }>;
     /** POSTs JSON to a streaming route and yields its events. */
     stream(route: string, body: unknown, opts?: RequestOptions): AsyncGenerator<StreamEvent, void, undefined>;
     /**

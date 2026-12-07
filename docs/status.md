@@ -1,6 +1,6 @@
 # Project status and help wanted
 
-*Updated 2026-11-29 for v4.0.0.*
+*Updated 2026-12-07 for v4.1.0.*
 
 AI App Server is built and tested by a very small team. Much of it runs on any computer and has been tested for real. Some of it is for hardware and paid services we don't have yet, such as GPU servers, DPUs, CXL memory and confidential VMs. Those parts are built and tested against **emulated hardware or fakes of the services**, and this page says exactly which ones. If you have access to that hardware, [you can help](#how-you-can-help).
 
@@ -44,6 +44,7 @@ Every push runs the full test suite with the race detector on Linux. Release tag
 | The Prime Health showcase (v4.0.0): nine agents, five scenarios, the attacks | End to end with a scripted model, and with Azure OpenAI `gpt-5.4-mini`, including free-form chat |
 | The agent mesh against the usual stack (v4.0.0) | [Benchmark](build/mesh-benchmark.md) on an Azure D8s_v6 VM: the same 36 checks and a load test on both builds |
 | A2A (v4.0.0) | The official A2A Python SDK (`a2a-sdk` 1.3.1) as the client |
+| Azure services (v4.1.0): Blob Storage for app files and as a document source, AI Search as the vector store, Document Intelligence OCR, AI Content Safety with Prompt Shields, Key Vault, Entra ID sign-in | Live, on 2026-12-07, against services created for the run and deleted afterwards. 7 tests call each service directly, and 16 checks run one app through the server that uses them all: files in Blob with the key read from Key Vault, app and user tokens from Entra ID with roles and step-up, and the Content Safety guardrail. Content Safety was checked with the resource key and with an Entra ID token |
 
 ## Tested against fakes
 
@@ -54,10 +55,9 @@ These need accounts or paid services. We plan to check them against the real ser
 | Hosted models: OpenAI, Anthropic, Google Gemini, AWS Bedrock | Recorded protocol responses. Azure OpenAI chat is also tested live (the showcase, above) |
 | Speech-to-text (OpenAI, Azure) for meeting notes | Recorded responses |
 | Kafka and Azure Event Hubs | franz-go's in-process Kafka (a real broker can be used with `KAFKA_BROKERS`) |
-| Azure AI Search store | A fake of its REST API |
-| Azure Key Vault | Live: the Prime Health deployment on Azure reads its model key with a managed identity |
-| Azure AI Content Safety, Entra ID sign-in | Fakes of their APIs |
-| Connectors: S3, Azure Blob, SharePoint, OneDrive | Fakes. SQL Server is compiled but not run; private Git with tokens isn't tried |
+| Entra ID authentication contexts (`acrs`, Conditional Access) for step-up | Signed test tokens. Conditional Access needs an Entra ID P1 license; the rest of Entra sign-in is tested live (above) |
+| Connectors: S3, SharePoint, OneDrive | Fakes. SQL Server is compiled but not run; private Git with tokens isn't tried. The Azure Blob connector is tested live (above) |
+| App files on Amazon S3 | MinIO, which speaks the S3 API |
 | Commercial SIEMs and token-introspection providers | Generic protocol tests |
 | Model routing to prefill/decode engines such as NVIDIA Dynamo | Fake OpenAI-compatible backends with set latencies |
 | Key brokers for confidential apps | A fake broker that speaks the server's protocol |
@@ -77,7 +77,6 @@ These need accounts or paid services. We plan to check them against the real ser
 
 - **BlueField DPU driver (M3.2):** encryption, checksums and TLS offloaded to the DPU. It needs a BlueField-2 or BlueField-3 card and NVIDIA's DOCA SDK to build and test. The server already detects the card, checks a driver's results against the CPU's, and falls back.
 - **Hardware benchmarks (M2.9, M3.6):** published numbers on a standard VM, a GPU server, and next-generation hardware. The Phase 3 target is at least 30% lower time to first token on long-context chat and 30% less host CPU per request.
-- **Blob store adapters** (S3, Azure Blob) for app files.
 
 ## What we need
 
@@ -89,7 +88,9 @@ These need accounts or paid services. We plan to check them against the real ser
 | A server with an NVIDIA BlueField-2/3 DPU, with DOCA | Building the DPU driver and measuring offload | Weeks |
 | A server with CXL memory | Verifying CXL detection and vector tiering | Days |
 | A multi-socket server, or a Grace Hopper / Grace Blackwell system | NUMA and coherent-memory placement | Days |
-| An Azure subscription with credits | Event Hubs, AI Search, Key Vault, Entra, Content Safety, Blob, azd deployment | Ongoing, small |
+| An Azure subscription with credits | Event Hubs and the general azd templates (the other Azure services are now tested live) | Ongoing, small |
+| A Microsoft 365 tenant | Live checks of the SharePoint and OneDrive connectors | Small |
+| An AWS account | Live checks of app files on S3 and the S3 connector | Small |
 | API credits for hosted models (OpenAI, Anthropic, Gemini, Bedrock, Azure OpenAI) | Live checks of every provider adapter | Small |
 
 ## How you can help

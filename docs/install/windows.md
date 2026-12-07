@@ -44,7 +44,7 @@ Your data goes to `%USERPROFILE%\.aiapp`. Leave the window open and use a second
 | Option | Command |
 |---|---|
 | Start automatically when you sign in | `powershell -ExecutionPolicy Bypass -File install.ps1 -Service` |
-| A specific version | `... install.ps1 -Version v4.0.1` |
+| A specific version | `... install.ps1 -Version v4.1.0` |
 | Offline install | download the zip and `SHA256SUMS` from [Download](../download.md), then `... install.ps1 -Archive .\aiapp_4.0.1_windows_amd64.zip` |
 | By hand | unzip anywhere and add the folder with `aiapp.exe` to your PATH |
 

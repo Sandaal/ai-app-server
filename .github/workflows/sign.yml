@@ -52,6 +52,12 @@ jobs:
           for i in $(seq 1 60); do docker buildx imagetools inspect "$img:$v" >/dev/null 2>&1 && break; sleep 10; done
           d=$(docker buildx imagetools inspect "$img:$v" --format '{{json .Manifest}}' | jq -r .digest)
           echo "$img:$v@$d" > images.txt
+          # The hardened image (from v4.1.0), when the release has one.
+          for i in $(seq 1 60); do docker buildx imagetools inspect "$img:$v-hardened" >/dev/null 2>&1 && break; sleep 10; done
+          if docker buildx imagetools inspect "$img:$v-hardened" >/dev/null 2>&1; then
+            h=$(docker buildx imagetools inspect "$img:$v-hardened" --format '{{json .Manifest}}' | jq -r .digest)
+            echo "$img:$v-hardened@$h" >> images.txt
+          fi
           cat images.txt
       - name: Sign
         run: |

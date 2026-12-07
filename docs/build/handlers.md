@@ -51,6 +51,74 @@ async def create(req):
 
 `set_metadata` adds data to the stream's final `end` event (the built-in pages show `citations`).
 
+## GET routes, files and links
+
+Routes take any method unless they list `methods:`. Other methods then get `405` with an `Allow` header:
+
+```yaml
+routes:
+  - { path: /report/chart.png, handler: "handlers:chart", methods: [GET] }
+  - { path: /cases, handler: "handlers:cases", methods: [GET, POST] }
+```
+
+**GET answers** (up to 32 MB) get an `ETag`, unless the handler sets one. The server answers `304 Not Modified` to a matching `If-None-Match`, and serves byte ranges (`Range: bytes=...`), so browsers cache them and media players can seek. Return bytes with a content type, and any `Cache-Control` you want:
+
+```python
+async def chart(req):
+    png = await render(req.query.get("period"))
+    return Response(png, content_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+```
+
+**Links for `<img>` and `<a>`:** a plain link can't send an API key or a token. `app.links.url` signs one:
+
+```python
+url = await app.links.url("/report/chart.png", query={"period": "q4"}, expires=900)
+# /apps/APP/report/chart.png?period=q4&aiapp_link=...   put it in a page, a mail or a chat answer
+```
+
+- **Who it acts as:** the caller who created it, with the same roles and claims. It works for GET only, until it expires: 15 minutes by default, 7 days at most.
+- **Tampering:** a changed path or query, or an expired link, gets `403`. The token is removed from the query before the handler sees it.
+- **Step-up:** links never satisfy `step_up`.
+- **Files:** for files in `app.files`, use `app.files.url` instead.
+
+## Long-running requests
+
+A handler has 2 minutes by default. `timeout:` changes it per route, up to 90 minutes:
+
+```yaml
+routes:
+  - { path: /summarize, handler: "handlers:summarize", timeout: 10m }
+```
+
+Work that takes longer, or that a caller shouldn't wait for, goes on an **async route**. The handler is the same; the server runs it in the background, for up to 90 minutes by default and up to 18 hours with `timeout:`:
+
+```yaml
+routes:
+  - path: /report
+    handler: "handlers:report"
+    async: true
+    timeout: 6h
+    webhook: { url: "${REPORT_HOOK_URL}", secret: REPORT_HOOK_KEY }   # optional
+```
+
+```bash
+curl -X POST $APP/report -H "Authorization: Bearer $KEY" -d '{"period":"2026-Q4"}'
+# 202 Accepted, Location: /apps/finance/_async/op_3f9c...
+# {"id":"op_3f9c...","state":"running","status_url":"...","result_url":"...","events_url":"..."}
+
+curl "$SERVER/apps/finance/_async/op_3f9c...?wait=30s" -H "Authorization: Bearer $KEY"   # state: running, done or failed
+curl "$SERVER/apps/finance/_async/op_3f9c.../result"   -H "Authorization: Bearer $KEY"   # the handler's own answer
+curl -N "$SERVER/apps/finance/_async/op_3f9c.../events" -H "Authorization: Bearer $KEY"  # SSE: progress, then the final state
+```
+
+- **Only the caller who started the work can read it:** the same API key or signed-in user. To anyone else, the operation doesn't exist. On an app without sign-in, the operation id (128 random bits) is the only protection.
+- **States:**
+  - `done`: the handler answered, with any HTTP status. `/result` returns that answer as it was: status, headers and body.
+  - `failed`: there was no answer, because of a worker failure, the timeout, a result over 9 MB, or a server restart. A restart doesn't run the work again, because the handler may already have acted.
+- **Progress:** a route with `stream: true` sends what it yields to `/events` as it goes, then a `state` event. Other routes send only the `state` events.
+- **The webhook** gets a short notice when the work finishes. The notice has the id, the state and the status, never the result. It is signed: `X-AIApp-Signature: sha256=HMAC(key, TIMESTAMP + "." + body)`, with the timestamp in `X-AIApp-Timestamp`. Check the signature, then fetch the result with your key. The notice is tried up to 7 times.
+- **Limits:** records and results are kept for 36 hours. An async operation counts against the app's concurrent-request limit while it runs.
+
 ## Models
 
 `app.models.NAME` is a model from `models:` in `ai-app.yaml`.

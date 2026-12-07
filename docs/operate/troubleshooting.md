@@ -10,7 +10,7 @@
 | `403 cross_site_request` | A page signed in with a cookie called the app from another site. Call from the app's own pages, or use a token. |
 | `429 rate_limited` | Raise `rate_limit:` in the manifest or the concurrency quota. |
 | `budget_exceeded` in answers | `aiapp quota APP` shows budgets; raise them with `aiapp quota set`. |
-| The answer says the documents don't cover it | `aiapp sources` and `aiapp jobs` show indexing; check the files were added (`aiapp source add`) and deployed. Scanned PDFs need OCR. |
+| The answer says the documents don't cover it | `aiapp sources` and `aiapp jobs` show indexing; check the files were added (`aiapp source add`) and deployed. Scanned PDFs and images need `ocr:` (see Documents). |
 | A guardrail refuses normal messages | Set `guardrail_mode: dry-run`, look at `aiapp audit --type guardrail`, tune it. |
 | Chat answers arrive all at once | A proxy buffers: nginx `proxy_buffering off`; ingress-nginx annotation `proxy-buffering: "off"`. |
 | A model provider fails | `aiapp gateway` shows each deployment's health; `aiapp logs APP` shows errors. Add a `fallback:`. |

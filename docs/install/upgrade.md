@@ -9,6 +9,8 @@
 
 Check the version with `aiapp version`.
 
+**Clusters** can be upgraded one node at a time without downtime: followers first, then `aiapp cluster step-down` and the leader. See [Upgrading a cluster without downtime](../support.md#upgrading-a-cluster-without-downtime), and [Releases, upgrades and support](../support.md) for which upgrades are supported and for how long each version gets fixes.
+
 ## Uninstall
 
 | Installed with | Remove |

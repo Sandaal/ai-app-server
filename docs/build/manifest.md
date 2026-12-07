@@ -21,6 +21,7 @@ sources:                    # documents to answer from
 routes:                     # your own HTTP routes; listing them replaces a blueprint's defaults,
   - { path: /chat }           #   so list the blueprint's routes too (path only: the handler is filled in)
   - { path: /ask, handler: "handlers:ask", stream: true, roles: [staff] }
+  - { path: /report, handler: "handlers:report", async: true, timeout: 6h }   # 202 + status URL
 
 jobs:                       # background work
   - { name: report, handler: "handlers:report", max_attempts: 3, timeout: 10m }

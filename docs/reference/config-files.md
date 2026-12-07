@@ -19,9 +19,13 @@ models:
   chat: { targets: [gpt-east, gpt-west], fallback: [claude] }
 prices:
   anthropic/claude-haiku-5-5: { input: 1.0, output: 5.0 }   # USD per million tokens
+governance:                     # optional: approved models, pinned versions, eval gate, model cards
+  approved: ["azure-openai/gpt-5.4-*"]
+  pinned: true
+  eval_gate: true
 ```
 
-Apps use it with `models: { chat: { use: chat } }`. See [Model providers](../install/models.md).
+Apps use it with `models: { chat: { use: chat } }`. See [Model providers](../install/models.md), and [Model governance](../install/models.md#model-governance) for `governance:`.
 
 ## console.yaml
 

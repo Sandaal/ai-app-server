@@ -65,9 +65,10 @@ aiapp version
 | `aiapp key create APP [--name N] [--role R]...` · `list APP` · `revoke APP ID` | [API keys](../operate/keys.md) |
 | `aiapp quota [APP]` · `aiapp quota set APP\|--default ...` | [quotas](../operate/quotas.md) |
 | `aiapp audit [--app A] [--type T] [--subject S] [--since 24h] [--json]` · `aiapp audit export` | [audit log](../operate/audit.md) |
-| `aiapp gateway [reload]` | model deployments, health, cache; re-read `gateway.yaml` |
-| `aiapp cluster status\|init\|token\|join ADDR --token T\|leave\|remove NODE` | the [cluster](../operate/cluster.md): members, leader, health |
+| `aiapp gateway [reload]` | model deployments, health, cache, governance and model cards; re-read `gateway.yaml` |
+| `aiapp cluster status\|init\|token\|join ADDR --token T\|leave\|remove NODE\|step-down` | the [cluster](../operate/cluster.md): members, leader, health, versions; `step-down` before upgrading the leader |
 | `aiapp hardware [--profile P] [--save F] [--json]` | the machine's capabilities and the [placement plan](../operate/hardware.md) |
+| `aiapp bench [--scenarios chat,kv,table,search] [-c 1,9,36,72] [-d 18s] [--out F]` | [load-test this server](../operate/sizing.md#measure-your-own-hardware-aiapp-bench) against a fake model, with a report per hardware profile |
 | `aiapp kafka [APP]` | the app's [Kafka bridges](../build/kafka.md): state, records moved, last error |
 | `aiapp model list [--catalog]` · `pull NAME [--url U --sha256 H]` · `import NAME PATH` · `rm NAME` | [local models](../install/local-models.md): engines, stored models, GPUs |
 

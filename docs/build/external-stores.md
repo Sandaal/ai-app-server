@@ -6,6 +6,7 @@ By default an app's data lives in the server's own storage. An app can keep it i
 |---|---|
 | Key-value data: `app.kv`, `app.memory` (chat history), workflow state | Redis |
 | Vectors: `app.vectors` and the app's indexed documents | PostgreSQL with pgvector, or Azure AI Search |
+| File content: `app.files` | Amazon S3 (or an S3-compatible store), or Azure Blob Storage |
 
 ```yaml
 storage:
@@ -19,7 +20,7 @@ storage:
     azure_ai_search: { endpoint: "https://contoso-search.search.windows.net", api_key: "${SEARCH_ADMIN_KEY}" }
 ```
 
-Store the URLs and keys with `aiapp secret set APP_REDIS` and so on, not in the file. `kv` and `vectors` are independent: set either or both.
+Store the URLs and keys with `aiapp secret set APP_REDIS` and so on, not in the file. `kv`, `vectors` and `files` are independent: set any of them.
 
 ## What changes, and what doesn't
 
@@ -49,5 +50,26 @@ Store the URLs and keys with `aiapp secret set APP_REDIS` and so on, not in the 
 - **Search modes:** `"keyword"` uses the service's BM25, and `"hybrid"` its built-in fusion.
 - **Key:** use an admin key, which is needed to create indexes.
 
-!!! warning "Azure AI Search: not yet tested against the service"
-    The adapter is tested against a fake of the REST API (version 2024-07-01), not yet against an Azure AI Search service. Redis and pgvector are tested against real servers.
+- **Tested against the service** (REST API 2024-07-01), on the free tier: index creation, upserts, vector, keyword and hybrid search, metadata filters and deletes. Newly indexed documents become searchable within a second or two, so a search right after a write may not see it yet.
+
+## Files on S3 or Azure Blob Storage
+
+```yaml
+storage:
+  files:
+    s3: { bucket: contoso-app-files, prefix: hr-bot, region: eu-west-1,
+          access_key: "${FILES_KEY}", secret_key: "${FILES_SECRET}" }    # default AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+```
+
+```yaml
+storage:
+  files:
+    azure_blob: { account: contosofiles, container: app-files, prefix: hr-bot, account_key: "${FILES_ACCOUNT_KEY}" }
+```
+
+- **What the store holds:** the content. Records (name, size, type, metadata) stay in the server's encrypted store. Objects are named `PREFIX/_files/NAME`; a tenant's files are under `PREFIX/_tenants/…/_files/`.
+- **Download links** come from the store itself: a presigned GET for S3, and for Azure a read-only SAS for that one blob, minted from the account key and valid until the link expires. A link can't list, write, or reach another file.
+- **Checked at deploy:** the bucket or container must exist. The deploy fails if it doesn't, or if the keys can't reach it.
+- **S3-compatible stores** such as MinIO take `endpoint: https://...`; requests then use path-style addressing.
+- **Deleting a file, or [erasing a person](../operate/data-lifecycle.md), deletes the object.** Use the store's own versioning or lifecycle rules if you need copies kept.
+- **Tested against MinIO, Azurite (the Azure Storage emulator) and Azure Storage itself:** signed links, expiry, delete and erasure. Amazon S3 itself isn't checked yet; MinIO speaks the same API.

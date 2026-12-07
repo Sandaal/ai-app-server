@@ -188,6 +188,125 @@ export declare class Vectors {
         vector?: number[];
         metadata?: Record<string, unknown>;
     }[]): Promise<number>;
+    /**
+     * Removes records and returns how many. Give exactly one of: ids (missing
+     * ids are ignored), filter (every record whose metadata matches, e.g.
+     * { source: path } for all chunks of one ingested document), or all: true
+     * to empty the collection.
+     */
+    delete(collection: string, o: {
+        ids?: string[];
+        filter?: Record<string, string>;
+        all?: boolean;
+    }): Promise<number>;
+}
+export interface FileInfo {
+    name: string;
+    size: number;
+    contentType: string;
+    metadata: Record<string, string>;
+    sha256: string;
+    createdMs: number;
+    updatedMs: number;
+    store: string;
+}
+export interface TableDoc {
+    id: string;
+    version: number;
+    data: Record<string, unknown>;
+    updatedMs: number;
+}
+export type TableOp = {
+    op: "put" | "delete";
+    table: string;
+    id: string;
+    data?: Record<string, unknown>;
+    ifVersion?: number;
+};
+/** A write's ifVersion didn't match: someone changed (or created) the document first. */
+export declare class TableConflict extends Error {
+    constructor(message: string);
+}
+/** A table of JSON documents: app.table("claims"). Declare indexes under tables: in ai-app.yaml. A version conflict throws TableConflict. */
+export declare class Table {
+    readonly name: string;
+    constructor(name: string);
+    put(id: string, data: Record<string, unknown>, o?: {
+        ifVersion?: number;
+    }): Promise<TableDoc>;
+    create(id: string, data: Record<string, unknown>): Promise<TableDoc>;
+    get(id: string): Promise<TableDoc | null>;
+    delete(id: string, o?: {
+        ifVersion?: number;
+    }): Promise<boolean>;
+    find(where?: Record<string, unknown>, o?: {
+        orderBy?: string;
+        desc?: boolean;
+        limit?: number;
+        after?: string;
+        range?: Record<string, unknown>;
+    }): Promise<{
+        docs: TableDoc[];
+        next: string | null;
+    }>;
+}
+/** Signed GET links to the app's own routes (for <a> and <img>); they act as the caller who created them. */
+export declare class Links {
+    url(path: string, o?: {
+        query?: Record<string, string>;
+        expires?: number;
+    }): Promise<string>;
+}
+/** The app's own events in the server's audit log; the server adds who, the tenant and the time. */
+export declare class Audit {
+    /** action like "claim.approve"; outcome is success (default), failure or denied. */
+    record(action: string, o?: {
+        target?: string;
+        outcome?: "success" | "failure" | "denied";
+        details?: Record<string, string>;
+    }): Promise<void>;
+}
+/** Text from scanned PDFs and images, with the app's ocr: engine. Boxes are [x0, y0, x1, y1] as fractions of the page. */
+export declare class OCR {
+    read(data: Uint8Array, o?: {
+        contentType?: string;
+    }): Promise<{
+        engine: string;
+        text: string;
+        pages: {
+            page: number;
+            width: number;
+            height: number;
+            unit: string;
+            lines: {
+                text: string;
+                box: number[];
+                confidence: number;
+            }[];
+            words: {
+                text: string;
+                box: number[];
+                confidence: number;
+            }[];
+        }[];
+    }>;
+}
+/** The app's files (up to 25 MB each), in the caller's tenant's space. Names are relative paths. */
+export declare class Files {
+    put(name: string, data: Uint8Array | string, o?: {
+        contentType?: string;
+        metadata?: Record<string, string>;
+    }): Promise<FileInfo>;
+    get(name: string): Promise<Buffer | null>;
+    info(name: string): Promise<FileInfo | null>;
+    delete(name: string): Promise<boolean>;
+    list(prefix?: string, o?: {
+        limit?: number;
+    }): Promise<FileInfo[]>;
+    /** A download link anyone holding it can use until it expires (seconds; at most 7 days). */
+    url(name: string, o?: {
+        expires?: number;
+    }): Promise<string>;
 }
 export interface Job {
     id: string;
@@ -197,13 +316,20 @@ export interface Job {
     maxAttempts: number;
     lastError: string;
     result: unknown;
+    queue: string;
+    priority: number;
 }
 /** Durable background jobs declared under `jobs:`. */
 export declare class Jobs {
-    /** Queues a job. With key, an unfinished job with the same key is returned instead of a duplicate. */
+    /**
+     * Queues a job. With key, an unfinished job with the same key is returned
+     * instead of a duplicate. priority (0-9, higher first) overrides the
+     * priority of the job's queue for this one job.
+     */
     enqueue(name: string, payload?: unknown, o?: {
         delay?: number;
         key?: string;
+        priority?: number;
     }): Promise<Job>;
     get(id: string): Promise<Job>;
 }
@@ -327,6 +453,46 @@ export declare class App {
     readonly kv: KV;
     readonly memory: Memory;
     readonly vectors: Vectors;
+    readonly files: Files;
+    readonly ocr: OCR;
+    readonly audit: Audit;
+    readonly links: Links;
+    table(name: string): Table;
+    /** PII and policies.documents patterns blacked out in a scan or image (needs ocr:). Excepted roles get the original. */
+    redact(document: Uint8Array): Promise<{
+        document: Buffer;
+        contentType: string;
+        unredacted: boolean;
+        regions: {
+            page: number;
+            box: number[];
+            label: string;
+        }[];
+    }>;
+    /** Fields from a document, each grounded where its evidence was found (boxes with the app's ocr:). Missing values are null. */
+    extract(o: {
+        document?: Uint8Array;
+        text?: string;
+        schema: object;
+        filename?: string;
+        instructions?: string;
+        model?: string;
+    }): Promise<{
+        data: Record<string, unknown>;
+        fields: Record<string, {
+            page: number | null;
+            box: number[] | null;
+            confidence: number | null;
+            quote: string;
+            grounded: boolean;
+        }>;
+        pages: number;
+        truncated: boolean;
+        reader: string;
+    }>;
+    readonly tables: {
+        transaction: (ops: TableOp[]) => Promise<TableDoc[]>;
+    };
     readonly jobs: Jobs;
     readonly events: Events;
     readonly sql: SQL;

@@ -27,6 +27,31 @@ job = await app.jobs.get(job_id)       # job.state: queued, running, waiting, do
 
 A job that fails is retried with backoff; after `max_attempts` it is **dead**. From the CLI: `aiapp jobs APP`, `aiapp jobs show|retry|cancel APP ID`; or the [console](../operate/console.md).
 
+## Queues, priorities and fair share
+
+By default, all of an app's jobs wait in one queue and take turns by due time. Named queues keep a long batch from holding up interactive work:
+
+```yaml
+job_concurrency: 4                 # all of the app's jobs at once
+queues:
+  - { name: interactive, priority: 9 }
+  - { name: batch, priority: 1, concurrency: 1, tenant_concurrency: 1 }
+jobs:
+  - { name: answer, handler: "handlers:answer", queue: interactive }
+  - { name: report, handler: "handlers:report", queue: batch }
+  - { name: export, handler: "handlers:export", concurrency: 1 }   # at most one export at a time
+```
+
+How the server picks the next job:
+
+- **Priority first** (0 to 9, higher first). A job takes its queue's priority. `enqueue(..., priority=8)` (JavaScript: `{ priority: 8 }`) changes it for one job.
+- **Tenants take turns.** When jobs have the same priority, the tenant with the fewest running jobs goes next. One tenant's batch can't fill every slot while another tenant waits.
+- **Then the job that was due first.**
+- **Limits are always respected.** No job starts beyond `job_concurrency`, its queue's `concurrency`, its queue's `tenant_concurrency` (per tenant), or its job's `concurrency`.
+- **Free slots aren't held back.** If the higher-priority jobs are blocked by their limits, a lower-priority job uses the free slot.
+
+Jobs without a `queue:` wait in `default` (priority 0). You can list `default` under `queues:` to give it limits. Document ingestion and connector jobs use `default`. So do cron entries that give a `handler:`; entries that give a `job:` use that job's queue. To keep room for interactive work, give the batch queue a `concurrency` below `job_concurrency`. `job.queue` and `job.priority` show where a job waits.
+
 ## Schedules (cron)
 
 ```yaml

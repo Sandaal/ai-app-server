@@ -127,3 +127,31 @@ Deployments without a price count as free, so give hosted ones their `prices:`. 
 **Budgets:** when an app has used 80% of a daily or monthly model budget (`aiapp quota set APP --daily-usd …`), its `cost`-routed models take the cheapest deployment even if it misses the latency target.
 
 **Prefill/decode-split engines** (NVIDIA Dynamo, vLLM's disaggregated serving, llm-d) do their split inside the engine. Add each engine's OpenAI-compatible endpoint as a deployment, and use conditions to send it the requests it is built for.
+
+### Model governance
+
+An organization that approves models before teams use them can make the server enforce it. Add `governance:` to `gateway.yaml`:
+
+```yaml
+governance:
+  approved:                       # provider/model patterns apps may name
+    - "azure-openai/gpt-5.4-*"
+    - "openai-compatible/llama3*"
+  pinned: true                    # refuse floating aliases such as latest or :latest
+  eval_gate: true                 # check model changes with the app's evals
+  min_pass_rate: 0.9              # default 0.9
+  cards:                          # what you recorded about each approved model
+    azure-openai/gpt-5.4-mini:
+      owner: platform team
+      purpose: customer-facing chat and extraction
+      limitations: no medical or legal advice
+      data: Sweden Central; no retention by the provider
+      evaluated: 2026-12-03
+```
+
+- **Approved models:** an app whose manifest names a provider and model that no pattern matches fails to deploy, and its fallbacks are checked too. Patterns match like file names (`*`, `?`); `*` doesn't cross a `/`. Models from the gateway's own deployments (`use: chat`) are yours and always pass.
+- **Pinned versions:** with `pinned: true`, model names ending in `latest` are refused, so a provider can't change a model under a running app.
+- **The eval gate:** when a deploy changes an app's models, the server runs the app's `evals/*.yaml` (the cases [`aiapp eval`](../build/testing.md) runs) against the new version's workers before they take traffic, including any `judge:` criteria. Below `min_pass_rate`, the deploy is refused, the running version keeps serving with its own models, and the error names the failed cases. A deploy that changes models but has no evals is refused too. Deploys that don't change models, and an app's first deploy, skip the gate.
+- **Model cards:** `aiapp gateway` lists the policy and each card, and `GET /admin/gateway` returns them as JSON.
+
+After editing, run `aiapp gateway reload`. The policy applies to the next deploy. Apps already running keep their models.

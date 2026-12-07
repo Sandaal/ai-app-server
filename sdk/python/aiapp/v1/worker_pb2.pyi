@@ -577,17 +577,379 @@ class VectorUpsertResponse(_message.Message):
     upserted: int
     def __init__(self, upserted: _Optional[int] = ...) -> None: ...
 
+class VectorDeleteRequest(_message.Message):
+    __slots__ = ("collection", "ids", "filter", "all")
+    COLLECTION_FIELD_NUMBER: _ClassVar[int]
+    IDS_FIELD_NUMBER: _ClassVar[int]
+    FILTER_FIELD_NUMBER: _ClassVar[int]
+    ALL_FIELD_NUMBER: _ClassVar[int]
+    collection: str
+    ids: _containers.RepeatedScalarFieldContainer[str]
+    filter: _struct_pb2.Struct
+    all: bool
+    def __init__(self, collection: _Optional[str] = ..., ids: _Optional[_Iterable[str]] = ..., filter: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., all: _Optional[bool] = ...) -> None: ...
+
+class TableDoc(_message.Message):
+    __slots__ = ("id", "version", "json", "updated_unix_ms")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    JSON_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_UNIX_MS_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    version: int
+    json: bytes
+    updated_unix_ms: int
+    def __init__(self, id: _Optional[str] = ..., version: _Optional[int] = ..., json: _Optional[bytes] = ..., updated_unix_ms: _Optional[int] = ...) -> None: ...
+
+class TableTxOp(_message.Message):
+    __slots__ = ("op", "table", "id", "json", "if_version")
+    OP_FIELD_NUMBER: _ClassVar[int]
+    TABLE_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    JSON_FIELD_NUMBER: _ClassVar[int]
+    IF_VERSION_FIELD_NUMBER: _ClassVar[int]
+    op: str
+    table: str
+    id: str
+    json: bytes
+    if_version: int
+    def __init__(self, op: _Optional[str] = ..., table: _Optional[str] = ..., id: _Optional[str] = ..., json: _Optional[bytes] = ..., if_version: _Optional[int] = ...) -> None: ...
+
+class TableTxRequest(_message.Message):
+    __slots__ = ("ops",)
+    OPS_FIELD_NUMBER: _ClassVar[int]
+    ops: _containers.RepeatedCompositeFieldContainer[TableTxOp]
+    def __init__(self, ops: _Optional[_Iterable[_Union[TableTxOp, _Mapping]]] = ...) -> None: ...
+
+class TableTxResponse(_message.Message):
+    __slots__ = ("docs",)
+    DOCS_FIELD_NUMBER: _ClassVar[int]
+    docs: _containers.RepeatedCompositeFieldContainer[TableDoc]
+    def __init__(self, docs: _Optional[_Iterable[_Union[TableDoc, _Mapping]]] = ...) -> None: ...
+
+class TableGetRequest(_message.Message):
+    __slots__ = ("table", "id")
+    TABLE_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
+    table: str
+    id: str
+    def __init__(self, table: _Optional[str] = ..., id: _Optional[str] = ...) -> None: ...
+
+class TableGetResponse(_message.Message):
+    __slots__ = ("found", "doc")
+    FOUND_FIELD_NUMBER: _ClassVar[int]
+    DOC_FIELD_NUMBER: _ClassVar[int]
+    found: bool
+    doc: TableDoc
+    def __init__(self, found: _Optional[bool] = ..., doc: _Optional[_Union[TableDoc, _Mapping]] = ...) -> None: ...
+
+class TableFindRequest(_message.Message):
+    __slots__ = ("table", "where_json", "order_by", "desc", "limit", "after", "range_json")
+    TABLE_FIELD_NUMBER: _ClassVar[int]
+    WHERE_JSON_FIELD_NUMBER: _ClassVar[int]
+    ORDER_BY_FIELD_NUMBER: _ClassVar[int]
+    DESC_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    AFTER_FIELD_NUMBER: _ClassVar[int]
+    RANGE_JSON_FIELD_NUMBER: _ClassVar[int]
+    table: str
+    where_json: bytes
+    order_by: str
+    desc: bool
+    limit: int
+    after: str
+    range_json: bytes
+    def __init__(self, table: _Optional[str] = ..., where_json: _Optional[bytes] = ..., order_by: _Optional[str] = ..., desc: _Optional[bool] = ..., limit: _Optional[int] = ..., after: _Optional[str] = ..., range_json: _Optional[bytes] = ...) -> None: ...
+
+class TableFindResponse(_message.Message):
+    __slots__ = ("docs", "next")
+    DOCS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_FIELD_NUMBER: _ClassVar[int]
+    docs: _containers.RepeatedCompositeFieldContainer[TableDoc]
+    next: str
+    def __init__(self, docs: _Optional[_Iterable[_Union[TableDoc, _Mapping]]] = ..., next: _Optional[str] = ...) -> None: ...
+
+class LinkSignRequest(_message.Message):
+    __slots__ = ("path", "query", "expires_seconds")
+    class QueryEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    query: _containers.ScalarMap[str, str]
+    expires_seconds: int
+    def __init__(self, path: _Optional[str] = ..., query: _Optional[_Mapping[str, str]] = ..., expires_seconds: _Optional[int] = ...) -> None: ...
+
+class LinkSignResponse(_message.Message):
+    __slots__ = ("url",)
+    URL_FIELD_NUMBER: _ClassVar[int]
+    url: str
+    def __init__(self, url: _Optional[str] = ...) -> None: ...
+
+class AuditRecordRequest(_message.Message):
+    __slots__ = ("action", "target", "outcome", "details")
+    class DetailsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    TARGET_FIELD_NUMBER: _ClassVar[int]
+    OUTCOME_FIELD_NUMBER: _ClassVar[int]
+    DETAILS_FIELD_NUMBER: _ClassVar[int]
+    action: str
+    target: str
+    outcome: str
+    details: _containers.ScalarMap[str, str]
+    def __init__(self, action: _Optional[str] = ..., target: _Optional[str] = ..., outcome: _Optional[str] = ..., details: _Optional[_Mapping[str, str]] = ...) -> None: ...
+
+class AuditRecordResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class OCRRequest(_message.Message):
+    __slots__ = ("data", "content_type")
+    DATA_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    data: bytes
+    content_type: str
+    def __init__(self, data: _Optional[bytes] = ..., content_type: _Optional[str] = ...) -> None: ...
+
+class OCRWord(_message.Message):
+    __slots__ = ("text", "box", "confidence")
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    BOX_FIELD_NUMBER: _ClassVar[int]
+    CONFIDENCE_FIELD_NUMBER: _ClassVar[int]
+    text: str
+    box: _containers.RepeatedScalarFieldContainer[float]
+    confidence: float
+    def __init__(self, text: _Optional[str] = ..., box: _Optional[_Iterable[float]] = ..., confidence: _Optional[float] = ...) -> None: ...
+
+class OCRPage(_message.Message):
+    __slots__ = ("number", "width", "height", "unit", "lines", "words")
+    NUMBER_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    UNIT_FIELD_NUMBER: _ClassVar[int]
+    LINES_FIELD_NUMBER: _ClassVar[int]
+    WORDS_FIELD_NUMBER: _ClassVar[int]
+    number: int
+    width: float
+    height: float
+    unit: str
+    lines: _containers.RepeatedCompositeFieldContainer[OCRWord]
+    words: _containers.RepeatedCompositeFieldContainer[OCRWord]
+    def __init__(self, number: _Optional[int] = ..., width: _Optional[float] = ..., height: _Optional[float] = ..., unit: _Optional[str] = ..., lines: _Optional[_Iterable[_Union[OCRWord, _Mapping]]] = ..., words: _Optional[_Iterable[_Union[OCRWord, _Mapping]]] = ...) -> None: ...
+
+class OCRResult(_message.Message):
+    __slots__ = ("engine", "pages", "text")
+    ENGINE_FIELD_NUMBER: _ClassVar[int]
+    PAGES_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    engine: str
+    pages: _containers.RepeatedCompositeFieldContainer[OCRPage]
+    text: str
+    def __init__(self, engine: _Optional[str] = ..., pages: _Optional[_Iterable[_Union[OCRPage, _Mapping]]] = ..., text: _Optional[str] = ...) -> None: ...
+
+class RedactRequest(_message.Message):
+    __slots__ = ("document",)
+    DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    document: bytes
+    def __init__(self, document: _Optional[bytes] = ...) -> None: ...
+
+class RedactRegion(_message.Message):
+    __slots__ = ("page", "box", "label")
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    BOX_FIELD_NUMBER: _ClassVar[int]
+    LABEL_FIELD_NUMBER: _ClassVar[int]
+    page: int
+    box: _containers.RepeatedScalarFieldContainer[float]
+    label: str
+    def __init__(self, page: _Optional[int] = ..., box: _Optional[_Iterable[float]] = ..., label: _Optional[str] = ...) -> None: ...
+
+class RedactResponse(_message.Message):
+    __slots__ = ("document", "content_type", "regions", "unredacted")
+    DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    REGIONS_FIELD_NUMBER: _ClassVar[int]
+    UNREDACTED_FIELD_NUMBER: _ClassVar[int]
+    document: bytes
+    content_type: str
+    regions: _containers.RepeatedCompositeFieldContainer[RedactRegion]
+    unredacted: bool
+    def __init__(self, document: _Optional[bytes] = ..., content_type: _Optional[str] = ..., regions: _Optional[_Iterable[_Union[RedactRegion, _Mapping]]] = ..., unredacted: _Optional[bool] = ...) -> None: ...
+
+class ExtractRequest(_message.Message):
+    __slots__ = ("document", "filename", "text", "schema_json", "instructions", "model")
+    DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    FILENAME_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    SCHEMA_JSON_FIELD_NUMBER: _ClassVar[int]
+    INSTRUCTIONS_FIELD_NUMBER: _ClassVar[int]
+    MODEL_FIELD_NUMBER: _ClassVar[int]
+    document: bytes
+    filename: str
+    text: str
+    schema_json: bytes
+    instructions: str
+    model: str
+    def __init__(self, document: _Optional[bytes] = ..., filename: _Optional[str] = ..., text: _Optional[str] = ..., schema_json: _Optional[bytes] = ..., instructions: _Optional[str] = ..., model: _Optional[str] = ...) -> None: ...
+
+class ExtractField(_message.Message):
+    __slots__ = ("field", "page", "box", "confidence", "quote", "grounded")
+    FIELD_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    BOX_FIELD_NUMBER: _ClassVar[int]
+    CONFIDENCE_FIELD_NUMBER: _ClassVar[int]
+    QUOTE_FIELD_NUMBER: _ClassVar[int]
+    GROUNDED_FIELD_NUMBER: _ClassVar[int]
+    field: str
+    page: int
+    box: _containers.RepeatedScalarFieldContainer[float]
+    confidence: float
+    quote: str
+    grounded: bool
+    def __init__(self, field: _Optional[str] = ..., page: _Optional[int] = ..., box: _Optional[_Iterable[float]] = ..., confidence: _Optional[float] = ..., quote: _Optional[str] = ..., grounded: _Optional[bool] = ...) -> None: ...
+
+class ExtractResponse(_message.Message):
+    __slots__ = ("data_json", "fields", "pages", "truncated", "reader")
+    DATA_JSON_FIELD_NUMBER: _ClassVar[int]
+    FIELDS_FIELD_NUMBER: _ClassVar[int]
+    PAGES_FIELD_NUMBER: _ClassVar[int]
+    TRUNCATED_FIELD_NUMBER: _ClassVar[int]
+    READER_FIELD_NUMBER: _ClassVar[int]
+    data_json: bytes
+    fields: _containers.RepeatedCompositeFieldContainer[ExtractField]
+    pages: int
+    truncated: bool
+    reader: str
+    def __init__(self, data_json: _Optional[bytes] = ..., fields: _Optional[_Iterable[_Union[ExtractField, _Mapping]]] = ..., pages: _Optional[int] = ..., truncated: _Optional[bool] = ..., reader: _Optional[str] = ...) -> None: ...
+
+class FilePutRequest(_message.Message):
+    __slots__ = ("name", "data", "content_type", "metadata")
+    class MetadataEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DATA_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    METADATA_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    data: bytes
+    content_type: str
+    metadata: _containers.ScalarMap[str, str]
+    def __init__(self, name: _Optional[str] = ..., data: _Optional[bytes] = ..., content_type: _Optional[str] = ..., metadata: _Optional[_Mapping[str, str]] = ...) -> None: ...
+
+class FileInfo(_message.Message):
+    __slots__ = ("name", "size", "content_type", "metadata", "sha256", "created_unix_ms", "updated_unix_ms", "store")
+    class MetadataEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    METADATA_FIELD_NUMBER: _ClassVar[int]
+    SHA256_FIELD_NUMBER: _ClassVar[int]
+    CREATED_UNIX_MS_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_UNIX_MS_FIELD_NUMBER: _ClassVar[int]
+    STORE_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    size: int
+    content_type: str
+    metadata: _containers.ScalarMap[str, str]
+    sha256: str
+    created_unix_ms: int
+    updated_unix_ms: int
+    store: str
+    def __init__(self, name: _Optional[str] = ..., size: _Optional[int] = ..., content_type: _Optional[str] = ..., metadata: _Optional[_Mapping[str, str]] = ..., sha256: _Optional[str] = ..., created_unix_ms: _Optional[int] = ..., updated_unix_ms: _Optional[int] = ..., store: _Optional[str] = ...) -> None: ...
+
+class FileGetRequest(_message.Message):
+    __slots__ = ("name", "info_only")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    INFO_ONLY_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    info_only: bool
+    def __init__(self, name: _Optional[str] = ..., info_only: _Optional[bool] = ...) -> None: ...
+
+class FileGetResponse(_message.Message):
+    __slots__ = ("found", "info", "data")
+    FOUND_FIELD_NUMBER: _ClassVar[int]
+    INFO_FIELD_NUMBER: _ClassVar[int]
+    DATA_FIELD_NUMBER: _ClassVar[int]
+    found: bool
+    info: FileInfo
+    data: bytes
+    def __init__(self, found: _Optional[bool] = ..., info: _Optional[_Union[FileInfo, _Mapping]] = ..., data: _Optional[bytes] = ...) -> None: ...
+
+class FileDeleteResponse(_message.Message):
+    __slots__ = ("existed",)
+    EXISTED_FIELD_NUMBER: _ClassVar[int]
+    existed: bool
+    def __init__(self, existed: _Optional[bool] = ...) -> None: ...
+
+class FileListRequest(_message.Message):
+    __slots__ = ("prefix", "limit")
+    PREFIX_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    prefix: str
+    limit: int
+    def __init__(self, prefix: _Optional[str] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class FileListResponse(_message.Message):
+    __slots__ = ("files",)
+    FILES_FIELD_NUMBER: _ClassVar[int]
+    files: _containers.RepeatedCompositeFieldContainer[FileInfo]
+    def __init__(self, files: _Optional[_Iterable[_Union[FileInfo, _Mapping]]] = ...) -> None: ...
+
+class FileURLRequest(_message.Message):
+    __slots__ = ("name", "expires_seconds")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    expires_seconds: int
+    def __init__(self, name: _Optional[str] = ..., expires_seconds: _Optional[int] = ...) -> None: ...
+
+class FileURLResponse(_message.Message):
+    __slots__ = ("url",)
+    URL_FIELD_NUMBER: _ClassVar[int]
+    url: str
+    def __init__(self, url: _Optional[str] = ...) -> None: ...
+
+class VectorDeleteResponse(_message.Message):
+    __slots__ = ("deleted",)
+    DELETED_FIELD_NUMBER: _ClassVar[int]
+    deleted: int
+    def __init__(self, deleted: _Optional[int] = ...) -> None: ...
+
 class JobEnqueueRequest(_message.Message):
-    __slots__ = ("name", "payload", "delay_ms", "key")
+    __slots__ = ("name", "payload", "delay_ms", "key", "priority")
     NAME_FIELD_NUMBER: _ClassVar[int]
     PAYLOAD_FIELD_NUMBER: _ClassVar[int]
     DELAY_MS_FIELD_NUMBER: _ClassVar[int]
     KEY_FIELD_NUMBER: _ClassVar[int]
+    PRIORITY_FIELD_NUMBER: _ClassVar[int]
     name: str
     payload: bytes
     delay_ms: int
     key: str
-    def __init__(self, name: _Optional[str] = ..., payload: _Optional[bytes] = ..., delay_ms: _Optional[int] = ..., key: _Optional[str] = ...) -> None: ...
+    priority: int
+    def __init__(self, name: _Optional[str] = ..., payload: _Optional[bytes] = ..., delay_ms: _Optional[int] = ..., key: _Optional[str] = ..., priority: _Optional[int] = ...) -> None: ...
 
 class JobGetRequest(_message.Message):
     __slots__ = ("id",)
@@ -596,7 +958,7 @@ class JobGetRequest(_message.Message):
     def __init__(self, id: _Optional[str] = ...) -> None: ...
 
 class JobInfo(_message.Message):
-    __slots__ = ("id", "name", "state", "attempts", "max_attempts", "last_error", "result", "created_unix_ms", "run_at_unix_ms")
+    __slots__ = ("id", "name", "state", "attempts", "max_attempts", "last_error", "result", "created_unix_ms", "run_at_unix_ms", "queue", "priority")
     ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     STATE_FIELD_NUMBER: _ClassVar[int]
@@ -606,6 +968,8 @@ class JobInfo(_message.Message):
     RESULT_FIELD_NUMBER: _ClassVar[int]
     CREATED_UNIX_MS_FIELD_NUMBER: _ClassVar[int]
     RUN_AT_UNIX_MS_FIELD_NUMBER: _ClassVar[int]
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    PRIORITY_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     state: str
@@ -615,7 +979,9 @@ class JobInfo(_message.Message):
     result: bytes
     created_unix_ms: int
     run_at_unix_ms: int
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., state: _Optional[str] = ..., attempts: _Optional[int] = ..., max_attempts: _Optional[int] = ..., last_error: _Optional[str] = ..., result: _Optional[bytes] = ..., created_unix_ms: _Optional[int] = ..., run_at_unix_ms: _Optional[int] = ...) -> None: ...
+    queue: str
+    priority: int
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., state: _Optional[str] = ..., attempts: _Optional[int] = ..., max_attempts: _Optional[int] = ..., last_error: _Optional[str] = ..., result: _Optional[bytes] = ..., created_unix_ms: _Optional[int] = ..., run_at_unix_ms: _Optional[int] = ..., queue: _Optional[str] = ..., priority: _Optional[int] = ...) -> None: ...
 
 class ToolListRequest(_message.Message):
     __slots__ = ()

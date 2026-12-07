@@ -159,7 +159,7 @@ async def run(wf, p):
     except ParseError as e:
         return {"error": str(e)}
     if not text.strip():
-        return {"error": "no text found (scanned PDFs need OCR, which is not supported yet)"}
+        return {"error": "no text found (for scanned PDFs and images, add ocr: to ai-app.yaml)"}
 
     opts = {**_config(), **(p.get("options") or {})}
     style = STYLES.get(opts.get("style") or "paragraph", STYLES["paragraph"])

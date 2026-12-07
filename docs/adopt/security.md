@@ -21,6 +21,7 @@ This page is for the people who must say yes before agents run part of the busin
 | Is there an audit trail? | Every model call, tool call, call between agents, approval and freeze, with who and why. Exported to your SIEM | [Audit](#audit-and-oversight) |
 | Is it tested? | Yes: 36 automated checks including eight attacks, resilience tests, and a benchmark on Azure | [Evidence](#the-evidence) |
 | Has it been audited by a third party? | Not yet, and there's no certification. See [What isn't done yet](#what-isnt-done-yet) | |
+| Can it go into a FedRAMP or StateRAMP system? | Yes, as a component of your authorized system: a hardened, FIPS 140-3 mode image, NIST SP 800-53 control mappings, and a deployment guide | [Compliance evidence](compliance.md), [Regulated deployments](../install/fedramp.md) |
 
 ## Where your data goes
 
@@ -63,7 +64,8 @@ This page is for the people who must say yes before agents run part of the busin
 - **API keys** are stored hashed and shown once. Give them roles, and require roles on routes. See [API keys and roles](../operate/keys.md).
 - **Sign-in with Entra ID or any OIDC provider:** the server verifies each token's signature, issuer, audience and expiry. Provider roles or groups map to app roles. Page sign-in uses PKCE and sealed cookies, with CSRF protection. See [Sign-in](../operate/sign-in.md).
 - **Multi-tenant apps:** with `tenant_isolation: true`, each tenant's data is kept apart automatically.
-- **Administration** (deploying apps, keys, secrets, backups) happens only on the server machine, through a socket in the data folder, not over the network.
+- **Administration** (deploying apps, keys, secrets, backups) happens only on the server machine, through a socket in the data folder, not over the network. Every change made that way is in the audit log (from v4.1), without request bodies.
+- **Failed sign-ins:** a client that sends 27 wrong keys or tokens to an app within a minute is refused for a while, and the lockout is audited.
 - **The hosted console** signs people in through your identity provider, with four roles: viewer, auditor, operator and admin. It can't reach keys, secrets, deploys or backups. See [The console](../operate/console.md).
 - **Approvals** go to named roles. A person needs the `approver` role and one of the roles the action names. In Prime Health, for example, a large claim goes to `claims-supervisor` and no one else.
 
@@ -114,7 +116,7 @@ See [Untrusted input](../build/mesh.md#untrusted-input).
 - **Traces** show every hop of a request: each agent, each call, each model call.
 - **Mission control** in the console shows the agents, the calls between them, what's waiting for a person and what's frozen. See [Mission control](../operate/console.md#mission-control).
 - **Workflow approvals** (outside the agent mesh) are recorded on the approval itself, with who decided, and in the server log.
-- **The local audit log isn't tamper-evident.** For records an administrator can't change, export them to your SIEM.
+- **The audit log is tamper-evident** (from v4.1): records are hash-chained, and `aiapp audit verify` finds a changed, removed or inserted record. Keep `aiapp audit head` output elsewhere, or export to your SIEM, so the chain can be checked against a copy the server can't change.
 
 ## The code you deploy
 
@@ -133,10 +135,13 @@ See [Untrusted input](../build/mesh.md#untrusted-input).
 
 ## Supply chain
 
-- **Releases** are built by CI from tagged commits and published with `SHA256SUMS`. The Docker image is on GitHub Container Registry. See [Download](../download.md).
+- **Releases** are built by CI from tagged commits and published with `SHA256SUMS`. The Docker image is on GitHub Container Registry.
+- **Signatures:** from v4.0.1, `SHA256SUMS` and the image digest are signed with Sigstore (keyless, GitHub OIDC, recorded in the public Rekor log). See [Download](../download.md#check-the-signature).
+- **SBOMs:** from v4.1.0, an SPDX SBOM for the binary, and one attached to the Docker image.
+- **Hardened image** (from v4.1.0): `aiapp-server:VERSION-hardened` is distroless, runs as non-root with a read-only root filesystem, and runs the core's cryptography in FIPS 140-3 mode. See [Regulated deployments](../install/fedramp.md).
 - **Open source:** the SDKs, example apps, templates and the benchmark are Apache 2.0.
 - **Closed source:** the server itself is free to use, but its source isn't public.
-- **Not yet:** signed binaries and images, and an SBOM.
+- **Not yet:** build provenance (SLSA). Provenance would have to name the build repository, which isn't public.
 
 ## How it maps to the OWASP Top 10 for LLM applications (2025)
 
@@ -144,7 +149,7 @@ See [Untrusted input](../build/mesh.md#untrusted-input).
 |---|---|---|
 | LLM01 Prompt injection | Untrusted-input tracking; sensitive skills need a person; `prompt-injection` guardrail; Azure Prompt Shields | Strong for actions; detection is partial |
 | LLM02 Sensitive information disclosure | PII redaction before model calls and in answers; Presidio; per-app and per-tenant data; no prompts in logs | Strong for patterns; names need Presidio |
-| LLM03 Supply chain | Checksummed releases; models and MCP servers are listed in each app's file | Partial: no signing or SBOM yet |
+| LLM03 Supply chain | Signed, checksummed releases with SBOMs; models and MCP servers are listed in each app's file | Strong for releases; no build provenance |
 | LLM04 Data and model poisoning | Sources marked untrusted mark the work that reads them | Partial: marks, doesn't detect |
 | LLM05 Improper output handling | Output guardrails, structured output with schemas, guardrails on job results and events | Partial: your handlers must treat output as data |
 | LLM06 Excessive agency | Permissions on both sides, authority limits, approvals by role, at-most-once, kill switch | Strong (the mesh's purpose) |
@@ -193,12 +198,12 @@ To check for yourself, rerun the benchmark and the tests. Both are in the [publi
 
 - **No third-party penetration test or security audit** yet, and **no certification** (SOC 2, ISO 27001). AI App Server is software you run, so certifications such as HIPAA compliance are properties of your deployment and processes.
 - **The agent mesh is a preview.** See its [limits](../build/mesh.md#limits-of-the-preview).
-- **The local audit log isn't tamper-evident:** anyone with the server's own account could change it. Export it to your SIEM.
+- **The audit chain is local to each node:** someone with the server's account and master key could rewrite a whole chain. Keep the head elsewhere, or export to a SIEM, to detect it.
 - **App code isn't sandboxed.** Deploy only code you trust.
 - **Master key rotation**, and keeping the master key in an HSM or vault, aren't built.
 - **No native HTTPS** for app traffic. Use a proxy or ingress.
 - **Not yet tested against the real services:** Entra ID sign-in and Azure AI Content Safety are tested against fakes of their APIs; confidential computing on emulated hardware only.
-- **Signed releases and an SBOM** aren't published yet.
+- **Build provenance** (SLSA) isn't published.
 - **The server's source isn't public.**
 
 ## Report a vulnerability

@@ -40,6 +40,8 @@ routes:
 
 Any other name works as your own role. In handlers: `req.principal.has_role("refunds")`.
 
+A key can also carry fixed claims for [row policies](policies.md#row-policies), for a service that works for one region or department: `aiapp key create clinic --role staff --claim region=eu`.
+
 ## Budgets per key
 
 Model budgets can be set per app and per key; see [Quotas](quotas.md).

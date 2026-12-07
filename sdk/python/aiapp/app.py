@@ -697,6 +697,224 @@ class Vectors:
         )
         return resp.upserted
 
+    async def delete(
+        self,
+        collection: str,
+        ids: list[str] | None = None,
+        *,
+        filter: dict[str, str] | None = None,
+        all: bool = False,
+    ) -> int:
+        """Remove records; returns how many. Give exactly one of:
+
+        ids     the records with these ids (missing ids are ignored),
+        filter  every record whose metadata matches, e.g. {"source": path}
+                for all chunks of one ingested document,
+        all     True to empty the collection.
+        """
+        req = pb.VectorDeleteRequest(collection=collection, ids=list(ids or []), filter=_struct(filter), all=all)
+        c = host.client()
+        resp = await c.stub.VectorDelete(req, metadata=c.metadata)
+        return resp.deleted
+
+
+@dataclass(frozen=True)
+class FileInfo:
+    name: str
+    size: int
+    content_type: str
+    metadata: dict[str, str]
+    sha256: str
+    created_ms: int
+    updated_ms: int
+    store: str  # local, s3 or azure_blob
+
+
+def _file_info(i) -> FileInfo:
+    return FileInfo(i.name, i.size, i.content_type, dict(i.metadata), i.sha256, i.created_unix_ms, i.updated_unix_ms, i.store)
+
+
+class TableConflict(Exception):
+    """A write's if_version didn't match: someone changed (or created) the document first."""
+
+
+@dataclass(frozen=True)
+class TableDoc:
+    id: str
+    version: int
+    data: dict
+    updated_ms: int
+
+
+@dataclass(frozen=True)
+class TablePage:
+    docs: list
+    next: str | None  # pass as after= for the next page
+
+
+def _tdoc(d) -> TableDoc:
+    return TableDoc(d.id, d.version, json.loads(d.json) if d.json else {}, d.updated_unix_ms)
+
+
+async def _table_tx(ops: list[dict]) -> list[TableDoc]:
+    req = pb.TableTxRequest()
+    for o in ops:
+        op = req.ops.add(op=o["op"], table=o["table"], id=o["id"])
+        if o.get("data") is not None:
+            op.json = json.dumps(o["data"]).encode("utf-8")
+        if o.get("if_version") is not None:
+            op.if_version = o["if_version"]
+    c = host.client()
+    try:
+        r = await c.stub.TableTx(req, metadata=c.metadata)
+    except grpc.aio.AioRpcError as e:
+        if e.code() == grpc.StatusCode.ABORTED:
+            raise TableConflict(e.details()) from None
+        raise
+    return [_tdoc(d) for d in r.docs]
+
+
+class Table:
+    """A table of JSON documents: app.tables("claims"). Declare indexes under tables: in ai-app.yaml."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    async def put(self, id: str, data: dict, *, if_version: int | None = None) -> TableDoc:
+        """Create or replace. if_version: 0 = only if new; n = only if still at version n (else TableConflict)."""
+        return (await _table_tx([{"op": "put", "table": self.name, "id": id, "data": data, "if_version": if_version}]))[0]
+
+    async def create(self, id: str, data: dict) -> TableDoc:
+        return await self.put(id, data, if_version=0)
+
+    async def get(self, id: str) -> TableDoc | None:
+        c = host.client()
+        r = await c.stub.TableGet(pb.TableGetRequest(table=self.name, id=id), metadata=c.metadata)
+        return _tdoc(r.doc) if r.found else None
+
+    async def delete(self, id: str, *, if_version: int | None = None) -> bool:
+        return bool(await _table_tx([{"op": "delete", "table": self.name, "id": id, "if_version": if_version}]))
+
+    async def find(
+        self, where: dict | None = None, *, order_by: str = "", desc: bool = False, limit: int = 50,
+        after: str | None = None, range: dict | None = None,
+    ) -> TablePage:
+        """Equality on an index's fields, ordered by its order_by; range: {"gte": .., "lt": ..} on order_by."""
+        req = pb.TableFindRequest(table=self.name, order_by=order_by, desc=desc, limit=limit, after=after or "",
+                                  where_json=json.dumps(where or {}).encode("utf-8"),
+                                  range_json=json.dumps(range or {}).encode("utf-8"))
+        c = host.client()
+        r = await c.stub.TableFind(req, metadata=c.metadata)
+        return TablePage([_tdoc(d) for d in r.docs], r.next or None)
+
+
+class Tables:
+    """app.tables("claims") is a Table; transaction() writes several documents, all or none."""
+
+    def __call__(self, name: str) -> Table:
+        return Table(name)
+
+    async def transaction(self, ops: list[dict]) -> list[TableDoc]:
+        """ops: {"op": "put" or "delete", "table", "id", "data" (put), "if_version" (optional)}."""
+        return await _table_tx(ops)
+
+
+class Links:
+    """Signed GET links to the app's own routes, for <a> and <img> tags that can't send a key.
+
+    The link acts as the caller who created it, for GET only, until it expires; it never passes
+    step_up. Use it for a chart, a report download or an image from a route.
+    """
+
+    async def url(self, path: str, *, query: dict[str, str] | None = None, expires: int = 900) -> str:
+        c = host.client()
+        req = pb.LinkSignRequest(path=path, query={k: str(v) for k, v in (query or {}).items()}, expires_seconds=expires)
+        return (await c.stub.LinkSign(req, metadata=c.metadata)).url
+
+
+class Audit:
+    """The app's own events in the server's audit log (and SIEM export).
+
+    The server adds who (the caller), the tenant and the time. With the pii-redaction
+    guardrail, target and details are redacted.
+    """
+
+    async def record(
+        self, action: str, target: str = "", *, outcome: str = "success", details: dict[str, str] | None = None
+    ) -> None:
+        """action like "claim.approve"; outcome is success, failure or denied."""
+        c = host.client()
+        req = pb.AuditRecordRequest(
+            action=action, target=target, outcome=outcome, details={k: str(v) for k, v in (details or {}).items()}
+        )
+        await c.stub.AuditRecord(req, metadata=c.metadata)
+
+
+class OCR:
+    """Text from scanned PDFs and images, with the app's ocr: engine (Tesseract or Azure Document Intelligence).
+
+    read() returns {"engine", "text", "pages": [{"page", "width", "height", "unit", "lines", "words"}]}; each
+    line and word has "text", "box" ([x0, y0, x1, y1] as fractions of the page) and "confidence" (0-1).
+    """
+
+    async def read(self, data: bytes, *, content_type: str = "") -> dict:
+        c = host.client()
+        r = await c.stub.OCRRead(pb.OCRRequest(data=data, content_type=content_type), metadata=c.metadata)
+
+        def item(w):
+            return {"text": w.text, "box": [round(v, 4) for v in w.box], "confidence": round(w.confidence, 4)}
+
+        return {
+            "engine": r.engine,
+            "text": r.text,
+            "pages": [
+                {"page": p.number, "width": p.width, "height": p.height, "unit": p.unit,
+                 "lines": [item(x) for x in p.lines], "words": [item(x) for x in p.words]}
+                for p in r.pages
+            ],
+        }
+
+
+class Files:
+    """The app's files (up to 25 MB each), in the caller's tenant's space.
+
+    Names are relative paths ("invoices/2026/a.pdf"). Start per-person files
+    with req.principal.subject + "/" so data erasure finds them.
+    """
+
+    async def put(
+        self, name: str, data: bytes | str, *, content_type: str = "", metadata: dict[str, str] | None = None
+    ) -> FileInfo:
+        if isinstance(data, str):
+            data = data.encode("utf-8")
+        c = host.client()
+        req = pb.FilePutRequest(name=name, data=data, content_type=content_type, metadata=metadata or {})
+        return _file_info(await c.stub.FilePut(req, metadata=c.metadata))
+
+    async def get(self, name: str) -> bytes | None:
+        c = host.client()
+        r = await c.stub.FileGet(pb.FileGetRequest(name=name), metadata=c.metadata)
+        return r.data if r.found else None
+
+    async def info(self, name: str) -> FileInfo | None:
+        c = host.client()
+        r = await c.stub.FileGet(pb.FileGetRequest(name=name, info_only=True), metadata=c.metadata)
+        return _file_info(r.info) if r.found else None
+
+    async def delete(self, name: str) -> bool:
+        c = host.client()
+        return (await c.stub.FileDelete(pb.FileGetRequest(name=name), metadata=c.metadata)).existed
+
+    async def list(self, prefix: str = "", *, limit: int = 100) -> list[FileInfo]:
+        c = host.client()
+        r = await c.stub.FileList(pb.FileListRequest(prefix=prefix, limit=limit), metadata=c.metadata)
+        return [_file_info(f) for f in r.files]
+
+    async def url(self, name: str, *, expires: int = 900) -> str:
+        """A download link anyone holding it can use until it expires (seconds; at most 7 days)."""
+        c = host.client()
+        return (await c.stub.FileURL(pb.FileURLRequest(name=name, expires_seconds=expires), metadata=c.metadata)).url
+
 
 @dataclass(frozen=True)
 class Job:
@@ -707,11 +925,16 @@ class Job:
     max_attempts: int
     last_error: str
     result: object  # the handler's JSON result, once done
+    queue: str = "default"  # the named queue it waits in
+    priority: int = 0  # 0-9, higher first
 
 
 def _job(info) -> Job:
     result = json.loads(info.result) if info.result else None
-    return Job(info.id, info.name, info.state, info.attempts, info.max_attempts, info.last_error, result)
+    return Job(
+        info.id, info.name, info.state, info.attempts, info.max_attempts, info.last_error, result,
+        info.queue or "default", info.priority,
+    )
 
 
 def _event_bytes(value) -> bytes:
@@ -836,18 +1059,20 @@ class Jobs:
     jobs survive server restarts.
     """
 
-    async def enqueue(self, name: str, payload=None, *, delay: float = 0, key: str | None = None) -> Job:
-        """Queue a job. With key, an unfinished job with the same key is returned instead of a duplicate."""
-        c = host.client()
-        info = await c.stub.JobEnqueue(
-            pb.JobEnqueueRequest(
-                name=name,
-                payload=json.dumps(payload).encode("utf-8"),
-                delay_ms=int(delay * 1000),
-                key=key or "",
-            ),
-            metadata=c.metadata,
+    async def enqueue(
+        self, name: str, payload=None, *, delay: float = 0, key: str | None = None, priority: int | None = None
+    ) -> Job:
+        """Queue a job. With key, an unfinished job with the same key is returned instead of a duplicate.
+
+        priority (0-9, higher first) overrides the priority of the job's queue for this one job.
+        """
+        req = pb.JobEnqueueRequest(
+            name=name, payload=json.dumps(payload).encode("utf-8"), delay_ms=int(delay * 1000), key=key or ""
         )
+        if priority is not None:
+            req.priority = priority
+        c = host.client()
+        info = await c.stub.JobEnqueue(req, metadata=c.metadata)
         return _job(info)
 
     async def get(self, job_id: str) -> Job:
@@ -1203,11 +1428,55 @@ class App:
         self.models = _Models()
         self.kv = KV()
         self.vectors = Vectors()
+        self.files = Files()
+        self.ocr = OCR()
+        self.audit = Audit()
+        self.links = Links()
+        self.tables = Tables()
         self.memory = Memory(self.kv)
         self.jobs = Jobs()
         self.events = Events()
         self.sql = SQL()
         self.agents = Agents()
+
+    async def redact(self, document: bytes) -> dict:
+        """PII (the guardrail's rules) and policies.documents patterns blacked out in a scan or image.
+
+        Returns {"document": bytes, "content_type", "regions": [{"page", "box", "label"}], "unredacted"}:
+        a PNG for an image, an image-only PDF for a PDF. Callers with a role in policies.documents.except
+        (and admin) get the original back, with unredacted True. Needs ocr: in ai-app.yaml.
+        """
+        c = host.client()
+        r = await c.stub.Redact(pb.RedactRequest(document=document), metadata=c.metadata)
+        return {"document": r.document, "content_type": r.content_type, "unredacted": r.unredacted,
+                "regions": [{"page": g.page, "box": [round(v, 4) for v in g.box], "label": g.label} for g in r.regions]}
+
+    async def extract(
+        self, document: bytes | None = None, *, schema: dict, text: str | None = None, filename: str = "",
+        instructions: str | None = None, model: str = "chat",
+    ) -> dict:
+        """Fields from a document, each grounded where its evidence was found.
+
+        Returns {"data": {...}, "fields": {name: {"page", "box", "confidence", "quote", "grounded"}},
+        "pages", "truncated", "reader"}. Missing values are None. Boxes ([x0, y0, x1, y1], fractions of
+        the page) come with the app's ocr: engine; without it, fields have the page only.
+        """
+        req = pb.ExtractRequest(document=document or b"", text=text or "", filename=filename,
+                                schema_json=json.dumps(schema).encode("utf-8"), instructions=instructions or "", model=model)
+        c = host.client()
+        r = await c.stub.Extract(req, metadata=c.metadata)
+        fields = {
+            f.field: {"page": f.page or None, "box": [round(v, 4) for v in f.box] or None,
+                      "confidence": round(f.confidence, 4) if f.grounded and f.box else None,
+                      "quote": f.quote, "grounded": f.grounded}
+            for f in r.fields
+        }
+        return {"data": json.loads(r.data_json or b"{}"), "fields": fields, "pages": r.pages,
+                "truncated": r.truncated, "reader": r.reader}
+
+    def table(self, name: str) -> Table:
+        """A table of JSON documents (declare its indexes under tables: in ai-app.yaml)."""
+        return Table(name)
 
 
 app = App()

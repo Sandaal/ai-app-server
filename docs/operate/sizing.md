@@ -26,6 +26,50 @@ The tests ran in Docker containers on an 8-core desktop (Windows host, Linux con
 - For more throughput, run more apps on one server, give an app more workers, or run more servers.
 - Most deployments will meet the model provider's rate limits first.
 
+## Measure your own hardware: `aiapp bench`
+
+`aiapp bench` load-tests a running server on the machine it runs on. It deploys a temporary app, serves it a **fake model** with a set time to first token and token rate, loads generated documents, and runs four scenarios at several concurrency levels:
+
+| Scenario | Each request |
+|---|---|
+| `chat` | vector search, then a streamed answer (first token and whole answer measured) |
+| `kv` | a key-value write, a read and a counter increment |
+| `table` | a document write and an indexed query |
+| `search` | hybrid vector and keyword search over the documents |
+
+```bash
+aiapp bench                                  # all scenarios at 1, 9, 36 and 72 concurrent, 18 s each
+aiapp bench --scenarios chat -c 36,72,144 --workers 8 --out bench.md
+aiapp bench --first 900ms --tokens 270       # model latencies closer to your provider's
+```
+
+- **The report:** it starts with the server's version and hardware profile (CPU, cores, memory, GPUs), then gives requests per second, p50, p95 and p99 latency, and errors for each level. `--out` writes it as Markdown, and `--json` prints one line per level.
+- **When the server can't reach the bench's model:** for example, when the server runs in a container, set `--model-listen 0.0.0.0:9100` and `--model-url http://HOST:9100/v1`.
+- **Afterwards:** the bench app is removed.
+- **Where it runs:** on a test server, or outside business hours. The load is real, and it competes with other apps.
+
+### Baseline (CPU, `aiapp bench` defaults)
+
+Measured on 2026-12-07 with v4.1.0-dev, in Docker on an 8-core desktop (Intel Core Ultra 7 258V, Linux containers on Windows), with the container limits shown. Each level ran 18 seconds. The fake model takes 270 ms to the first token, then 54 tokens at 16 ms each (about 1.1 s per answer), and 900 documents were loaded.
+
+| Scenario | Concurrency | 4 CPUs, 8 GB, 4 workers: req/s | p50 / p95 ms | 8 CPUs, 12 GB, 8 workers: req/s | p50 / p95 ms |
+|---|---|---|---|---|---|
+| chat (first token) | 9 | 7.6 | 290 / 302 | 7.2 | 297 / 346 |
+| chat (first token) | 72 | 52.1 | 404 / 518 | 53.2 | 348 / 659 |
+| chat (whole answer) | 72 | | 1378 / 1521 | | 1297 / 1714 |
+| kv | 9 | 471.5 | 15.5 / 39.8 | 558.2 | 15.2 / 23.0 |
+| kv | 72 | 1572.5 | 40.3 / 81.8 | 2327.6 | 28.3 / 50.4 |
+| table | 9 | 872.5 | 7.5 / 32.5 | 1031.6 | 7.6 / 15.0 |
+| table | 72 | 1574.7 | 40.8 / 85.7 | 2196.6 | 30.3 / 54.7 |
+| search | 9 | 512.7 | 16.4 / 26.0 | 536.8 | 16.0 / 24.2 |
+| search | 72 | 523.5 | 124.0 / 252.2 | 585.8 | 117.7 / 175.0 |
+
+- **Errors:** none, in about 380,000 requests.
+- **Chat:** the server adds about 20 ms to the first token at 9 concurrent conversations, and 80–130 ms at 72. Throughput follows the model's latency, so doubling the CPUs doesn't change it.
+- **Key-value and table writes** scale with CPUs: 1.4 to 1.5 times the throughput with twice the CPUs at 72 concurrent.
+- **Hybrid search** levels off at about 550 searches per second on both sizes, so more CPUs on one server don't raise it. For more search throughput, add servers.
+- **Not measured yet: GPU servers.** A baseline on a GPU VM, with a local model instead of the fake one, will be added here.
+
 ## Memory per item
 | Item | Approximate memory |
 |---|---|

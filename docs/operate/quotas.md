@@ -26,6 +26,7 @@ aiapp quota set hr-bot --storage 2GB --vectors 500k --concurrency 50 --worker-me
 | `aiapp serve --worker-max-file` | 1 GB per file a worker writes (Linux, macOS) |
 | `rate_limit:` in an app | requests per minute per client |
 | `job_concurrency:` in an app | background jobs running at once |
+| `queues:` in an app | per queue: priority, jobs at once, jobs per tenant at once ([queues](../build/jobs-events.md#queues-priorities-and-fair-share)) |
 
 ## Sizing
 

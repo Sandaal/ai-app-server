@@ -297,16 +297,121 @@ export class Vectors {
         });
         return r.upserted;
     }
+    /**
+     * Removes records and returns how many. Give exactly one of: ids (missing
+     * ids are ignored), filter (every record whose metadata matches, e.g.
+     * { source: path } for all chunks of one ingested document), or all: true
+     * to empty the collection.
+     */
+    async delete(collection, o) {
+        const r = await call("VectorDelete", { collection, ids: o.ids ?? [], filter: toStruct(o.filter), all: o.all ?? false });
+        return r.deleted ?? 0;
+    }
+}
+function fileInfo(i) {
+    return { name: i.name, size: Number(i.size ?? 0), contentType: i.content_type ?? "", metadata: i.metadata ?? {}, sha256: i.sha256 ?? "",
+        createdMs: Number(i.created_unix_ms ?? 0), updatedMs: Number(i.updated_unix_ms ?? 0), store: i.store ?? "" };
+}
+function tdoc(d) {
+    const raw = d.json?.length ? Buffer.from(d.json).toString("utf8") : "{}";
+    return { id: d.id, version: Number(d.version ?? 0), data: JSON.parse(raw), updatedMs: Number(d.updated_unix_ms ?? 0) };
+}
+/** A write's ifVersion didn't match: someone changed (or created) the document first. */
+export class TableConflict extends Error {
+    constructor(message) { super(message); this.name = "TableConflict"; }
+}
+async function tableTx(ops) {
+    const r = await call("TableTx", { ops: ops.map((o) => ({ op: o.op, table: o.table, id: o.id,
+            ...(o.data !== undefined ? { json: Buffer.from(JSON.stringify(o.data)) } : {}),
+            ...(o.ifVersion !== undefined ? { if_version: String(o.ifVersion) } : {}) })) }).catch((e) => {
+        throw e?.code === "ABORTED" ? new TableConflict(e.message) : e;
+    });
+    return (r.docs ?? []).map(tdoc);
+}
+/** A table of JSON documents: app.table("claims"). Declare indexes under tables: in ai-app.yaml. A version conflict throws TableConflict. */
+export class Table {
+    name;
+    constructor(name) {
+        this.name = name;
+    }
+    async put(id, data, o = {}) {
+        return (await tableTx([{ op: "put", table: this.name, id, data, ifVersion: o.ifVersion }]))[0];
+    }
+    async create(id, data) { return this.put(id, data, { ifVersion: 0 }); }
+    async get(id) {
+        const r = await call("TableGet", { table: this.name, id });
+        return r.found ? tdoc(r.doc) : null;
+    }
+    async delete(id, o = {}) {
+        return (await tableTx([{ op: "delete", table: this.name, id, ifVersion: o.ifVersion }])).length > 0;
+    }
+    async find(where = {}, o = {}) {
+        const r = await call("TableFind", { table: this.name, where_json: Buffer.from(JSON.stringify(where)), order_by: o.orderBy ?? "", desc: o.desc ?? false,
+            limit: o.limit ?? 50, after: o.after ?? "", range_json: Buffer.from(JSON.stringify(o.range ?? {})) });
+        return { docs: (r.docs ?? []).map(tdoc), next: r.next || null };
+    }
+}
+/** Signed GET links to the app's own routes (for <a> and <img>); they act as the caller who created them. */
+export class Links {
+    async url(path, o = {}) {
+        return (await call("LinkSign", { path, query: o.query ?? {}, expires_seconds: String(o.expires ?? 900) })).url;
+    }
+}
+/** The app's own events in the server's audit log; the server adds who, the tenant and the time. */
+export class Audit {
+    /** action like "claim.approve"; outcome is success (default), failure or denied. */
+    async record(action, o = {}) {
+        await call("AuditRecord", { action, target: o.target ?? "", outcome: o.outcome ?? "success", details: o.details ?? {} });
+    }
+}
+/** Text from scanned PDFs and images, with the app's ocr: engine. Boxes are [x0, y0, x1, y1] as fractions of the page. */
+export class OCR {
+    async read(data, o = {}) {
+        const r = await call("OCRRead", { data: Buffer.from(data), content_type: o.contentType ?? "" });
+        const item = (w) => ({ text: w.text, box: (w.box ?? []).map((v) => Math.round(v * 10000) / 10000), confidence: Math.round((w.confidence ?? 0) * 10000) / 10000 });
+        return { engine: r.engine, text: r.text, pages: (r.pages ?? []).map((p) => ({ page: p.number, width: p.width, height: p.height, unit: p.unit,
+                lines: (p.lines ?? []).map(item), words: (p.words ?? []).map(item) })) };
+    }
+}
+/** The app's files (up to 25 MB each), in the caller's tenant's space. Names are relative paths. */
+export class Files {
+    async put(name, data, o = {}) {
+        const bytes = typeof data === "string" ? Buffer.from(data, "utf8") : Buffer.from(data);
+        return fileInfo(await call("FilePut", { name, data: bytes, content_type: o.contentType ?? "", metadata: o.metadata ?? {} }));
+    }
+    async get(name) {
+        const r = await call("FileGet", { name });
+        return r.found ? Buffer.from(r.data ?? []) : null;
+    }
+    async info(name) {
+        const r = await call("FileGet", { name, info_only: true });
+        return r.found ? fileInfo(r.info) : null;
+    }
+    async delete(name) { return Boolean((await call("FileDelete", { name })).existed); }
+    async list(prefix = "", o = {}) {
+        return ((await call("FileList", { prefix, limit: o.limit ?? 100 })).files ?? []).map(fileInfo);
+    }
+    /** A download link anyone holding it can use until it expires (seconds; at most 7 days). */
+    async url(name, o = {}) {
+        return (await call("FileURL", { name, expires_seconds: String(o.expires ?? 900) })).url;
+    }
 }
 function job(info) {
     const result = info.result?.length ? JSON.parse(Buffer.from(info.result).toString("utf8")) : null;
-    return { id: info.id, name: info.name, state: info.state, attempts: info.attempts, maxAttempts: info.max_attempts, lastError: info.last_error, result };
+    return { id: info.id, name: info.name, state: info.state, attempts: info.attempts, maxAttempts: info.max_attempts, lastError: info.last_error, result, queue: info.queue || "default", priority: info.priority ?? 0 };
 }
 /** Durable background jobs declared under `jobs:`. */
 export class Jobs {
-    /** Queues a job. With key, an unfinished job with the same key is returned instead of a duplicate. */
+    /**
+     * Queues a job. With key, an unfinished job with the same key is returned
+     * instead of a duplicate. priority (0-9, higher first) overrides the
+     * priority of the job's queue for this one job.
+     */
     async enqueue(name, payload = null, o = {}) {
-        return job(await call("JobEnqueue", { name, payload: Buffer.from(JSON.stringify(payload)), delay_ms: String(Math.round((o.delay ?? 0) * 1000)), key: o.key ?? "" }));
+        const req = { name, payload: Buffer.from(JSON.stringify(payload)), delay_ms: String(Math.round((o.delay ?? 0) * 1000)), key: o.key ?? "" };
+        if (o.priority !== undefined)
+            req.priority = o.priority;
+        return job(await call("JobEnqueue", req));
     }
     async get(id) { return job(await call("JobGet", { id })); }
 }
@@ -549,6 +654,29 @@ export class App {
     kv = new KV();
     memory = new Memory(this.kv);
     vectors = new Vectors();
+    files = new Files();
+    ocr = new OCR();
+    audit = new Audit();
+    links = new Links();
+    table(name) { return new Table(name); }
+    /** PII and policies.documents patterns blacked out in a scan or image (needs ocr:). Excepted roles get the original. */
+    async redact(document) {
+        const r = await call("Redact", { document: Buffer.from(document) });
+        return { document: Buffer.from(r.document ?? []), contentType: r.content_type, unredacted: !!r.unredacted,
+            regions: (r.regions ?? []).map((g) => ({ page: g.page, box: (g.box ?? []).map((v) => Math.round(v * 10000) / 10000), label: g.label })) };
+    }
+    /** Fields from a document, each grounded where its evidence was found (boxes with the app's ocr:). Missing values are null. */
+    async extract(o) {
+        const r = await call("Extract", { document: Buffer.from(o.document ?? []), text: o.text ?? "", filename: o.filename ?? "",
+            schema_json: Buffer.from(JSON.stringify(o.schema)), instructions: o.instructions ?? "", model: o.model ?? "chat" });
+        const fields = {};
+        for (const f of r.fields ?? []) {
+            const box = (f.box ?? []).map((v) => Math.round(v * 10000) / 10000);
+            fields[f.field] = { page: f.page || null, box: box.length ? box : null, confidence: f.grounded && box.length ? Math.round(f.confidence * 10000) / 10000 : null, quote: f.quote, grounded: !!f.grounded };
+        }
+        return { data: JSON.parse(r.data_json?.length ? Buffer.from(r.data_json).toString("utf8") : "{}"), fields, pages: r.pages ?? 0, truncated: !!r.truncated, reader: r.reader ?? "" };
+    }
+    tables = { /** Writes several documents, all or none. */ transaction: (ops) => tableTx(ops) };
     jobs = new Jobs();
     events = new Events();
     sql = new SQL();

@@ -2,6 +2,102 @@
 
 ## Unreleased
 
+## v4.1.0 (2026-12-07)
+
+The first long-term-support line (proposed). Production gaps closed, in the v4.1 plan:
+- **Checked against real Azure services** (ADR 0084):
+  - Services: Blob Storage (app files and the document source), AI Search, Document Intelligence, AI Content Safety, Key Vault and Entra ID sign-in, including roles and step-up.
+  - The checks: `scripts/live-azure.sh` creates the services, runs live tests and an end-to-end app, and deletes everything.
+  - Fixes from the run:
+    - The Content Safety guardrail retries throttled calls (429 and 503) after `Retry-After` before refusing.
+    - Token signatures must use the canonical base64url encoding.
+- **Deleting from the vector index:** `app.vectors.delete(collection, ids)` in Python and JavaScript. It deletes by id, by metadata filter (`{"source": path}` removes every chunk of one document), or the whole collection with `all=True`. It works in clusters, where followers forward it to the leader. A delete by filter works with the built-in index, pgvector and Azure AI Search.
+- **Long-running requests** (ADR 0065):
+  - `timeout:` per route, up to 90 minutes.
+  - `async: true` routes answer `202 Accepted` with a status URL and run the handler in the background for up to 18 hours.
+  - The state, the result and an SSE event stream are readable only by the caller who started the work.
+  - An optional signed webhook notice when the work finishes.
+- **Load-test kit** (ADR 0083): `aiapp bench` load-tests a running server on its own hardware, with chat, key-value, table and search scenarios against a built-in fake model. The report includes the hardware profile, and can be written as Markdown or JSON. A CPU baseline at 4 and 8 CPUs is in [Performance and sizing](https://sandaal.github.io/ai-app-server/operate/sizing/).
+- **Compliance evidence** (ADR 0082):
+  - A hardened image, `aiapp-server:VERSION-hardened`: distroless, non-root, read-only root filesystem, and the core's cryptography in FIPS 140-3 mode (`aiapp version` says so).
+  - NIST SP 800-53 Rev. 5 control mappings, and a deployment guide for FedRAMP and StateRAMP systems.
+  - Every change made through the admin socket is now in the audit log, without request bodies.
+  - A client that sends 27 wrong keys or tokens to an app within a minute is refused for a while, and the lockout is audited.
+  - The hardware profile reports container (cgroup) limits.
+- **Rolling upgrades, LTS and support** (ADR 0081):
+  - Clusters upgrade one node at a time without downtime. `aiapp cluster status` shows each node's version, and `aiapp cluster step-down` hands over leadership before the leader restarts.
+  - Writes forwarded during a change of leader wait for the new leader instead of failing.
+  - `scripts/e2e-upgrade.sh` upgrades a v4.0.1 cluster under traffic in CI.
+  - A proposed policy ([Releases, upgrades and support](https://sandaal.github.io/ai-app-server/support/)): 4.1 as the first LTS line (18 months), deprecations kept for at least 9 months and removed only in a major release, security fix timelines by severity, and the disclosure record.
+- **Model governance** (ADR 0080):
+  - `governance:` in `gateway.yaml`: approved provider/model patterns, pinned versions (no `latest`), and model cards, shown by `aiapp gateway`.
+  - An eval gate: a deploy that changes an app's models runs the app's `evals/*.yaml` on the new workers first, and is refused below `min_pass_rate`. The running version keeps serving, with its own models.
+- **Resumable uploads** (ADR 0079):
+  - `uploads:` takes files up to 5 GB into `app.files` in chunks that resume after a dropped connection, with roles, per-caller folders and an `on_complete` job.
+  - Large files download through streamed links.
+  - `max_body` limits a route's request body.
+  - The JS client gets `uploadFile`.
+- **Redacting scans and images** (ADR 0078):
+  - `app.redact` blacks out what the PII guardrail finds, plus the app's own `policies.documents.patterns`, in scanned PDFs and images.
+  - PDFs come back image-only, so no text layer survives.
+  - Roles in `policies.documents.except` get the original.
+- **Grounded extraction** (ADR 0077):
+  - `app.extract` returns each value with its page, its box on the page (with OCR) and a confidence, and flags quotes it couldn't find.
+  - Missing values are real nulls.
+  - The document-extraction blueprint uses it.
+- **Data migrations** (ADR 0076):
+  - `migrations:` with numbered `up` and `down` handlers.
+  - A deploy runs the new version's `up` migrations on its own workers before it serves. If one fails, the old version keeps serving.
+  - A rollback first runs the running version's `down` migrations, and is refused if one is missing.
+- **Tables: `app.table`** (ADR 0075):
+  - JSON documents with declared indexes, filtered and paged queries with ranges, and versioned writes (`if_version`).
+  - Transactions of up to 100 documents.
+  - Stored on the encrypted store. Equality values in indexes are stored as an HMAC.
+- **Full HTTP routes** (ADR 0074):
+  - `methods:` per route, with `405` and `Allow` for other methods.
+  - GET answers get ETags, `304`s and byte ranges.
+  - `app.links.url` signs short-lived GET links to the app's routes, for `<img>` and `<a>` tags that can't send a key. A link acts as its creator and never passes step-up.
+- **A tamper-evident audit log** (ADR 0073):
+  - Every record is hash-chained to the one before it.
+  - `aiapp audit verify` finds a changed, removed or inserted record; `--all` checks every cluster member.
+  - `aiapp audit head` prints the chain's head, to keep outside the server.
+- **Audit events from apps** (ADR 0072):
+  - `app.audit.record(action, target, outcome, details)` writes the app's own events to the encrypted, SIEM-exported audit log. The server adds who, the tenant and the time.
+  - A signed-in caller refused by a route's roles or step-up gets an `access_denied` record.
+- **Signed releases and SBOMs** (ADR 0071):
+  - `SHA256SUMS` and the Docker image's digest are signed with Sigstore (keyless, recorded in the public Rekor log). Check them with `cosign verify-blob`. v4.0.1 is signed too.
+  - Each release has an SPDX SBOM of the binary, and the image carries its own.
+- **OCR** (ADR 0070):
+  - `ocr:` with Tesseract (included in the Docker image) or Azure Document Intelligence.
+  - Scanned PDF pages and images (PNG, JPEG, TIFF, BMP) are indexed.
+  - `app.ocr.read` returns text, with each line's and word's box and confidence.
+- **Files: `app.files`** (ADR 0069):
+  - `put`, `get`, `info`, `list`, `delete` and `url` for files up to 25 MB, in each tenant's own space.
+  - Content goes in the server's encrypted store, or in S3 or Azure Blob Storage (`storage.files`).
+  - Download links are short-lived and need no sign-in: sealed tokens, S3 presigned URLs, or per-file read-only SAS.
+  - Erasure removes a person's files too.
+- **Field and row policies** (ADR 0068):
+  - `policies.fields` masks, shortens or removes fields in JSON answers, async results and search results for callers without the excepted roles.
+  - `policies.rows` keeps callers to the records matching a claim: on vector collections it filters searches and stamps writes, and on key-value namespaces it keeps a copy per claim value. Jobs keep the starter's claims.
+  - API keys can carry fixed claims: `aiapp key create APP --claim region=eu`.
+- **Data retention, erasure and legal holds** (ADR 0067):
+  - `data.retention` caps how long key-value namespaces (conversation memory included) and vector collections keep data.
+  - `aiapp data erase --subject|--tenant` removes what the server holds about a person or tenant and calls the app's `data.erase` handler for the rest.
+  - `aiapp data hold|release|holds` manage legal holds: held data doesn't expire and can't be erased.
+  - All of it is audited.
+- **Step-up authentication** (ADR 0066):
+  - `step_up: { max_age, acr, amr }` on a route asks for a recent, strong sign-in. Entra authentication contexts (`acrs`) count as `acr`.
+  - API keys are refused on such routes.
+  - Tokens that don't qualify get the RFC 9470 challenge.
+  - Pages signed in with a cookie are sent to sign in again, with the provider asked for MFA or the context.
+- **Job queues, priorities and fair share** (ADR 0064):
+  - named `queues:`, each with a priority (0 to 9), a `concurrency` and a `tenant_concurrency`;
+  - `queue:` and `concurrency:` on each job;
+  - `priority` when a job is enqueued, which sets it for that one job.
+  - Tenants with the same priority take turns, so one tenant's batch no longer blocks another tenant's jobs.
+  - `job.queue` and `job.priority` in both SDKs.
+  - Apps without `queues:` behave as before.
+
 ## v4.0.1 (2026-11-30)
 
 - **The audit log is encrypted at rest** (ADR 0063). Each record is sealed with AES-256-GCM, with a data key of its own wrapped by the master key, like the rest of the data. The first start of v4.0.1 encrypts the records earlier versions wrote. After that, plain lines added to the log files are ignored. Earlier documentation said the audit log was already encrypted; it wasn't, and now it is. Downgrading to v4.0.0 hides the encrypted records from the older server.

@@ -261,6 +261,76 @@ class HostStub:
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.VectorUpsertRequest.SerializeToString,
                 response_deserializer=aiapp_dot_v1_dot_worker__pb2.VectorUpsertResponse.FromString,
                 _registered_method=True)
+        self.VectorDelete = channel.unary_unary(
+                '/aiapp.v1.Host/VectorDelete',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.VectorDeleteRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.VectorDeleteResponse.FromString,
+                _registered_method=True)
+        self.FilePut = channel.unary_unary(
+                '/aiapp.v1.Host/FilePut',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.FilePutRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.FileInfo.FromString,
+                _registered_method=True)
+        self.FileGet = channel.unary_unary(
+                '/aiapp.v1.Host/FileGet',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.FileGetRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.FileGetResponse.FromString,
+                _registered_method=True)
+        self.FileDelete = channel.unary_unary(
+                '/aiapp.v1.Host/FileDelete',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.FileGetRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.FileDeleteResponse.FromString,
+                _registered_method=True)
+        self.FileList = channel.unary_unary(
+                '/aiapp.v1.Host/FileList',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.FileListRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.FileListResponse.FromString,
+                _registered_method=True)
+        self.FileURL = channel.unary_unary(
+                '/aiapp.v1.Host/FileURL',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.FileURLRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.FileURLResponse.FromString,
+                _registered_method=True)
+        self.OCRRead = channel.unary_unary(
+                '/aiapp.v1.Host/OCRRead',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.OCRRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.OCRResult.FromString,
+                _registered_method=True)
+        self.Extract = channel.unary_unary(
+                '/aiapp.v1.Host/Extract',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.ExtractRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.ExtractResponse.FromString,
+                _registered_method=True)
+        self.Redact = channel.unary_unary(
+                '/aiapp.v1.Host/Redact',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.RedactRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.RedactResponse.FromString,
+                _registered_method=True)
+        self.AuditRecord = channel.unary_unary(
+                '/aiapp.v1.Host/AuditRecord',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.AuditRecordRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.AuditRecordResponse.FromString,
+                _registered_method=True)
+        self.LinkSign = channel.unary_unary(
+                '/aiapp.v1.Host/LinkSign',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.LinkSignRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.LinkSignResponse.FromString,
+                _registered_method=True)
+        self.TableTx = channel.unary_unary(
+                '/aiapp.v1.Host/TableTx',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.TableTxRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.TableTxResponse.FromString,
+                _registered_method=True)
+        self.TableGet = channel.unary_unary(
+                '/aiapp.v1.Host/TableGet',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.TableGetRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.TableGetResponse.FromString,
+                _registered_method=True)
+        self.TableFind = channel.unary_unary(
+                '/aiapp.v1.Host/TableFind',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.TableFindRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.TableFindResponse.FromString,
+                _registered_method=True)
         self.Log = channel.unary_unary(
                 '/aiapp.v1.Host/Log',
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.LogRequest.SerializeToString,
@@ -410,6 +480,97 @@ class HostServicer:
         raise NotImplementedError('Method not implemented!')
 
     def VectorUpsert(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def VectorDelete(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FilePut(self, request, context):
+        """Files (app.files)
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FileGet(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FileDelete(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FileList(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FileURL(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def OCRRead(self, request, context):
+        """OCR (app.ocr)
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Extract(self, request, context):
+        """Grounded extraction (app.extract): fields with page, box and confidence
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Redact(self, request, context):
+        """Redaction (app.redact): PII blacked out in scans and images
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AuditRecord(self, request, context):
+        """Audit (app.audit): the app's own events in the server's audit log
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def LinkSign(self, request, context):
+        """Links (app.links): signed GET links to the app's own routes
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def TableTx(self, request, context):
+        """Tables (app.tables): JSON documents with indexes and transactions
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def TableGet(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def TableFind(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -577,6 +738,76 @@ def add_HostServicer_to_server(servicer, server):
                     servicer.VectorUpsert,
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.VectorUpsertRequest.FromString,
                     response_serializer=aiapp_dot_v1_dot_worker__pb2.VectorUpsertResponse.SerializeToString,
+            ),
+            'VectorDelete': grpc.unary_unary_rpc_method_handler(
+                    servicer.VectorDelete,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.VectorDeleteRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.VectorDeleteResponse.SerializeToString,
+            ),
+            'FilePut': grpc.unary_unary_rpc_method_handler(
+                    servicer.FilePut,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.FilePutRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.FileInfo.SerializeToString,
+            ),
+            'FileGet': grpc.unary_unary_rpc_method_handler(
+                    servicer.FileGet,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.FileGetRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.FileGetResponse.SerializeToString,
+            ),
+            'FileDelete': grpc.unary_unary_rpc_method_handler(
+                    servicer.FileDelete,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.FileGetRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.FileDeleteResponse.SerializeToString,
+            ),
+            'FileList': grpc.unary_unary_rpc_method_handler(
+                    servicer.FileList,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.FileListRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.FileListResponse.SerializeToString,
+            ),
+            'FileURL': grpc.unary_unary_rpc_method_handler(
+                    servicer.FileURL,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.FileURLRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.FileURLResponse.SerializeToString,
+            ),
+            'OCRRead': grpc.unary_unary_rpc_method_handler(
+                    servicer.OCRRead,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.OCRRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.OCRResult.SerializeToString,
+            ),
+            'Extract': grpc.unary_unary_rpc_method_handler(
+                    servicer.Extract,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.ExtractRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.ExtractResponse.SerializeToString,
+            ),
+            'Redact': grpc.unary_unary_rpc_method_handler(
+                    servicer.Redact,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.RedactRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.RedactResponse.SerializeToString,
+            ),
+            'AuditRecord': grpc.unary_unary_rpc_method_handler(
+                    servicer.AuditRecord,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.AuditRecordRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.AuditRecordResponse.SerializeToString,
+            ),
+            'LinkSign': grpc.unary_unary_rpc_method_handler(
+                    servicer.LinkSign,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.LinkSignRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.LinkSignResponse.SerializeToString,
+            ),
+            'TableTx': grpc.unary_unary_rpc_method_handler(
+                    servicer.TableTx,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.TableTxRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.TableTxResponse.SerializeToString,
+            ),
+            'TableGet': grpc.unary_unary_rpc_method_handler(
+                    servicer.TableGet,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.TableGetRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.TableGetResponse.SerializeToString,
+            ),
+            'TableFind': grpc.unary_unary_rpc_method_handler(
+                    servicer.TableFind,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.TableFindRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.TableFindResponse.SerializeToString,
             ),
             'Log': grpc.unary_unary_rpc_method_handler(
                     servicer.Log,
@@ -933,6 +1164,384 @@ class Host:
             '/aiapp.v1.Host/VectorUpsert',
             aiapp_dot_v1_dot_worker__pb2.VectorUpsertRequest.SerializeToString,
             aiapp_dot_v1_dot_worker__pb2.VectorUpsertResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def VectorDelete(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/VectorDelete',
+            aiapp_dot_v1_dot_worker__pb2.VectorDeleteRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.VectorDeleteResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FilePut(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/FilePut',
+            aiapp_dot_v1_dot_worker__pb2.FilePutRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.FileInfo.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FileGet(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/FileGet',
+            aiapp_dot_v1_dot_worker__pb2.FileGetRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.FileGetResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FileDelete(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/FileDelete',
+            aiapp_dot_v1_dot_worker__pb2.FileGetRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.FileDeleteResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FileList(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/FileList',
+            aiapp_dot_v1_dot_worker__pb2.FileListRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.FileListResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FileURL(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/FileURL',
+            aiapp_dot_v1_dot_worker__pb2.FileURLRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.FileURLResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def OCRRead(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/OCRRead',
+            aiapp_dot_v1_dot_worker__pb2.OCRRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.OCRResult.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Extract(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Extract',
+            aiapp_dot_v1_dot_worker__pb2.ExtractRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.ExtractResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Redact(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Redact',
+            aiapp_dot_v1_dot_worker__pb2.RedactRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.RedactResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AuditRecord(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/AuditRecord',
+            aiapp_dot_v1_dot_worker__pb2.AuditRecordRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.AuditRecordResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def LinkSign(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/LinkSign',
+            aiapp_dot_v1_dot_worker__pb2.LinkSignRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.LinkSignResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def TableTx(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/TableTx',
+            aiapp_dot_v1_dot_worker__pb2.TableTxRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.TableTxResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def TableGet(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/TableGet',
+            aiapp_dot_v1_dot_worker__pb2.TableGetRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.TableGetResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def TableFind(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/TableFind',
+            aiapp_dot_v1_dot_worker__pb2.TableFindRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.TableFindResponse.FromString,
             options,
             channel_credentials,
             insecure,

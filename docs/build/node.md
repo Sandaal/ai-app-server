@@ -111,6 +111,7 @@ await app.kv.sadd("tags", ["x", "y"]);         await app.kv.smembers("tags");
 await app.vectors.upsert("notes", [{ id: "1", text: "the kettle boils water", metadata: { room: "kitchen" } }]);
 const hits = await app.vectors.search("notes", "how do I boil water?", { k: 4, mode: "hybrid" });
 const docs = await app.vectors.search("sources", question, { k: 4 }); // the app's ingested documents
+await app.vectors.delete("notes", { ids: ["1"] });                     // or { filter: { room: "kitchen" } }, or { all: true }
 
 const rows = await app.sql.query("crm", "SELECT name FROM customers LIMIT 5");
 ```
