@@ -59,3 +59,17 @@ mesh:
       callers: [coordinator]
       limit: "false"                          # the coordinator proposes; the operations director decides
       approvers: [operations-director]
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Health IT"
+  purpose: "the systems of record (catalog, stock, members, plans, orders, claims) offered to the agents as skills, with permissions and limits"
+  risk: low
+  intended_use: ["the agents' calls, within each skill's callers, limits and approvers"]
+  out_of_scope: ["direct changes outside the skills"]
+  users: ["the other Prime Health agents", "approvers"]
+  affected: ["members", "customers"]
+  oversight: "enforces callers, authority limits, sensitive skills and approvers on every call"
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

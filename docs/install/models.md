@@ -150,6 +150,7 @@ governance:
 ```
 
 - **Approved models:** an app whose manifest names a provider and model that no pattern matches fails to deploy, and its fallbacks are checked too. Patterns match like file names (`*`, `?`); `*` doesn't cross a `/`. Models from the gateway's own deployments (`use: chat`) are yours and always pass.
+- **Described AI systems:** with `require_ai_system: true`, apps must have an `ai_system:` block, a review that isn't overdue, and an impact assessment when their risk is high. See [AI governance](../operate/ai-governance.md#require-it-governancerequire_ai_system).
 - **Pinned versions:** with `pinned: true`, model names ending in `latest` are refused, so a provider can't change a model under a running app.
 - **The eval gate:** when a deploy changes an app's models, the server runs the app's `evals/*.yaml` (the cases [`aiapp eval`](../build/testing.md) runs) against the new version's workers before they take traffic, including any `judge:` criteria. Below `min_pass_rate`, the deploy is refused, the running version keeps serving with its own models, and the error names the failed cases. A deploy that changes models but has no evals is refused too. Deploys that don't change models, and an app's first deploy, skip the gate.
 - **Model cards:** `aiapp gateway` lists the policy and each card, and `GET /admin/gateway` returns them as JSON.

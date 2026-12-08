@@ -68,6 +68,8 @@ nav:
       - Insurance: adopt/insurance.md
       - Security and governance: adopt/security.md
       - "Compliance evidence: control mappings": adopt/compliance.md
+      - "ISO/IEC 42001 coverage map": adopt/iso-42001.md
+      - Supplier assurance: adopt/supplier-assurance.md
   - Status and help wanted: status.md
   - Releases, upgrades and support: support.md
   - Walkthrough videos: videos.md
@@ -122,6 +124,7 @@ nav:
       - Secrets and vaults: operate/secrets.md
       - The console: operate/console.md
       - Audit log and SIEM: operate/audit.md
+      - "AI governance (ISO/IEC 42001)": operate/ai-governance.md
       - Data retention and erasure: operate/data-lifecycle.md
       - Field and row policies: operate/policies.md
       - Monitoring: operate/monitoring.md

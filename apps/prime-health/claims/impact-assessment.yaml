@@ -1,0 +1,96 @@
+# AI system impact assessment: Prime Cover's claims agent.
+# A worked example in the format AI App Server checks (ISO/IEC 42005-style
+# sections). Prime Health, its people and approvals are fictional.
+system: claims
+status: approved
+assessed: 2026-12-08
+assessors: [Prime Cover Claims, Prime Cover Privacy Office, Member Services]
+approved_by: Chief Operating Officer
+approved: 2026-12-08
+next_review: 2027-09-08
+reassess_when:
+  - a model change
+  - a change to the plan rules or the $5,000 limit
+  - a new group of members or a new plan
+  - a quality alert or a concern about unfair decisions
+
+scope: the claims agent, its skills in prime-core (price_claim, pay_claim) and the plan data it reads
+description: >-
+  Prices supply claims by the member's plan and pays the plan's share. It
+  calls prime-core's skills; it can't change plans or prices.
+purpose: pay members' supply claims correctly and quickly under their plan
+use_category: sensitive   # it affects members' money and access to equipment
+intended_uses:
+  - claims for covered supplies under the member's plan
+foreseeable_misuse:
+  - an outside request crafted to raise a claim's amount
+  - paying claims over $5,000 without a supervisor
+  - using claim history to judge members beyond the plan rules
+
+data:
+  sources: [prime-core plans, members, orders and claims]
+  personal_data: true
+  quality: plan rules are versioned in prime-core; claims are checked against the order they cover
+models:
+  used: [prime-chat (the gateway's chat model)]
+  notes: the model only summarises; amounts come from prime-core's plan rules, not from the model
+deployment:
+  regions: [United States]
+  languages: [en]
+  constraints: runs on the agent mesh; every call goes through prime-core's permissions
+people:
+  directly_affected: [plan members]
+  others: [claims staff, claims supervisors]
+
+impacts:
+  - area: fairness
+    kind: harm
+    who: plan members
+    description: similar claims are paid differently
+    severity: high
+    likelihood: rare
+    measures:
+      - amounts are computed by prime-core's plan rules, the same for every member
+      - claims over $5,000 wait for a claims supervisor
+      - evals cover each plan tier; live quality monitoring can grade answers
+    residual: medium
+  - area: reliability
+    kind: harm
+    who: plan members
+    description: a claim is paid twice or at the wrong amount
+    severity: medium
+    likelihood: rare
+    measures:
+      - each claim is decided once (atomic updates in prime-core)
+      - every payment is an audit record
+    residual: low
+  - area: privacy
+    kind: harm
+    who: plan members
+    description: claim details reach someone who shouldn't see them
+    severity: high
+    likelihood: rare
+    measures:
+      - the agent has no records-release skill; releases go through the privacy agent and officer
+      - pii-redaction on what reaches the model
+    residual: low
+  - area: transparency
+    kind: benefit
+    who: plan members
+    description: members get a decision in minutes, with the plan rule it followed
+  - area: accountability
+    kind: benefit
+    who: Prime Cover
+    description: every decision and approval is recorded with who made it
+
+failures:
+  - failure: prime-core is unavailable
+    impact: claims wait; nothing is paid without the system of record
+    measures: [calls fail closed; the queue resumes when prime-core is back]
+  - failure: the agent is fooled by outside input
+    impact: it could try to pay a claim it shouldn't
+    measures: [untrusted input is tracked; pay_claim over the limit waits for a person; the kill switch freezes the agent]
+
+reporting:
+  internal: [Chief Operating Officer, Prime Cover Claims]
+  external: [members can report concerns through customer care (/_concerns)]

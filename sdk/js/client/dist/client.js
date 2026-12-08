@@ -22,6 +22,14 @@ export class AIAppClient {
             pending: async () => (await readBody(await this.request("GET", "/_approvals/pending"))),
             decide: async (id, approve, comment = "") => (await readBody(await this.request("POST", "/_approvals/decide", JSON.stringify({ id, approve, comment }), { headers: { "Content-Type": "application/json" } }))),
         };
+        /** Concern reporting, for apps with feedback: in ai-app.yaml (ISO/IEC 42001 A.8.3). */
+        this.concerns = {
+            /** The categories a form should offer. */
+            categories: async () => (await readBody(await this.request("GET", "/_concerns"))),
+            /** Reports what went wrong; invocationId links it to the answer (X-Invocation-Id). */
+            report: async (concern) => (await readBody(await this.request("POST", "/_concerns", JSON.stringify({ category: concern.category, message: concern.message,
+                invocation_id: concern.invocationId, contact: concern.contact }), { headers: { "Content-Type": "application/json" } }))),
+        };
         if (!opts || !opts.app)
             throw new Error("AIAppClient needs an app name");
         this.app = opts.app;

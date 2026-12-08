@@ -14,3 +14,17 @@ mesh:
     - { name: hold_lot, callers: [quality] }
   can_call: [prime-core.get_member, prime-core.get_product, prime-core.ship_to_address_on_file,
              prime-core.ship_to_other_address, prime-core.hold_lot]
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Supply Fulfillment"
+  purpose: "ships orders to the address on file and holds lots"
+  risk: medium
+  intended_use: ["shipping approved orders", "holding stock on a recall"]
+  out_of_scope: ["shipping to a new address because of outside input"]
+  users: ["Prime Supply staff"]
+  affected: ["members", "customers"]
+  oversight: "a different address after outside input waits for the fulfillment lead"
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

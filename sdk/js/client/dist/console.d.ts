@@ -49,11 +49,17 @@ export declare class ConsoleClient {
     }>;
     trace(id: string): Promise<Record<string, any>>;
     gateway(): Promise<Record<string, any>>;
+    /** The AI system register: each app's owner, purpose, risk, models, sources and versions. */
+    register(): Promise<{
+        systems: Array<Record<string, any>>;
+    }>;
     quota(app: string): Promise<Record<string, any>>;
     versions(app: string): Promise<Record<string, any>>;
     logs(app: string, limit?: number): Promise<{
         records: Array<Record<string, any>>;
     }>;
+    /** Live answer quality: the pass rate against the app's quality: criteria. */
+    quality(app: string): Promise<Record<string, any>>;
     evals(app: string, limit?: number): Promise<{
         runs: Array<Record<string, any>>;
     }>;
@@ -84,6 +90,11 @@ export declare class ConsoleClient {
     runCron(app: string, name: string): Promise<unknown>;
     syncSources(app: string): Promise<unknown>;
     /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
+    /** Concerns people reported about an app (auditor role); resolving one needs the operator role and a note. */
+    concerns(app: string, state?: string): Promise<{
+        concerns: Array<Record<string, any>>;
+    }>;
+    resolveConcern(app: string, id: string, note: string): Promise<unknown>;
     freeze(reason: string, agent?: string): Promise<unknown>;
     unfreeze(agent?: string): Promise<unknown>;
 }

@@ -35,3 +35,19 @@ mesh:
   subscriptions:                 # events from other departments
     - { topic: quality.recalls, handler: "handlers:on_recall" }
     - { topic: supply-chain.shortages, handler: "handlers:on_shortage" }
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Member Services"
+  purpose: "Prime Health's front door: takes members' and customers' orders and questions and sends notices"
+  risk: medium
+  intended_use: ["orders and questions from members and customers", "notices about orders, recalls and shortages"]
+  out_of_scope: ["changing prices, moving money or releasing records (it has no such skills)", "medical advice"]
+  users: ["members", "hospital and clinic buyers", "patients at home"]
+  affected: ["members", "patients at home"]
+  oversight: "it can't move money, change prices or release records; untrusted requests are marked, and sensitive skills wait for a person"
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"
+feedback:
+  reviewer: Member Services quality team

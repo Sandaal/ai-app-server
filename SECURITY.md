@@ -21,6 +21,7 @@ Fixes go into the latest release and every supported LTS line. Each one is publi
 
 | Version | Security fixes |
 |---|---|
+| 4.2 | until 45 days after the next minor release |
 | 4.1 (LTS) | until June 2028 |
 | 4.0 | until 45 days after 4.1.0 |
 | 3.x and older | no; upgrade to 4.1 |

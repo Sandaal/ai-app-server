@@ -24,9 +24,89 @@
       },
       "type": "object"
     },
+    "ai_system": {
+      "additionalProperties": false,
+      "description": "The app as an AI system (ISO/IEC 42001): owner, purpose, intended and out-of-scope uses, users, people affected, risk (low, medium, high), oversight, impact assessment file and review dates.",
+      "properties": {
+        "affected": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "contact": {
+          "type": "string"
+        },
+        "impact_assessment": {
+          "type": "string"
+        },
+        "intended_use": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "out_of_scope": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "oversight": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "review_by": {
+          "type": "string"
+        },
+        "reviewed": {
+          "type": "string"
+        },
+        "risk": {
+          "type": "string"
+        },
+        "users": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "app": {
       "description": "App name: 2-63 lowercase letters, digits or hyphens. Also the URL path: /apps/NAME/.",
       "type": "string"
+    },
+    "audit": {
+      "additionalProperties": false,
+      "description": "Add to the audit log: capture: {inputs, outputs, sample, retention} keeps model inputs and outputs (after PII redaction, encrypted, for a limited time). Off by default.",
+      "properties": {
+        "capture": {
+          "additionalProperties": false,
+          "properties": {
+            "inputs": {
+              "type": "boolean"
+            },
+            "outputs": {
+              "type": "boolean"
+            },
+            "retention": {
+              "type": "string"
+            },
+            "sample": {
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
     },
     "auth": {
       "additionalProperties": false,
@@ -250,6 +330,28 @@
             }
           },
           "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "feedback": {
+      "additionalProperties": false,
+      "description": "Concern reporting: people report adverse impacts at POST /apps/APP/_concerns (roles, categories, reviewer); reports become concern audit records.",
+      "properties": {
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "type": "object"
@@ -987,6 +1089,28 @@
             "type": "object"
           },
           "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "quality": {
+      "additionalProperties": false,
+      "description": "Grade a sample of live answers against criteria with the judge (or chat) model: criteria, sample (default 0.05), min_pass_rate (0.8), window (24h), min_samples (10). An alert is recorded when the pass rate falls.",
+      "properties": {
+        "criteria": {
+          "type": "string"
+        },
+        "min_pass_rate": {
+          "type": "number"
+        },
+        "min_samples": {
+          "type": "integer"
+        },
+        "sample": {
+          "type": "number"
+        },
+        "window": {
+          "type": "string"
         }
       },
       "type": "object"

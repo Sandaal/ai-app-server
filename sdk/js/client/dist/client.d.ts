@@ -132,6 +132,24 @@ export declare class AIAppClient {
         }>;
         decide: (id: string, approve: boolean, comment?: string) => Promise<Approval>;
     };
+    /** Concern reporting, for apps with feedback: in ai-app.yaml (ISO/IEC 42001 A.8.3). */
+    readonly concerns: {
+        /** The categories a form should offer. */
+        categories: () => Promise<{
+            categories: string[];
+            max_message: number;
+        }>;
+        /** Reports what went wrong; invocationId links it to the answer (X-Invocation-Id). */
+        report: (concern: {
+            category?: string;
+            message: string;
+            invocationId?: string;
+            contact?: string;
+        }) => Promise<{
+            id: string;
+            message: string;
+        }>;
+    };
 }
 /** Parses a Server-Sent Events body into {event, data} pairs. */
 export declare function sseEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<{

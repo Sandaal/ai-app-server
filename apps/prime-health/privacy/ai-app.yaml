@@ -12,3 +12,18 @@ mesh:
   skills:
     - { name: request_records, callers: [customer-care] }
   can_call: [prime-core.get_member, prime-core.release_records]
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Cover Privacy Office"
+  purpose: "checks requests for a member's records; the only way records leave Prime Health"
+  risk: high
+  intended_use: ["requests for a member's records"]
+  out_of_scope: ["releasing records without the privacy officer"]
+  users: ["privacy staff"]
+  affected: ["plan members"]
+  oversight: "every release waits for the privacy officer"
+  impact_assessment: impact-assessment.yaml
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

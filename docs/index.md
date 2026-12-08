@@ -7,14 +7,14 @@ hide:
 
 <div class="hero" markdown>
 
-<p class="hero-eyebrow">Free to use · v4.1 · Windows, macOS, Linux, Docker, Kubernetes</p>
+<p class="hero-eyebrow">Free to use · v4.2 · Windows, macOS, Linux, Docker, Kubernetes</p>
 
 # Ship AI apps, <br>not infrastructure.
 
 <p class="hero-lead">AI App Server runs chat over your documents, extraction, agents and approval workflows from <strong>one small config file</strong>. The web service, vector search, memory, job queue, model gateway, guardrails and audit log are already inside. One download, about 20 MB.</p>
 
 [Get started in 10 minutes](get-started/quickstart.md){ .md-button .md-button--primary }
-[Download v4.1](download.md){ .md-button }
+[Download v4.2](download.md){ .md-button }
 [See it on GitHub](https://github.com/Sandaal/ai-app-server){ .md-button }
 
 </div>
@@ -31,8 +31,51 @@ aiapp deploy                                         # live at /apps/hr-bot/: ch
 
 <figure class="demo" markdown>
 ![From aiapp new to a chat that answers from your documents with sources, in three commands](assets/demo.gif)
-<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the six walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
+<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the seven walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
 </figure>
+
+## New in v4.2: audit-ready AI, from the first deploy
+
+Sooner or later every AI system meets an auditor, a regulator or a customer's risk team, asking the same questions: *which AI systems do you run, who owns them, what could they harm, who can stop them, and can you prove it?* AI App Server now keeps those answers as you build, and **helps you meet ISO/IEC 42001**.
+
+<div class="grid cards" markdown>
+
+-   :material-file-document-check: **Describe and enforce**
+
+    ---
+
+    Each app states its owner, purpose, risk and the people it affects. Undescribed apps, overdue reviews and unapproved high-risk assessments don't deploy.
+
+-   :material-account-voice: **Listen**
+
+    ---
+
+    People affected report problems at `/_concerns`, even while an app is frozen. Every concern is recorded, routed and resolved with a note.
+
+-   :material-chart-bell-curve-cumulative: **Keep watching**
+
+    ---
+
+    A sample of live answers is graded against the app's own criteria, with an alert to your SIEM when quality drops.
+
+-   :material-certificate: **Prove it**
+
+    ---
+
+    `aiapp evidence` collects a period's register, deploys, evaluations and audit records into one **signed bundle**. Change one record and verification names the file.
+
+</div>
+
+<video controls preload="none" width="100%" poster="assets/videos/7-ai-governance-thumbnail.png">
+  <source src="assets/videos/7-ai-governance.mp4" type="video/mp4">
+  <track kind="captions" src="assets/videos/7-ai-governance.vtt" srclang="en" label="English">
+</video>
+
+[ISO/IEC 42001 coverage map](adopt/iso-42001.md){ .md-button .md-button--primary }
+[AIMS starter kit](https://github.com/Sandaal/ai-app-server/tree/main/aims){ .md-button }
+[Supplier assurance](adopt/supplier-assurance.md){ .md-button }
+
+<sub>ISO/IEC 42001 certifies organizations, not software. The coverage map is our own and is reviewed with you during onboarding.</sub>
 
 ## The problem: an AI demo takes a day, the production app takes months
 

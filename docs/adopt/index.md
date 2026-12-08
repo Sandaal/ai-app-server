@@ -94,8 +94,9 @@ mesh:
 - [ ] There's a test for each rule that matters, and for each attack you worry about.
 - [ ] Someone has practiced freezing and unfreezing an agent.
 - [ ] The audit log goes to your SIEM ([audit export](../operate/audit.md)).
+- [ ] Each agent is described (`ai_system:`), has an impact assessment, and takes concerns (`feedback:`); for ISO/IEC 42001, see the [coverage map](iso-42001.md) and the [AIMS starter kit](https://github.com/Sandaal/ai-app-server/tree/main/aims).
 
-For your security team's questions, and the evidence behind each answer, see [Security and governance](security.md).
+For your security team's questions, and the evidence behind each answer, see [Security and governance](security.md). For procurement and supplier reviews, see [Supplier assurance](supplier-assurance.md); for an AI management system, the [ISO/IEC 42001 coverage map](iso-42001.md).
 
 ## Questions
 

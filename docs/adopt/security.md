@@ -174,6 +174,7 @@ That gives your risk and audit functions something concrete to review, version a
 - **Start strict:** at first, every action waits for a person (`limit: "false"`). Raise limits as people agree with the agents' decisions. The approvals give you the data to decide.
 - **Test the rules:** `aiapp test` runs your agents with scripted models, so limits and approvals can be checked in CI before every change.
 - **Human oversight:** approvals by named roles, the kill switch, and mission control support the human oversight that frameworks such as the NIST AI Risk Management Framework and the EU AI Act call for. Whether your use is compliant is for your own experts to decide.
+- **An AI management system (ISO/IEC 42001):** describe each system (`ai_system`), assess its impact, take concerns, monitor quality, and hand auditors signed evidence. AI App Server helps you meet the standard; see the [coverage map](iso-42001.md), [AI governance](../operate/ai-governance.md) and [supplier assurance](supplier-assurance.md).
 
 ## The evidence
 
@@ -202,7 +203,7 @@ To check for yourself, rerun the benchmark and the tests. Both are in the [publi
 - **App code isn't sandboxed.** Deploy only code you trust.
 - **Master key rotation**, and keeping the master key in an HSM or vault, aren't built.
 - **No native HTTPS** for app traffic. Use a proxy or ingress.
-- **Not yet tested against the real services:** Entra ID sign-in and Azure AI Content Safety are tested against fakes of their APIs; confidential computing on emulated hardware only.
+- **Not yet tested against real hardware or every real service:** confidential computing runs on emulated hardware only, and the SharePoint connector is tested against a fake of its API. (Entra ID sign-in, AI Content Safety, AI Search, Blob Storage, Document Intelligence and Key Vault are checked against the real Azure services.)
 - **Build provenance** (SLSA) isn't published.
 - **The server's source isn't public.**
 

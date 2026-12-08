@@ -18,7 +18,7 @@ The quickest way is the installer for your platform ([Windows](install/windows.m
 | Signatures (from v4.0.1) | `SHA256SUMS.sigstore.json`, `images.txt`, `images.txt.sigstore.json` |
 | SBOM (from v4.1.0) | `aiapp_VERSION_sbom.spdx.json` (SPDX 2.3) |
 
-**Docker:** `docker pull ghcr.io/sandaal/aiapp-server:latest` (amd64 and arm64). The hardened image (distroless, non-root, FIPS 140-3 mode) is `ghcr.io/sandaal/aiapp-server:4.1.0-hardened`.
+**Docker:** `docker pull ghcr.io/sandaal/aiapp-server:latest` (amd64 and arm64). The hardened image (distroless, non-root, FIPS 140-3 mode) is `ghcr.io/sandaal/aiapp-server:4.2.0-hardened`.
 
 **Helm chart and Azure templates:** in the [repository](https://github.com/Sandaal/ai-app-server), under `deploy/`.
 

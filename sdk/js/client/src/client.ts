@@ -270,6 +270,17 @@ export class AIAppClient {
       (await readBody(await this.request("POST", "/_approvals/decide", JSON.stringify({ id, approve, comment }),
         { headers: { "Content-Type": "application/json" } }))) as Approval,
   };
+
+  /** Concern reporting, for apps with feedback: in ai-app.yaml (ISO/IEC 42001 A.8.3). */
+  readonly concerns = {
+    /** The categories a form should offer. */
+    categories: async (): Promise<{ categories: string[]; max_message: number }> =>
+      (await readBody(await this.request("GET", "/_concerns"))) as { categories: string[]; max_message: number },
+    /** Reports what went wrong; invocationId links it to the answer (X-Invocation-Id). */
+    report: async (concern: { category?: string; message: string; invocationId?: string; contact?: string }): Promise<{ id: string; message: string }> =>
+      (await readBody(await this.request("POST", "/_concerns", JSON.stringify({ category: concern.category, message: concern.message,
+        invocation_id: concern.invocationId, contact: concern.contact }), { headers: { "Content-Type": "application/json" } }))) as { id: string; message: string },
+  };
 }
 
 async function readBody(resp: Response): Promise<unknown> {

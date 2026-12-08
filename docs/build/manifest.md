@@ -64,6 +64,7 @@ ui: chat-widget             # built-in page, or a folder of your own: ui: ./ui
 | `ui` | [Pages and web components](web.md) |
 | `cluster` | [Clusters](../operate/cluster.md#placement-and-routing) |
 | `confidential` | [Confidential apps](../operate/confidential.md) |
+| `ai_system` | [AI governance (ISO/IEC 42001)](../operate/ai-governance.md) |
 | `insights`, `support`, `summary`, `classification`, `meeting_notes`, `content` | [Blueprint settings](blueprints.md) |
 
 ## Values from secrets

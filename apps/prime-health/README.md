@@ -39,6 +39,10 @@ The rules are in each app's `ai-app.yaml`, under `mesh:`, and mostly in [`prime-
 
 `aiapp agents` shows the whole mesh.
 
+## The agents as AI systems (ISO/IEC 42001)
+
+Each agent's `ai-app.yaml` describes it as an AI system under `ai_system:`: its owner, purpose, risk, intended and out-of-scope uses, the people it affects, and how people oversee it. The three high-risk agents (claims, prior authorization and privacy) have approved impact assessments in `impact-assessment.yaml`, and customer care takes concerns at `/apps/customer-care/_concerns`. After deploying, `aiapp register --markdown` prints the register of all nine, and `aiapp evidence` collects signed evidence for an auditor. See [AI governance](https://sandaal.github.io/ai-app-server/operate/ai-governance/).
+
 ## Run it
 
 **1. A model.** Prior Authorization reads doctor's orders, and Customer Care writes notices. Name a model `prime-chat` in the server's `DATA_DIR/gateway.yaml` (by default `~/.aiapp/gateway.yaml`), then run `aiapp gateway reload`:

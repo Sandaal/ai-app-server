@@ -1,6 +1,6 @@
 # Audit log and SIEM
 
-The server keeps an encrypted audit log of what happens, without prompts or answers. Each record is sealed with AES-256-GCM (from v4.0.1; the first start of v4.0.1 encrypts older records). From v4.1 the log is also tamper-evident: every record is hash-chained to the one before it ([below](#tamper-evidence)). If records must be kept where an administrator can't change them, also export them to your SIEM as they happen.
+The server keeps an encrypted audit log of what happens, without prompts or answers (apps that must keep them turn on [content capture](ai-governance.md#content-capture-keep-what-the-model-saw)). Each record is sealed with AES-256-GCM (from v4.0.1; the first start of v4.0.1 encrypts older records). From v4.1 the log is also tamper-evident: every record is hash-chained to the one before it ([below](#tamper-evidence)). If records must be kept where an administrator can't change them, also export them to your SIEM as they happen.
 
 | Record type | Written when |
 |---|---|

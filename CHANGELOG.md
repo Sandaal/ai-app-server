@@ -2,8 +2,20 @@
 
 ## Unreleased
 
-- **Jobs keep their order within one clock tick:** jobs enqueued together, where the clock is coarse (Windows), start in the order they were enqueued.
-- **VS Code extension 4.1.1:**
+## v4.2.0 (2026-12-08)
+
+Support for an AI management system: AI App Server helps organizations meet **ISO/IEC 42001**. Certification is of an organization, not software; the mapping is our own and is reviewed with each customer during onboarding. 4.1 remains the long-term-support line.
+
+- **ISO/IEC 42001 support** (ADR 0085, plan):
+  - **`ai_system:` in `ai-app.yaml`:** owner, purpose, risk (low, medium, high), intended and out-of-scope uses, users, people affected, oversight, impact assessment file, review dates and a contact for concerns. `aiapp apps` shows risk and owner (and "review due"); the console shows the whole description. `governance.require_ai_system` in `gateway.yaml` refuses deploys without it, with an overdue review, or rated high risk without an impact assessment.
+  - **`aiapp register` and `aiapp evidence`:** the AI system register (each app's description, models with their cards, data sources, tools, guardrails, mesh permissions and versions; also as Markdown and in the console's *AI systems* view) and an evidence bundle for a period: deploys, eval runs, audit records and their counts, apps not described or overdue, and the audit chain check. The server signs each bundle's manifest with its Ed25519 key; `aiapp evidence verify DIR --key KEY` finds any file changed, added or removed.
+  - **Concern reporting:** `feedback:` in `ai-app.yaml` lets users and people affected report adverse impacts at `POST /apps/APP/_concerns` (also from web pages: `client.concerns.report`), even while the app is frozen. Reports are `concern` audit records, redacted by the app's PII guardrail; `aiapp concerns` lists them and `aiapp concerns resolve` records what was done. The console has a *Concerns* tab.
+  - **Content capture (opt-in):** `audit.capture` keeps model inputs and outputs for an app, after its PII redaction, sampled and with a retention period, in the encrypted store; the model call's audit record names the capture. `aiapp capture APP` shows them and `aiapp capture purge APP` deletes them early. Off by default: the audit log still holds no prompts or answers.
+  - **Quality monitoring in production:** `quality:` grades a sample of live answers against the app's criteria with its judge (or chat) model, after the answer is sent. Grades are kept 90 days and audited (`quality_check`); when the pass rate over the window falls under `min_pass_rate`, a `quality_alert` record is written for SIEM alerting. `aiapp quality APP` and the console's *Evals* tab show the pass rate and recent failures.
+  - **Impact assessments:** `impact-assessment.yaml`, in sections that follow ISO/IEC 42005, checked strictly on deploy (or any document of your own). Under `require_ai_system`, high-risk and restricted-use systems need an approved assessment, and an overdue review refuses deploys. `aiapp new` writes a draft and an `ai_system:` block for every blueprint; the register and evidence bundles show each assessment's status. Prime Health has an `ai_system` for its nine agents and approved assessments for claims, prior authorization and privacy.
+  - **Docs for compliance teams:** an [ISO/IEC 42001 coverage map](site/docs/adopt/iso-42001.md) (each clause and Annex A control: server, shared or yours), a [supplier assurance](site/docs/adopt/supplier-assurance.md) page with questionnaire answers, and an **AIMS starter kit** in the public repository's `aims/`: an AI policy, risk criteria, objectives, an incident communication plan, and a statement of applicability pre-filled for all 38 controls. AI App Server helps you meet ISO/IEC 42001; the mapping is our own and is reviewed with each customer during onboarding.
+- **Fix: jobs keep their order within one clock tick:** jobs enqueued together, where the clock is coarse (Windows), start in the order they were enqueued.
+- **VS Code extension** (4.1.1, and now 4.2.0 with the server):
   - *New App from Blueprint…* also offers the **Prime Health showcase**: it downloads the nine apps (about 110 KB) from GitHub into the workspace.
   - A rewritten Marketplace page (highlights, Prime Health, the ten blueprints, providers, getting started and community links), an icon, and better categories and keywords.
 

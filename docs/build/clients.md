@@ -33,6 +33,7 @@ await client.call("/classify", { text: "I was charged twice" });   // JSON route
 await client.upload("/extract", file, { query: { wait: 60 } });   // files
 await client.approvals.pending();
 await client.approvals.decide(id, true, "fine");
+await client.concerns.report({ category: "wrong", message: "The amount is wrong", invocationId });   // apps with feedback:
 
 try { await client.chat(q); } catch (e) {
   if (e instanceof AIAppError) console.log(e.status, e.code, e.guardrail, e.retryAfter, e.invocationId);

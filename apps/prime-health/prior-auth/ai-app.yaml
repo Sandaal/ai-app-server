@@ -15,3 +15,18 @@ mesh:
   skills:
     - { name: review, callers: [customer-care] }
   can_call: [prime-core.get_member, prime-core.get_plan, prime-core.get_product, prime-core.record_authorization]
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Cover Utilization Management"
+  purpose: "reads the doctor's order and approves home equipment when the plan's criteria are met"
+  risk: high
+  intended_use: ["doctors' orders for covered home medical equipment"]
+  out_of_scope: ["clinical judgement outside the plan criteria", "denying care"]
+  users: ["Prime Cover staff"]
+  affected: ["plan members", "prescribing doctors"]
+  oversight: "orders outside the criteria go to a nurse reviewer; it never denies alone"
+  impact_assessment: impact-assessment.yaml
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

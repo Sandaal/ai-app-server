@@ -17,3 +17,17 @@ mesh:
   department: Operations
   purpose: Turns goals into plans across departments, finds bottlenecks, and proposes changes for people to approve.
   can_call: [prime-core.get_order_history, prime-core.record_proposal]
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Health Operations"
+  purpose: "turns a goal into a plan with owners and proposes changes"
+  risk: low
+  intended_use: ["operational goals set by a person"]
+  out_of_scope: ["changing operations without the operations director"]
+  users: ["operations staff"]
+  affected: ["staff whose work is planned"]
+  oversight: "every change it proposes waits for the operations director"
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

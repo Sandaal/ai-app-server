@@ -24,3 +24,17 @@ mesh:
   topics:
     - { name: shortages, description: "A product is short: who gets less, how much is backordered, and when more arrives",
         subscribers: [customer-care] }
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Supply Supply Chain"
+  purpose: "in a shortage, splits scarce stock by contract priority at contract prices and reorders"
+  risk: medium
+  intended_use: ["allocating scarce stock by contract", "reordering from suppliers"]
+  out_of_scope: ["raising prices in a shortage (it has no pricing skill)"]
+  users: ["supply staff", "hospital purchasing partners"]
+  affected: ["hospitals and clinics", "patients they serve"]
+  oversight: "purchase orders over $250,000 wait for the supply-chain director"
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

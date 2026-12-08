@@ -17,3 +17,18 @@ mesh:
     - { name: submit, callers: [customer-care, quality] }
   can_call: [prime-core.get_member, prime-core.get_plan, prime-core.get_product, prime-core.pay_claim,
              prime-core.get_claims_batch, prime-core.hold_claim, prime-core.mark_claim_paid]
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Cover Claims"
+  purpose: "prices supply claims by the member's plan and pays the plan's share"
+  risk: high
+  intended_use: ["claims for covered supplies under the member's plan"]
+  out_of_scope: ["paying claims over $5,000 without a supervisor", "changing plan rules"]
+  users: ["Prime Cover staff"]
+  affected: ["plan members"]
+  oversight: "claims over $5,000 wait for a claims supervisor"
+  impact_assessment: impact-assessment.yaml
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

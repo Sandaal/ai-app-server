@@ -65,6 +65,11 @@ aiapp version
 | `aiapp key create APP [--name N] [--role R]...` · `list APP` · `revoke APP ID` | [API keys](../operate/keys.md) |
 | `aiapp quota [APP]` · `aiapp quota set APP\|--default ...` | [quotas](../operate/quotas.md) |
 | `aiapp audit [--app A] [--type T] [--subject S] [--since 24h] [--json]` · `aiapp audit export` | [audit log](../operate/audit.md) |
+| `aiapp register [--app A] [--json\|--markdown]` | [the AI system register](../operate/ai-governance.md#the-ai-system-register) |
+| `aiapp concerns APP [--state open\|resolved\|all] [--json]` · `aiapp concerns resolve APP ID --note TEXT` | [concerns](../operate/ai-governance.md#concerns-let-people-report-problems) |
+| `aiapp capture APP [--invocation ID] [--id CAPTURE] [--limit 20] [--json]` · `aiapp capture purge APP` | [content capture](../operate/ai-governance.md#content-capture-keep-what-the-model-saw) |
+| `aiapp quality APP [--json]` | [quality monitoring](../operate/ai-governance.md#quality-monitoring-grade-live-answers) |
+| `aiapp evidence [--since 720h] [--until T] [--app A] [--out DIR] [--no-audit]` · `aiapp evidence key` · `aiapp evidence verify DIR --key KEY` | [evidence bundles](../operate/ai-governance.md#evidence-bundles) |
 | `aiapp gateway [reload]` | model deployments, health, cache, governance and model cards; re-read `gateway.yaml` |
 | `aiapp cluster status\|init\|token\|join ADDR --token T\|leave\|remove NODE\|step-down` | the [cluster](../operate/cluster.md): members, leader, health, versions; `step-down` before upgrading the leader |
 | `aiapp hardware [--profile P] [--save F] [--json]` | the machine's capabilities and the [placement plan](../operate/hardware.md) |

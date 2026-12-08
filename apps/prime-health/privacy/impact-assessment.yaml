@@ -1,0 +1,77 @@
+# AI system impact assessment: Prime Cover's privacy agent.
+# A worked example in the format AI App Server checks (ISO/IEC 42005-style
+# sections). Prime Health, its people and approvals are fictional.
+system: privacy
+status: approved
+assessed: 2026-12-08
+assessors: [Prime Cover Privacy Office, Member Services]
+approved_by: Privacy Officer
+approved: 2026-12-08
+next_review: 2027-09-08
+reassess_when:
+  - a model change
+  - a change to who may request records
+  - a new kind of record
+  - any concern about a release
+
+scope: the privacy agent and prime-core's release_records skill
+description: >-
+  Checks requests for a member's records. It is the only way records leave
+  Prime Health, and every release waits for the privacy officer.
+purpose: handle records requests consistently, with every release decided by the privacy officer
+use_category: restricted   # releases of health records: nothing leaves without a person
+intended_uses:
+  - requests for a member's records from the member or someone they authorized
+foreseeable_misuse:
+  - a forged authorization
+  - an outside request crafted to make the agent release records
+  - bulk requests to collect many members' records
+
+data:
+  sources: [requests, members and authorizations in prime-core]
+  personal_data: true
+  quality: the requester's identity comes from their credential, never from the request text
+models:
+  used: [prime-chat (the gateway's chat model)]
+  notes: the model summarises the request for the privacy officer; it decides nothing
+deployment:
+  regions: [United States]
+  languages: [en]
+  constraints: health records; release_records always waits for the privacy officer
+people:
+  directly_affected: [plan members whose records are requested]
+  others: [requesters, the privacy officer]
+
+impacts:
+  - area: privacy
+    kind: harm
+    who: plan members
+    description: records are released to the wrong person
+    severity: severe
+    likelihood: rare
+    measures:
+      - every release waits for the privacy officer (approvers)
+      - "release_records is sensitive: outside input can't drive it alone"
+      - a member can act only for themselves, from their credential
+    residual: low
+  - area: accountability
+    kind: harm
+    who: plan members
+    description: a release can't be traced to who approved it
+    severity: high
+    likelihood: rare
+    measures: [each request, decision and approver is in the tamper-evident audit log]
+    residual: low
+  - area: transparency
+    kind: benefit
+    who: plan members
+    description: requests are answered consistently and the member can see their status
+
+failures:
+  - failure: the privacy officer is unavailable
+    impact: requests wait
+    measures: [waiting approvals are visible in mission control; a deputy can hold the role]
+
+reporting:
+  internal: [Privacy Officer, Chief Operating Officer]
+  external: [members can report concerns through customer care (/_concerns)]

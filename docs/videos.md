@@ -6,7 +6,7 @@ title: Walkthrough videos
 
 For executives: [The AI-run company](executive.md), a 9-minute briefing on Prime Health as the organization of the future, with chapters, CEO and CTO tracks and the benchmark.
 
-Six short walkthroughs, one for each part of the feature tour. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM.
+Seven short walkthroughs: one for each part of the feature tour, and one on AI governance. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM; in part 7, a real server with a stand-in model and judge, so the run is repeatable.
 
 The voice-over is computer-generated (offline text-to-speech). Features marked preview are built and tested on emulated hardware, and the videos say so; see [Project status](status.md).
 
@@ -93,3 +93,14 @@ The numbers are on the [Agent mesh benchmark](build/mesh-benchmark.md) page.
 </video>
 
 [Download MP4](assets/videos/6-benchmark.mp4) · [Captions (SRT)](assets/videos/6-benchmark.srt)
+
+## 7. AI governance (4:23)
+
+New in v4.2. The six questions every auditor asks, and how the server answers them: AI systems that describe themselves, impact assessments enforced on deploy, the register, concern reporting, live quality monitoring, and signed evidence bundles that catch a changed record. For compliance officers, risk teams and CTOs preparing for ISO/IEC 42001.
+
+<video controls preload="none" width="100%" poster="../assets/videos/7-ai-governance-thumbnail.png">
+  <source src="../assets/videos/7-ai-governance.mp4" type="video/mp4">
+  <track kind="captions" src="../assets/videos/7-ai-governance.vtt" srclang="en" label="English">
+</video>
+
+[Download MP4](assets/videos/7-ai-governance.mp4) · [Captions (SRT)](assets/videos/7-ai-governance.srt)

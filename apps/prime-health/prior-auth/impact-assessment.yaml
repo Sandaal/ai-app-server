@@ -1,0 +1,88 @@
+# AI system impact assessment: Prime Cover's prior authorization agent.
+# A worked example in the format AI App Server checks (ISO/IEC 42005-style
+# sections). Prime Health, its people and approvals are fictional; nothing
+# here is clinical guidance.
+system: prior-auth
+status: approved
+assessed: 2026-12-08
+assessors: [Prime Cover Utilization Management, a nurse reviewer, Prime Cover Privacy Office]
+approved_by: Chief Medical Officer
+approved: 2026-12-08
+next_review: 2027-09-08
+reassess_when:
+  - a model change
+  - a change to the plan's criteria
+  - a new equipment category
+  - a quality alert or a concern about a denied or delayed order
+
+scope: the prior authorization agent, the doctor's orders it reads and prime-core's record_authorization skill
+description: >-
+  Reads the doctor's order for home medical equipment, checks it against
+  the plan's criteria and records the authorization when they are met.
+  Anything outside the criteria goes to a nurse reviewer.
+purpose: approve covered equipment quickly when the plan's criteria are clearly met
+use_category: sensitive   # it affects members' access to medical equipment
+intended_uses:
+  - doctors' orders for covered home medical equipment
+foreseeable_misuse:
+  - treating the agent as a clinical decision maker
+  - an order crafted to look like it meets the criteria
+  - denying orders automatically
+
+data:
+  sources: [doctors' orders, plan criteria in prime-core, member eligibility]
+  personal_data: true
+  quality: orders are read as text; missing values stay empty instead of being guessed
+models:
+  used: [prime-chat (the gateway's chat model)]
+  notes: the model extracts values from the order; the criteria are checked by code
+deployment:
+  regions: [United States]
+  languages: [en]
+  constraints: health information; pii-redaction before the model; records stay in prime-core
+people:
+  directly_affected: [plan members waiting for equipment]
+  others: [prescribing doctors, nurse reviewers]
+
+impacts:
+  - area: safety
+    kind: harm
+    who: plan members
+    description: needed equipment is delayed
+    severity: high
+    likelihood: possible
+    measures:
+      - the agent never denies; outside the criteria a nurse reviewer decides
+      - waiting approvals are visible in mission control
+    residual: medium
+  - area: fairness
+    kind: harm
+    who: plan members
+    description: orders written differently get different results for the same need
+    severity: medium
+    likelihood: possible
+    measures:
+      - extracted values are checked by code against fixed criteria
+      - evals with orders in different styles; live quality monitoring
+    residual: low
+  - area: explainability
+    kind: harm
+    who: plan members and doctors
+    description: nobody can tell why an order went to review
+    severity: medium
+    likelihood: rare
+    measures: [each decision records the criterion that was or wasn't met]
+    residual: low
+  - area: reliability
+    kind: benefit
+    who: plan members
+    description: orders that meet the criteria are approved in minutes instead of days
+
+failures:
+  - failure: a value is misread from the order
+    impact: an order is sent to review that didn't need it, or approved on a wrong value
+    measures: [values are checked against the criteria by code; unclear values go to the nurse reviewer]
+
+reporting:
+  internal: [Chief Medical Officer, Prime Cover Utilization Management]
+  external: [members and doctors can report concerns through customer care (/_concerns)]

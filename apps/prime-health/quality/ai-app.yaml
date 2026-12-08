@@ -17,3 +17,17 @@ mesh:
   topics:                        # events other departments subscribe to
     - { name: recalls, description: "A recall started: the lot, the product, why, and how many shipments it reached",
         subscribers: [customer-care] }
+
+# The agent as an AI system (ISO/IEC 42001). Fictional, like the company.
+ai_system:
+  owner: "Prime Supply Quality"
+  purpose: "runs product recalls end to end: traces lots, holds stock, has customers notified and prepares the regulator report"
+  risk: medium
+  intended_use: ["recalls of products Prime Supply sold"]
+  out_of_scope: ["filing the regulator report without the quality lead"]
+  users: ["quality staff"]
+  affected: ["customers who received the lot", "patients using the product"]
+  oversight: "the regulator report waits for the quality lead"
+  reviewed: 2026-12-08
+  review_by: 2027-09-08
+  contact: "ai-concerns@prime-health.example"

@@ -27,6 +27,21 @@ cd hr-bot && aiapp source add ./policies/            # your documents
 aiapp deploy                                         # live: chat with citations at /apps/hr-bot/
 ```
 
+## New in v4.2: audit-ready AI
+
+<a href="https://sandaal.github.io/ai-app-server/videos/#7-ai-governance-423"><img src="docs/assets/videos/7-ai-governance-thumbnail.png" alt="AI governance walkthrough: audit-ready AI from the first deploy" width="460" align="right"></a>
+
+Every AI system eventually meets an auditor, a regulator or a customer's risk team. AI App Server now keeps the answers as you build, and **helps you meet ISO/IEC 42001**:
+- **Describe and enforce:** each app states its owner, purpose, risk and the people it affects; undescribed or unapproved high-risk systems don't deploy.
+- **Listen:** people report problems at `/_concerns`; every concern is recorded and resolved with a note.
+- **Keep watching:** live answers are graded against the app's criteria, with alerts when quality drops.
+- **Prove it:** `aiapp evidence` writes one **signed** bundle for any period; change a record and verification names the file.
+
+**[Watch the 4-minute walkthrough](https://sandaal.github.io/ai-app-server/videos/#7-ai-governance-423)** · [Coverage map](https://sandaal.github.io/ai-app-server/adopt/iso-42001/) · [AIMS starter kit](aims/) · [Supplier assurance](https://sandaal.github.io/ai-app-server/adopt/supplier-assurance/)
+
+<sub>ISO/IEC 42001 certifies organizations, not software. The coverage map is our own and is reviewed with you during onboarding.</sub>
+<br clear="right">
+
 ## The AI-run company
 
 <a href="https://sandaal.github.io/ai-app-server/executive/"><img src="docs/assets/videos/executive-briefing-thumbnail.png" alt="Executive briefing: the AI-run company is closer than you think" width="560" align="right"></a>
@@ -100,6 +115,7 @@ Complete, tested source for each one is in [`apps/`](apps/). Copy one, change it
 ## Built for production
 
 - 🔒 **Secure by default:** encrypted storage, API keys with roles, Entra ID and OIDC sign-in, tenant isolation, audit export to your SIEM.
+- 🏛️ **Helps you meet ISO/IEC 42001:** an AI system register, impact assessments checked on deploy, concern reporting, live quality monitoring and signed evidence bundles for auditors. [Coverage map](https://sandaal.github.io/ai-app-server/adopt/iso-42001/) · [AIMS starter kit](aims/).
 - 💰 **Costs under control:** token and cost budgets per app and per key, routing to the cheapest model that meets a latency target, fallbacks across providers.
 - 🧱 **Isolated apps:** one misbehaving app can't exhaust another's memory, disk, budget or workers.
 - 📈 **Observable:** traces of every request, model call and tool, Prometheus and OpenTelemetry metrics, and a web console.
@@ -134,7 +150,7 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 
 ## Project status and help wanted
 
-**v4.1** is the current release and the first long-term-support line (proposed). The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Azure Blob, AI Search, Document Intelligence, Content Safety, Key Vault and Entra ID sign-in are tested against the real services; most other hosted model providers and services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
+**v4.2** is the current release, adding support for an AI management system (ISO/IEC 42001); **v4.1** is the first long-term-support line (proposed). The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Azure Blob, AI Search, Document Intelligence, Content Safety, Key Vault and Entra ID sign-in are tested against the real services; most other hosted model providers and services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
 
 🙌 **Have that hardware, or cloud credits?** [Open a hardware offer](https://github.com/Sandaal/ai-app-server/issues/new?template=hardware-offer.yml). Remote access for a few days helps verify a feature for everyone.
 
