@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **VS Code extension 4.2.1:** a new Marketplace page: a banner, and sections on software, performance, security, compliance and hardware with the measured numbers and walkthrough videos, the Prime Health flagship, the commands, and an FAQ. No code changes.
+
 ## v4.2.0 (2026-12-08)
 
 Support for an AI management system: AI App Server helps organizations meet **ISO/IEC 42001**. Certification is of an organization, not software; the mapping is our own and is reviewed with each customer during onboarding. 4.1 remains the long-term-support line.
