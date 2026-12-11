@@ -101,6 +101,46 @@ An AI demo takes a day. The production app takes months, because the model call 
 
 You write only what makes your app different: settings, plus Python or JavaScript handlers when you need them.
 
+## What it replaces on Azure, AWS and Google Cloud
+
+An AI app built from cloud services uses one service for each job in the table below. With AI App Server, each of these jobs is done by the server, so you run one program on one VM or container instead of wiring the services together.
+
+| AI App Server, built in | Azure | AWS | Google Cloud |
+|---|---|---|---|
+| **App hosting:** deploy, versions, one-command rollback | App Service, Container Apps | App Runner, Lambda | Cloud Run |
+| **Model gateway:** any provider, budgets, retries, fallbacks, caching | API Management (AI gateway) | API Gateway + your own code in front of Bedrock | Apigee |
+| **Document search:** hybrid vector and keyword search, ingestion, connectors | Azure AI Search | Bedrock Knowledge Bases + OpenSearch Serverless | Vertex AI Search, RAG Engine |
+| **OCR** for scanned PDFs and images (Tesseract built in) | Document Intelligence | Textract | Document AI |
+| **Memory and cache,** and Redis clients still work | Azure Managed Redis | ElastiCache, AgentCore Memory | Memorystore, Agent Engine Memory Bank |
+| **Jobs and schedules:** queues, retries, dead letters, cron | Service Bus + Functions | SQS + Lambda + EventBridge Scheduler | Cloud Tasks + Cloud Scheduler |
+| **Events,** with Kafka bridges | Event Grid, Event Hubs | EventBridge, Kinesis, MSK | Pub/Sub |
+| **Agents:** tools, MCP, human approvals, durable workflows | Foundry Agent Service + Durable Functions or Logic Apps | Bedrock AgentCore + Step Functions | Vertex AI Agent Engine + Workflows |
+| **Agent teams:** directory, authority limits, kill switch, A2A (preview) | Foundry Agent Service + your own policy code | AgentCore + your own policy code | Agent Engine + your own policy code |
+| **Guardrails:** prompt injection, PII redaction, citation checks | AI Content Safety (Prompt Shields) + AI Language PII | Bedrock Guardrails | Model Armor + Sensitive Data Protection |
+| **API keys:** roles, rate limits, token budgets per key | API Management | API Gateway usage plans | Apigee |
+| **Secrets,** encrypted | Key Vault | Secrets Manager | Secret Manager |
+| **Audit log:** encrypted, exported to your SIEM | Azure Monitor (Log Analytics) | CloudWatch Logs | Cloud Logging |
+| **Observability:** traces, metrics, cost per call, web console | Application Insights | CloudWatch, X-Ray, AgentCore Observability | Cloud Trace, Cloud Monitoring |
+| **Tests and answer-quality evaluations** | Foundry evaluations | Bedrock evaluations | Gen AI evaluation service |
+| **AI governance:** system register, impact assessments, concern reporting, signed evidence | Purview Compliance Manager | Audit Manager | Audit Manager, Security Command Center AI Protection |
+| **Backup and restore** of the whole server | Azure Backup | AWS Backup | Backup and DR |
+
+**What you keep from your cloud:**
+- **Compute:** a VM, Kubernetes (AKS, EKS, GKE) or Container Apps.
+- **Models:** Azure OpenAI and Foundry, Bedrock, Vertex AI Gemini, or local models.
+- **Your identity provider:** Entra ID, or any OIDC provider. The server accepts its sign-in tokens.
+- **Managed stores, if you prefer them:** apps can keep data in Redis, PostgreSQL with pgvector, Azure AI Search, S3 or Azure Blob instead of the server's own storage, with no code changes. The server can also call Document Intelligence, Content Safety and Key Vault.
+
+**The trade-off:**
+- Managed services come with the provider's scaling, uptime guarantees and certifications.
+- With AI App Server, you run the server: the upgrades, capacity and backups are yours.
+- In return, you get:
+  - fewer services to secure and pay for;
+  - the same app on any cloud or on your own hardware;
+  - data that stays where you put it.
+
+<sub>The table compares what each piece does, not every feature of each service. Cloud service names are as of December 2026. Which integrations are tested against the real services is listed on the [project status](https://sandaal.github.io/ai-app-server/status/) page.</sub>
+
 ## Ten apps, ready to deploy
 
 | | | |
