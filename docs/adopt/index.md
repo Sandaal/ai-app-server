@@ -51,7 +51,9 @@ mesh:
 
 ## Days 30 to 60: live, with people on the exceptions
 
-- **Go live on real work,** with the limits you trust. People decide in the approvals inbox: `aiapp agents calls --state waiting`, or mission control in the console.
+- **Go live on real work,** with the limits you trust. People decide in the approvals inbox: `aiapp agents calls --state waiting`, or mission control in Admin.
+- **Set budgets before you invite people:** one for the app, and one for [each person or team](../operate/usage.md#budgets-for-people-and-teams).
+- **Check quality after each change:** run the app's [evaluations](../build/testing.md#evaluations-aiapp-eval) from Admin.
 - **Give each decision to a named role.** A claims supervisor can't approve a nurse's decision: the server checks the approver's role.
 - **Measure:**
 
@@ -60,7 +62,7 @@ mesh:
 | Cycle time, start to finish | your system of record; the request's trace (`aiapp trace ID`) |
 | Share of work that needed a person | the approvals inbox and the audit log (`aiapp audit --type mesh_call`) |
 | Refusals: what the agents tried and weren't allowed to do | the audit log, and mission control's graph |
-| Model use and cost per transaction | quotas and budgets (`aiapp quota APP`), per app |
+| Model use and cost | [Usage and cost](../operate/usage.md) in Admin, or `aiapp usage`, by app, person, team or model |
 | Attacks you ran on purpose, and what stopped them | your tests |
 
 - **Practice the kill switch** before you need it: `aiapp agents freeze AGENT --reason ...`, then `unfreeze`. Work pauses and resumes; nothing is lost.

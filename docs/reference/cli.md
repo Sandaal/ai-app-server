@@ -7,6 +7,7 @@
 ```
 aiapp serve [--addr 127.0.0.1:8080] [--data-dir ~/.aiapp] [--apps-dir DIR] [--env prod]
             [--public-url https://ai.example.com] [--metrics-addr 127.0.0.1:9464]
+            [--root-page welcome|off|APP] [--local-console auto|off|PORT] [--no-open]
             [--worker-memory 2GB] [--worker-max-file 1GB] [--vector-quantization auto|int8|none]
             [--data-plane auto|host|dpu] [--vector-cold-after 24h] [--key-broker URL]
             [--python PATH] [--wheelhouse DIR] [--log-level info]
@@ -42,9 +43,10 @@ aiapp version
 |---|---|
 | `aiapp test [DIR] [-k NAME] [--pytest] [-v]` | run `tests/` with scripted models |
 | `aiapp eval [DIR] [--min-pass 0.9] [--no-regress] [--history]` | golden cases with real models |
+| `aiapp eval --deployed [APP]` | the same, with the cases of the deployed version, run by the server |
 | `aiapp logs [APP] [--limit 20]` | recent model calls: tokens, cost, latency |
 | `aiapp trace [APP]` · `aiapp trace ID` | recent requests and jobs; one as a tree |
-| `aiapp console` | the web console on this machine |
+| `aiapp admin [--addr 127.0.0.1:PORT] [--no-open]` | [Admin](../operate/console.md) on this machine: see and manage the server and its apps |
 | `aiapp mcp [APP]` | what the app publishes to MCP clients, and client config |
 
 ## Jobs, events, approvals
@@ -63,6 +65,8 @@ aiapp version
 |---|---|
 | `aiapp secret set\|list\|delete NAME` · `aiapp secret test REF` | [secrets](../operate/secrets.md) |
 | `aiapp key create APP [--name N] [--role R]...` · `list APP` · `revoke APP ID` | [API keys](../operate/keys.md) |
+| `aiapp usage [APP] [--by person,team,model] [--days 30] [--csv]` | [usage and cost](../operate/usage.md) |
+| `aiapp tenants [APP] [--json]` · `aiapp tenants name APP ID NAME` | [customer organizations](../operate/sign-in.md#several-organizations): use, limits and names |
 | `aiapp quota [APP]` · `aiapp quota set APP\|--default ...` | [quotas](../operate/quotas.md) |
 | `aiapp audit [--app A] [--type T] [--subject S] [--since 24h] [--json]` · `aiapp audit export` | [audit log](../operate/audit.md) |
 | `aiapp register [--app A] [--json\|--markdown]` | [the AI system register](../operate/ai-governance.md#the-ai-system-register) |

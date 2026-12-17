@@ -40,7 +40,7 @@ gateway: ""
 #      deployments:
 #        - { provider: azure-openai, endpoint: https://..., model: gpt-4o, api_key_env: AZURE_OPENAI_API_KEY }
 
-# Host the console at https://YOUR-HOST/_console/ with OIDC sign-in (console.yaml).
+# Host Admin at https://YOUR-HOST/_console/ with OIDC sign-in (console.yaml).
 console: ""
 #  public_url: https://aiapp.example.com
 #  oidc:

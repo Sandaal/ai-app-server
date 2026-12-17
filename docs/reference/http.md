@@ -2,6 +2,7 @@
 
 | Endpoint | What |
 |---|---|
+| `GET /` | the [welcome page](../install/index.md#the-welcome-page), or your app with `--root-page` |
 | `GET /health` | `200` when the server is up |
 | `GET /version` | the server version |
 | `POST /apps/APP/ROUTE` | an app's routes (JSON, uploads, or Server-Sent Events for streaming routes) |
@@ -12,7 +13,7 @@
 | `GET /apps/APP/_logs` | the app's model-call log (role `read-logs`) |
 | `/apps/APP/_auth/login`, `callback`, `logout`, `me` | page sign-in (`auth.oidc.client_id`) |
 | `GET /_sdk/aiapp.js` | the JS client and web components |
-| `/_console/` | the hosted console (`console.yaml`) |
+| `/_console/` | the hosted Admin (`console.yaml`) |
 
 Metrics are on a separate address: `--metrics-addr` serves `GET /metrics`.
 
@@ -54,6 +55,6 @@ JSON with `error` (a code) and usually `message`:
 | 400 | guardrail name, `bad_request` | refused by a guardrail, or a bad request |
 | 401 | `invalid_api_key`, `invalid_token` | missing or bad credentials |
 | 403 | `forbidden`, `cross_site_request` | missing role; cookie request from another site |
-| 404 | `route not found` | |
+| 404 | `route not found`, `app not found` | browsers get a page instead of JSON |
 | 429 | `rate_limited`, `too_many_concurrent_requests` | slow down |
 | 503 | `workers are not running`, … | the app is starting, or a dependency is down |

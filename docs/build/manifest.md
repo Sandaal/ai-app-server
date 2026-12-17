@@ -54,11 +54,12 @@ ui: chat-widget             # built-in page, or a folder of your own: ui: ./ui
 | Section | Guide |
 |---|---|
 | `models` | [Model providers](../install/models.md) |
+| `usage` | [Usage and cost](../operate/usage.md) |
 | `sources` | [Documents and connectors](documents.md) |
 | `routes`, `runtime` | [Python handlers](handlers.md), [JavaScript handlers](node.md) |
 | `jobs`, `cron`, `topics`, `subscriptions` | [Jobs, schedules and events](jobs-events.md) |
 | `guardrails`, `guardrail_mode` | [Guardrails](guardrails.md) |
-| `mcp`, `agent` | [Agents, tools and MCP](agents.md) |
+| `mcp`, `agent`, `agent_limits` | [Agents, tools and MCP](agents.md) |
 | `mcp_server` | [Publish apps to AI agents](mcp-server.md) |
 | `auth`, `cors` | [Sign-in](../operate/sign-in.md), [Pages](web.md) |
 | `ui` | [Pages and web components](web.md) |

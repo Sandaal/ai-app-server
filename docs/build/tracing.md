@@ -7,7 +7,7 @@ aiapp trace                # recent requests and jobs
 aiapp trace ID             # one, as a tree; ID from the X-Invocation-Id header
 ```
 
-or in the [console](../operate/console.md), or in your OpenTelemetry backend ([Monitoring](../operate/monitoring.md)).
+or in [Admin](../operate/console.md), or in your OpenTelemetry backend ([Monitoring](../operate/monitoring.md)).
 
 ## Add your own steps: `app.span()`
 

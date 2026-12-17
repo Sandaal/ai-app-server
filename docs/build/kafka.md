@@ -66,6 +66,8 @@ The Kafka endpoint needs the Standard tier or higher.
 
 ## Watch them
 
+In Admin, open the app's **Events and Kafka** page: each bridge, whether it is connected, how many records it copied, and its last problem. From a terminal:
+
 ```bash
 aiapp kafka my-app
 ```
@@ -76,4 +78,4 @@ orders-in    source     shop.orders   -> orders   running   1204   14:02:11     
 replies-out  sink       shop.replies  <- replies  retrying  97     13:58:40     produce to shop.replies: …
 ```
 
-The server log has the same errors, with the app and bridge names. Bridges start when the app is deployed and stop when it is removed. A redeploy restarts them where they left off.
+`running` means the brokers answer: a bridge with nothing to copy checks them every 30 seconds. `MOVED` counts from the last start. The server log has the same errors, with the app and bridge names. Bridges start when the app is deployed and stop when it is removed. A redeploy restarts them where they left off.

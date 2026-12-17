@@ -6,7 +6,7 @@ Store provider keys with the server. They are encrypted and never written into a
 aiapp secret set OPENAI_API_KEY        # asks for the value
 ```
 
-Environment variables work too (`OPENAI_API_KEY=… aiapp serve`, or `/etc/aiapp/env` for the Linux service).
+Or add it in Admin: select the server, then **Secrets**. Environment variables work too (`OPENAI_API_KEY=… aiapp serve`, or `/etc/aiapp/env` for the Linux service).
 
 ## Providers
 
@@ -22,6 +22,9 @@ Environment variables work too (`OPENAI_API_KEY=… aiapp serve`, or `/etc/aiapp
 | vLLM, LM Studio, other OpenAI-compatible | edit `ai-app.yaml` | depends on the server |
 
 ## In an app
+
+!!! tip "In Admin"
+    Select the app, then **Models**, to change a model and what to use when it fails. Models and rules shared by all apps are under the server's **Shared models and rules**. See [Admin](../operate/console.md#manage-an-app).
 
 Each app names the models it uses, usually `chat` and `embedding`:
 
@@ -51,8 +54,72 @@ models:
 | `fallback: anthropic/claude-haiku-5-5` | used when the main model fails or is down |
 | `api_key_env: MY_KEY` | which secret holds the key (also `kv:NAME` or `vault:PATH#KEY`, see [Secrets](../operate/secrets.md)) |
 | `price: { input: 0.15, output: 0.60 }` | USD per million tokens, for cost tracking and budgets |
-| `cache: false` | turn off the answer cache for this model |
-| `semantic_cache: …` | reuse answers to near-identical questions in the same conversation context |
+| `effort: low` | how much a reasoning model thinks: `low`, `medium` or `high` ([below](#reasoning-effort)) |
+| `cache: false` | turn off the answer cache for this model ([below](#answers-given-again)) |
+| `semantic_cache: …` | also reuse answers for similar questions ([below](#answers-given-again)) |
+
+## Answers given again { #answers-given-again }
+
+The server can reuse an answer instead of calling the model again. That is faster and costs nothing. Answers are kept in memory for a limited time, and lost at a restart.
+
+| | When it is used | Default |
+|---|---|---|
+| **The same question** (`cache`) | exactly the same request, for calls with `temperature=0` | on |
+| **A similar question** (`semantic_cache`) | the last question means nearly the same, and everything before it (instructions, documents, conversation) is identical | off |
+
+```yaml
+models:
+  chat:      { provider: openai, model: gpt-5.4-mini, semantic_cache: { embedding: embedding, threshold: 0.95 } }
+  embedding: { provider: openai, model: text-embedding-3-small }      # compares the questions
+```
+
+In Admin, both are on the app's **Models** page. The **Model gateway** page shows how many answers were reused.
+
+- **Try it with your own questions.** Similar isn't identical, so a question can get the answer to a different one. Raise `threshold` toward 1 if that happens.
+- **Different numbers never match:** "carry over leave to 2026?" and "to 2027?" are different questions, however alike they look.
+
+With the local model `nomic-embed-text-v1.5` and the default `threshold` of 0.95, we measured:
+
+| Earlier question | New question | Similarity | Earlier answer used |
+|---|---|---|---|
+| How do I reset my password? | How can I reset my password? | 0.987 | yes |
+| What is the parental leave policy? | What's the policy on parental leave? | 0.976 | yes |
+| Is overtime paid? | Is overtime not paid? | 0.939 | no |
+| How much leave do part-time staff get? | How much leave do full-time staff get? | 0.923 | no |
+
+Other embedding models give other numbers, so test yours.
+
+- **It helps most with fixed instructions.** If each question brings its own documents into the prompt, the text before it differs, so little is reused.
+- **Calls with tools or images** are never answered this way.
+- **Customer organizations** never share answers in an app with `tenant_isolation`. Other callers of an app do, so don't turn on similar answers where people put personal details in their questions.
+
+## Reasoning effort
+
+Reasoning models think before they answer. More thinking helps with hard questions, and takes longer and costs more. Set the level once for a model, or for a single call:
+
+```yaml
+models:
+  chat: { provider: azure-openai, deployment: gpt-5.4-mini, effort: low }
+```
+
+```python
+plan = await app.models.chat.complete(question, effort="high")     # JavaScript: { effort: "high" }
+```
+
+In Admin, it is the **Reasoning effort** list on the app's **Models** page. Without a setting, the model uses its own default. The level of a call wins over the model's in `ai-app.yaml`, and that wins over `effort:` on a shared model in `gateway.yaml`.
+
+| Provider | What the server sends |
+|---|---|
+| OpenAI, Azure OpenAI, OpenAI-compatible, local | `reasoning_effort` |
+| Anthropic, Claude on AWS Bedrock | `effort` on models that have it, and a thinking budget on older ones |
+| Google Gemini | a thinking level on Gemini 3, and a thinking budget on Gemini 2.5 |
+
+- **Models without reasoning** ignore the setting.
+- **Thinking counts as output:** you pay for it, and it uses up `max_tokens`. With a small `max_tokens` and `high`, an answer can end early.
+- **An example:** on `gpt-5.4-mini`, one word problem was answered wrong with the default (12 output tokens), and right with `low` (125 tokens, 1.6 seconds), `medium` (350, 1.7 seconds) and `high` (3,233, 14.9 seconds). Start with `low`, and go up only if your [evaluations](../build/testing.md) improve.
+- **Temperature:** newer reasoning models refuse `temperature`. The server leaves it out for them, so an app works with both kinds.
+- **OpenAI models that use tools only through the Responses API** can't run agents here yet; the server uses Chat Completions. Some models refuse tools together with an effort; the server then leaves the effort out.
+- **Programs that use the app's OpenAI-compatible address** can send `reasoning_effort`. Your `/chat` handler gets it as `effort` in the request.
 
 ## For operators: one model setup for all apps
 
@@ -66,7 +133,7 @@ deployments:
 models:
   chat: { targets: [gpt-east, gpt-west], fallback: [claude] }
 prices:
-  anthropic/claude-haiku-5-5: { input: 1.0, output: 5.0 }    # USD per million tokens
+  anthropic/claude-haiku-5-5: { input: 0.1, output: 0.5 }    # USD per million tokens
 ```
 
 Several inference servers of your own (for example vLLM instances) can share one logical model with `routing: prefix`. Requests that share a prompt prefix (a conversation, or the same long system prompt) then go to the same server, which reuses its KV cache:

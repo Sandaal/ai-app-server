@@ -65,6 +65,7 @@ class Call:
     tools: list[str] = field(default_factory=list)
     schema: dict | None = None
     inputs: list[str] = field(default_factory=list)
+    effort: str = ""
 
     @property
     def prompt(self) -> str:
@@ -221,7 +222,8 @@ class FakeModels:
                 rf = body.get("response_format") or {}
                 call = Call("chat", body.get("model", ""), messages=body.get("messages") or [],
                             tools=[t["function"]["name"] for t in body.get("tools") or []],
-                            schema=(rf.get("json_schema") or {}).get("schema") if rf.get("type") == "json_schema" else None)
+                            schema=(rf.get("json_schema") or {}).get("schema") if rf.get("type") == "json_schema" else None,
+                            effort=body.get("reasoning_effort") or "")
                 reply = models._answer(call)
                 if isinstance(reply, tuple) and reply[0] == "fail":
                     return self._json(reply[1], {"error": {"message": f"scripted failure {reply[1]}"}})

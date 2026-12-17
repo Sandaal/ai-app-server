@@ -2,11 +2,15 @@
 
 ## Server
 
+A flag wins over its variable, and both win over settings saved in [Admin](../operate/console.md#manage-the-server).
+
 | Variable | Same as | Meaning |
 |---|---|---|
 | `AIAPP_DATA_DIR` | `--data-dir` | data folder (default `~/.aiapp`); also used by CLI commands |
 | `AIAPP_APPS_DIR` | `--apps-dir` | deploy every app folder in it at start |
 | `AIAPP_ENV` | `--env` | default environment overlay (`ai-app.ENV.yaml`) |
+| `AIAPP_LOCAL_CONSOLE` | `--local-console` | Admin for this machine: `auto` (default: when started in a desktop's terminal), `off`, or a port to always offer it on |
+| `AIAPP_ROOT_PAGE` | `--root-page` | what `/` shows: `welcome` (default), `off`, or an app's name |
 | `AIAPP_PUBLIC_URL` | `--public-url` | the server's address as browsers see it (page sign-in) |
 | `AIAPP_METRICS_ADDR` | `--metrics-addr` | serve Prometheus `/metrics` here |
 | `AIAPP_KV_SYNC` | `--kv-sync` | `always` (default): every write is on disk before it's acknowledged. A duration such as `1s`: writes don't wait for the disk and the log is synced that often, so a crash can lose up to that much acknowledged data (like Redis's `appendfsync everysec`) |
@@ -26,7 +30,7 @@
 | `AIAPP_UV` | | path to `uv` |
 | `AIAPP_WHEELHOUSE` | `--wheelhouse` | install Python packages only from this folder (offline) |
 | `AIAPP_MASTER_KEY_FILE` | | read the master key from this file |
-| `AIAPP_CONSOLE_CONFIG` | `--console-config` | hosted console settings |
+| `AIAPP_CONSOLE_CONFIG` | `--console-config` | hosted Admin settings |
 | `AIAPP_AUDIT_EXPORT` | `--audit-export` | audit export settings |
 | `AIAPP_SECRET_TTL` | | how long vault secrets are cached (default `5m`) |
 

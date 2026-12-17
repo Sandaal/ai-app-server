@@ -1,6 +1,6 @@
 # Run with Docker
 
-The image is `ghcr.io/sandaal/aiapp-server` for amd64 and arm64. Tags: `latest`, a minor line such as `4.2`, or an exact version such as `4.2.0`. Add `-hardened` for the [hardened image](fedramp.md) (from 4.1.0).
+The image is `ghcr.io/sandaal/aiapp-server` for amd64 and arm64. Tags: `latest`, a minor line such as `4.3`, or an exact version such as `4.3.0`. Add `-hardened` for the [hardened image](fedramp.md) (from 4.1.0).
 
 ## Start a server
 
@@ -9,7 +9,7 @@ docker run -d --name aiapp -p 8080:8080 \
   -v aiapp-data:/data \
   -v "$PWD/my-apps:/apps:ro" \
   -e OPENAI_API_KEY=sk-... \
-  ghcr.io/sandaal/aiapp-server:4.2
+  ghcr.io/sandaal/aiapp-server:4.3
 ```
 
 | Path | What it is |
@@ -27,12 +27,14 @@ docker exec aiapp aiapp logs hr-bot
 docker exec -it aiapp aiapp secret set ANTHROPIC_API_KEY
 ```
 
+The server's [Admin](../operate/console.md) can't be opened from outside the container. Use these commands, or set up the [hosted Admin](../operate/console.md#hosted-console-with-sign-in) to see your apps in a browser.
+
 ## Docker Compose
 
 ```yaml
 services:
   aiapp:
-    image: ghcr.io/sandaal/aiapp-server:4.2
+    image: ghcr.io/sandaal/aiapp-server:4.3
     ports: ["8080:8080"]
     volumes:
       - aiapp-data:/data
@@ -46,7 +48,7 @@ volumes:
 ## Ship your apps in your own image
 
 ```dockerfile
-FROM ghcr.io/sandaal/aiapp-server:4.2
+FROM ghcr.io/sandaal/aiapp-server:4.3
 COPY my-apps/ /apps/
 ```
 

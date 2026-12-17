@@ -136,7 +136,10 @@ data = await app.models.chat.json("Extract the invoice fields", schema={
 vectors = await app.models.embedding.embed(["first text", "second text"])
 transcript = await app.models.speech.transcribe(audio_bytes)        # a speech-to-text model
 answer = await app.models.chat.complete("What is in this picture?", images=[png_bytes])
+plan = await app.models.chat.complete("Plan the move ...", effort="high")   # low, medium or high
 ```
+
+`effort` sets how much a [reasoning model](../install/models.md#reasoning-effort) thinks. It works with `complete`, `stream`, `json` and `run`.
 
 Errors: a failed call (after the server's retries and fallback) raises `ModelError` with `.code` and `.retryable`.
 

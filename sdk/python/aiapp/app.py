@@ -159,6 +159,20 @@ def build_messages(
     return out
 
 
+def _options(temperature=None, max_tokens=None, effort=None, **extra) -> struct_pb2.Struct:
+    options = struct_pb2.Struct()
+    options.update(extra)
+    if temperature is not None:
+        options["temperature"] = temperature
+    if max_tokens is not None:
+        options["max_tokens"] = max_tokens
+    if effort is not None:
+        if effort not in ("low", "medium", "high"):
+            raise ValueError('effort is "low", "medium" or "high"')
+        options["effort"] = effort
+    return options
+
+
 class Model:
     """A logical model from the manifest's ``models:`` section."""
 
@@ -174,15 +188,14 @@ class Model:
         messages: Iterable[Message] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        effort: str | None = None,
         images: Iterable | None = None,
     ) -> AsyncIterator[str]:
         """Yield response text as it streams. ``images`` (bytes, PNG/JPEG/GIF/WebP)
-        go with the user message to vision models. Raises ModelError on provider failure."""
-        options = struct_pb2.Struct()
-        if temperature is not None:
-            options["temperature"] = temperature
-        if max_tokens is not None:
-            options["max_tokens"] = max_tokens
+        go with the user message to vision models. ``effort`` ("low", "medium" or
+        "high") is how much a reasoning model thinks first; the default is the model's
+        ``effort:`` in ai-app.yaml. Raises ModelError on provider failure."""
+        options = _options(temperature, max_tokens, effort)
         req = pb.ChatRequest(
             invocation_id=host.current_invocation.get(),
             model=self.name,
@@ -208,6 +221,7 @@ class Model:
         messages: Iterable[Message] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        effort: str | None = None,
         images: Iterable | None = None,
     ):
         """Ask for JSON matching schema and return it parsed (``images`` as in stream).
@@ -219,12 +233,7 @@ class Model:
         """
         model_cls = schema if hasattr(schema, "model_json_schema") else None
         schema_dict = model_cls.model_json_schema() if model_cls else schema
-        options = struct_pb2.Struct()
-        options.update({"json_schema": schema_dict, "schema_name": name})
-        if temperature is not None:
-            options["temperature"] = temperature
-        if max_tokens is not None:
-            options["max_tokens"] = max_tokens
+        options = _options(temperature, max_tokens, effort, json_schema=schema_dict, schema_name=name)
         req = pb.ChatRequest(
             invocation_id=host.current_invocation.get(),
             model=self.name,
@@ -252,6 +261,7 @@ class Model:
         history: Iterable[Message] | None = None,
         max_steps: int = 8,
         temperature: float | None = None,
+        effort: str | None = None,
     ) -> AgentResult:
         """Let the model use tools until it can answer.
 
@@ -272,7 +282,7 @@ class Model:
             convo.append({"role": "user", "content": user})
         steps: list[dict] = []
         for _ in range(max_steps):
-            reply = await self.turn(convo, tools=offered, system=system, temperature=temperature)
+            reply = await self.turn(convo, tools=offered, system=system, temperature=temperature, effort=effort)
             answer, calls = reply["text"], reply["calls"]
             if not calls:
                 convo.append({"role": "assistant", "content": answer})
@@ -299,7 +309,7 @@ class Model:
         raise ModelError("max_steps", f"no answer after {max_steps} rounds of tool calls", False)
 
     async def turn(self, messages: list[dict], *, tools=(), system: str | None = None,
-                   temperature: float | None = None) -> dict:
+                   temperature: float | None = None, effort: str | None = None) -> dict:
         """One model turn: returns {"text": ..., "calls": [{"id", "name", "arguments"}]}.
 
         tools are ToolDef messages or {"name", "description", "parameters"}
@@ -308,9 +318,7 @@ class Model:
         defs = [t if isinstance(t, pb.ToolDef) else pb.ToolDef(
             name=t["name"], description=t.get("description", ""), parameters_json=json.dumps(t.get("parameters") or {}))
             for t in tools]
-        options = struct_pb2.Struct()
-        if temperature is not None:
-            options["temperature"] = temperature
+        options = _options(temperature, None, effort)
         req = pb.ChatRequest(invocation_id=host.current_invocation.get(), model=self.name,
                              messages=build_messages(None, system, messages, None), options=options, tools=defs)
         c = host.client()

@@ -129,18 +129,22 @@ There are installers for Windows, macOS and Linux, a Docker image, a Helm chart 
 The VS Code extension creates apps from blueprints, runs tests, deploys and rolls back, and checks your config as you type.
 
 33
-00:02:54.325 --> 00:02:58.144
-From idea to production in minutes, on infrastructure you control.
+00:02:54.325 --> 00:02:59.381
+And once it's live, Admin changes its settings in a browser, with one click to undo.
 
 34
-00:02:59.224 --> 00:03:04.237
-Next in this series: the agent mesh: a company run by agents, under your rules.
+00:02:59.761 --> 00:03:03.580
+From idea to production in minutes, on infrastructure you control.
 
 35
-00:03:04.617 --> 00:03:11.572
-AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
+00:03:04.660 --> 00:03:09.673
+Next in this series: the agent mesh: a company run by agents, under your rules.
 
 36
-00:03:11.952 --> 00:03:18.480
+00:03:10.053 --> 00:03:17.008
+AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
+
+37
+00:03:17.388 --> 00:03:23.916
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
 

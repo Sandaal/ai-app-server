@@ -4,6 +4,9 @@ Apps can accept users' sign-in tokens from Microsoft Entra ID or any OpenID Conn
 
 ## 1. Accept access tokens (APIs and SPAs)
 
+!!! tip "In Admin"
+    Select the app, then **Access and sign-in**, to set the sign-in service, the accepted app IDs, the sign-in on the app's page and where roles come from. The role map, the client secret and the options in the later sections are set in `ai-app.yaml`. See [Admin](console.md#manage-an-app).
+
 ```yaml
 auth:
   oidc:
@@ -53,7 +56,7 @@ auth:
 
 Answers are cached for up to a minute, so a revoked token stops working within a minute.
 
-## 4. Multi-tenant apps (SaaS)
+## 4. Several customer organizations (multi-tenant) { #several-organizations }
 
 For an Entra app used by several customer organisations:
 
@@ -67,10 +70,31 @@ auth:
     tenant_isolation: true
 ```
 
-With `tenant_isolation: true`, each tenant's `app.kv`, `app.memory` and `app.vectors` data is kept apart automatically, including in background jobs a tenant starts. The indexed `sources` stay shared. Handlers see the tenant in `req.principal.tenant`.
+With `tenant_isolation: true`, each tenant's `app.kv`, `app.memory`, `app.vectors`, `app.files` and `app.tables` data is kept apart automatically, including in background jobs a tenant starts. The indexed `sources` stay shared. Handlers see the tenant in `req.principal.tenant`.
 
 !!! note "Not isolated per tenant"
-    Uploaded files, topics and SQL insights are shared by the whole app. Keep tenant data out of them, or include the tenant in your own keys.
+    Topics and SQL insights are shared by the whole app. Keep tenant data out of them, or include the tenant in your own keys.
+
+### See them, name them and limit them
+
+In Admin, open the app's **Customer organizations** page. It lists each tenant the app has served since you installed this version: when it was last seen, what it stores, its requests now, and what its model calls cost. Sign-in tokens carry only an id, so you can give each one a name. The same page changes who may sign in, and turns separate data on or off.
+
+![Customer organizations in Admin: who may sign in, and what each one costs and stores](../assets/console/customers.png)
+
+```bash
+aiapp tenants my-app
+aiapp tenants name my-app 7d3f… "Contoso"
+aiapp quota set my-app --tenant 7d3f… --monthly-usd 90 --storage 2GB
+aiapp quota set my-app --tenant '*' --concurrency 9 --daily-usd 9      # each one without its own
+```
+
+| Limit on a tenant | At the limit |
+|---|---|
+| Model cost and tokens, per day and month | its model calls answer `budget_exceeded` |
+| Storage and vectors | its writes fail with `QuotaExceeded`; reads work |
+| Requests at once | `429 too_many_concurrent_requests` |
+
+They apply on top of the app's own limits. Storage counts what the app keeps for the tenant, but not the contents of uploaded files. Vectors don't count the shared `sources`. To erase a tenant's data, see [Data lifecycle](data-lifecycle.md).
 
 ## 5. Step-up: a recent, strong sign-in for sensitive routes
 
@@ -109,6 +133,6 @@ What happens when the sign-in doesn't qualify:
 !!! note "Microsoft Entra ID"
     Use an **authentication context**: a Conditional Access policy bound to `c1` that requires MFA and sets the sign-in frequency. Then use `step_up: { acr: [c1] }`. Entra's v2 access tokens carry the context in `acrs`. They carry no `amr`, and `auth_time` only if you add it as an optional claim. So `amr` and `max_age` work with providers that send those claims, and with Entra ID tokens when the optional claims are configured.
 
-## The console
+## Admin { #the-console }
 
-The server's web console has its own sign-in; see [The console](console.md#hosted-console-with-sign-in).
+Admin for your team has its own sign-in; see [Hosted Admin](console.md#hosted-console-with-sign-in).

@@ -24,6 +24,15 @@
       },
       "type": "object"
     },
+    "agent_limits": {
+      "additionalProperties": false,
+      "properties": {
+        "repeated_calls": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "ai_system": {
       "additionalProperties": false,
       "description": "The app as an AI system (ISO/IEC 42001): owner, purpose, intended and out-of-scope uses, users, people affected, risk (low, medium, high), oversight, impact assessment file and review dates.",
@@ -937,6 +946,9 @@
           "deployment": {
             "type": "string"
           },
+          "effort": {
+            "type": "string"
+          },
           "endpoint": {
             "type": "string"
           },
@@ -1635,6 +1647,18 @@
             "type": "string"
           },
           "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "usage": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "type": "boolean"
+        },
+        "team_claim": {
+          "type": "string"
         }
       },
       "type": "object"

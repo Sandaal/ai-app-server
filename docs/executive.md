@@ -46,7 +46,7 @@ hide:
 
 Nobody can say exactly how AI will reshape the way companies work. One shape is emerging: **departments run by AI agents**, working with each other and with partners' agents, while **people decide the exceptions**.
 
-**Prime Health** is that company, running today on AI App Server. Its architecture is tested end to end, measured against the usual stack on Azure, and deployed with one command.
+**Prime Health** is that company, running on AI App Server. Its architecture is tested end to end, measured against the usual stack on Azure, and deployed with one command.
 
 <div class="xhero">
 <div>
@@ -70,6 +70,7 @@ Nobody can say exactly how AI will reshape the way companies work. One shape is 
 <div class="card"><b>Write its authority down</b>Limits and approvals, as for a new manager. Enforced on every call, not suggested in a prompt.</div>
 <div class="card"><b>People decide the exceptions</b>One inbox shows only what needs a person: who asked, why, who decides.</div>
 <div class="card"><b>Stop it in one click</b>Freeze an agent or the whole organization; work pauses, nothing is lost.</div>
+<div class="card"><b>Know what it costs</b>By person, team and app, with budgets that stop at your limit.</div>
 <div class="card"><b>Grow under the same rules</b>Each new department and partner agent joins the same governance.</div>
 </div>
 <div id="track-cto" class="cards" hidden>
@@ -121,7 +122,7 @@ Each attack plays an agent that was fooled. Choose one.
 
 ## Go further
 
-[Watch the six walkthroughs](videos.md){ .md-button } [Read the benchmark](build/mesh-benchmark.md){ .md-button } [Deploy Prime Health to your Azure](https://github.com/Sandaal/ai-app-server/tree/main/apps/prime-health#deploy-to-azure){ .md-button } [GitHub](https://github.com/Sandaal/ai-app-server){ .md-button .md-button--primary }
+[Watch the eight walkthroughs](videos.md){ .md-button } [Read the benchmark](build/mesh-benchmark.md){ .md-button } [Deploy Prime Health to your Azure](https://github.com/Sandaal/ai-app-server/tree/main/apps/prime-health#deploy-to-azure){ .md-button } [GitHub](https://github.com/Sandaal/ai-app-server){ .md-button .md-button--primary }
 
 <p class="fine">The agent mesh is a preview, new in v4.0.0. Prime Health is a fictional company: its people, products and data are made up, and it gives no medical advice. It's a production-grade sample with conditions: members sign in with OIDC, and no HIPAA or other compliance review or penetration test has been done. Benchmark: one run per build on an Azure Standard_D8s_v6 VM, 2026-11-29.</p>
 
@@ -129,7 +130,7 @@ Each attack plays an agent that was fooled. Choose one.
 
 <script>
 (() => {
-  const CHAPTERS = [[0.9, "Introduction"], [22.6, "Three waves"], [54.6, "The board's questions"], [78.2, "Meet Prime Health"], [116.8, "A day at Prime Health"], [163.6, "Real output"], [182.8, "Control is configuration"], [215.8, "Attack Prime Health"], [246.8, "Mission control"], [268.2, "Beyond your walls"], [294.0, "Proven: the benchmark"], [310.0, "Proven: operations"], [326.9, "Proven: throughput at equal durability"], [348.3, "Proven: safety"], [362.1, "Production grade"], [392.0, "Live on Azure"], [402.0, "For the CEO"], [424.5, "For the CTO"], [460.0, "The future of your AI initiative"], [481.1, "See it, run it, measure it"]];
+  const CHAPTERS = [[0.9, "Introduction"], [22.6, "Three waves"], [54.6, "The board's questions"], [78.2, "Meet Prime Health"], [116.8, "A day at Prime Health"], [163.6, "Real output"], [182.8, "Control is configuration"], [215.8, "Attack Prime Health"], [246.8, "Mission control"], [268.2, "Beyond your walls"], [294.0, "Proven: the benchmark"], [310.0, "Proven: operations"], [326.9, "Proven: throughput at equal durability"], [348.3, "Proven: safety"], [362.1, "Production grade"], [392.0, "Live on Azure"], [401.4, "For the CEO"], [429.2, "For the CTO"], [464.8, "The future of your AI initiative"], [485.8, "See it, run it, measure it"]];
   const film = document.getElementById("film");
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const list = document.getElementById("chapters");

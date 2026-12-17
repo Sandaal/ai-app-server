@@ -115,78 +115,82 @@ People affected by an AI system need a way to say something went wrong.
 Here a member reports an unfair decision. It's recorded, and the email address is redacted by the app's privacy guardrail.
 
 30
-00:02:24,174 --> 00:02:26,819
-The reviewer sees it in their queue, or in the console.
+00:02:24,174 --> 00:02:27,630
+The reviewer sees it in their queue, or in Admin, in the browser.
 
 31
-00:02:27,199 --> 00:02:32,917
+00:02:28,010 --> 00:02:33,727
 They resolve it with a note of what was done, and the whole history stays in the tamper-evident audit log.
 
 32
-00:02:33,997 --> 00:02:40,738
+00:02:34,807 --> 00:02:41,549
 Testing before launch isn't enough. Documents change, users ask new things, and providers update their models.
 
 33
-00:02:41,118 --> 00:02:45,598
+00:02:41,929 --> 00:02:46,409
 So the server grades a sample of live answers against the app's own criteria.
 
 34
-00:02:45,978 --> 00:02:52,527
+00:02:46,789 --> 00:02:53,338
 When the pass rate falls under the threshold, an alert goes to the audit log, and from there to your security monitoring.
 
 35
-00:02:53,607 --> 00:02:54,930
+00:02:54,418 --> 00:02:55,741
 Then the audit itself.
 
 36
-00:02:55,310 --> 00:03:04,419
+00:02:56,121 --> 00:03:05,230
 One command collects the evidence for a period: the register, deploys, evaluations, audit records and their counts, and the check of the audit chain.
 
 37
-00:03:04,799 --> 00:03:09,151
+00:03:05,610 --> 00:03:09,962
 The server signs it. Your auditor verifies it with the server's public key.
 
 38
-00:03:09,531 --> 00:03:15,099
+00:03:10,342 --> 00:03:15,910
 And if anyone changes a single record afterwards, verification says exactly which file.
 
 39
-00:03:16,179 --> 00:03:18,035
+00:03:16,990 --> 00:03:18,846
 For your compliance team, there's more.
 
 40
-00:03:18,415 --> 00:03:28,143
+00:03:19,226 --> 00:03:28,954
 A coverage map takes every clause and all 38 controls of the standard, and says which ones the server enforces, which it evidences, and which stay with you.
 
 41
-00:03:28,523 --> 00:03:35,414
+00:03:29,334 --> 00:03:36,225
 Impact assessments follow the sections of ISO/IEC 42005, and every new app starts with a draft.
 
 42
-00:03:35,794 --> 00:03:44,093
+00:03:36,605 --> 00:03:44,903
 A starter kit gives you an AI policy, risk criteria, objectives, an incident plan, and a pre-filled statement of applicability.
 
 43
-00:03:44,473 --> 00:03:49,422
+00:03:45,283 --> 00:03:50,233
 And a supplier assurance page answers the questions your procurement team will ask us.
 
 44
-00:03:50,502 --> 00:03:51,654
+00:03:51,313 --> 00:03:52,465
 One honest note.
 
 45
-00:03:52,034 --> 00:03:59,543
+00:03:52,845 --> 00:04:00,354
 ISO/IEC 42001 certifies an organization, not software, so no product can be certified to it.
 
 46
-00:03:59,923 --> 00:04:09,779
+00:04:00,734 --> 00:04:10,590
 What AI App Server does is keep the records and enforce the rules that make certification much easier. Our mapping is our own, and we review it with you during onboarding.
 
 47
-00:04:10,859 --> 00:04:12,566
+00:04:11,670 --> 00:04:13,377
 Make your next audit the easy one.
 
 48
-00:04:12,946 --> 00:04:19,495
+00:04:13,757 --> 00:04:20,306
 The coverage map, the starter kit and the docs are at github.com/Sandaal/ai-app-server.
+
+49
+00:04:20,686 --> 00:04:25,785
+Next, the last part of this series: the server, its apps and their costs, in your browser.
 

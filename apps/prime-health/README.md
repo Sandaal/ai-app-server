@@ -229,4 +229,4 @@ Then open the `DEMO_PAGE` URL that `azd up` printed, and paste `demo-keys.json` 
 
 - **Change a rule:** edit `prime-core/ai-app.yaml` (a limit, a skill's callers or approvers) and run `aiapp deploy` in that folder. `aiapp agents show prime-core` shows the result.
 - **Add an agent:** for example `pricing`. It is the only caller `prime-core` allows for `apply_discount` and `set_price`.
-- **Watch it:** `aiapp console` opens on mission control, with the mesh as a live graph, what waits for a person, and freeze buttons.
+- **Watch it:** `aiapp admin` opens Admin; **Mission control** has the mesh as a live graph, what waits for a person, and freeze buttons.

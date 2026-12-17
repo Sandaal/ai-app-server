@@ -6,6 +6,8 @@ The server starts safe: it listens on `127.0.0.1` only, and the CLI works only o
 
 ## Before opening it to the network
 
+Admin's **Security and sign-in** page (select the server) shows who can use each app, and which ones are open to anyone.
+
 - [ ] **Every app requires credentials:** [API keys](keys.md) or [sign-in](sign-in.md). Apps with neither are open to anyone who can reach them; the server warns about them at start.
 - [ ] **HTTPS in front:** a reverse proxy (nginx, IIS, Caddy) or a Kubernetes ingress with TLS. Then listen on the network with `--addr 0.0.0.0:8080`, or keep `127.0.0.1` behind a local proxy.
 - [ ] **The master key is backed up** separately from the data, and on Kubernetes kept in a Secret. See [Backups](backups.md).
@@ -24,7 +26,7 @@ The server starts safe: it listens on `127.0.0.1` only, and the CLI works only o
 | Logs and traces | never contain prompts or answers; only names, ids, sizes and timings |
 | Apps | each runs in its own processes with memory and file-size limits, and can't reach another app's data through the server. App code runs as the server's own account, so it isn't a sandbox: deploy only code you trust |
 | Deploys | a new version must start and pass a health check before it serves; a broken version is refused |
-| Admin | the CLI and the local console use a socket in the data folder, not the network; the hosted console can't reach keys, secrets, deploys or backups |
+| Admin | the CLI and the local Admin use a socket in the data folder, not the network. Admin on the server machine can change settings, keys and secrets, so don't share its private link; the hosted Admin can't |
 | Sign-in | tokens are verified (signature, issuer, audience, expiry); page sign-in uses PKCE and sealed cookies, with CSRF protection |
 | Model calls | personal data can be redacted before it leaves (`pii-redaction`, `presidio`) |
 

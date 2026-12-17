@@ -69,6 +69,8 @@ If a handler throws, the caller gets a 500 with the invocation id. The error and
 ```js
 const text = await app.models.chat.complete("Summarize: ...", { system: "Be brief.", temperature: 0.2 });
 
+const plan = await app.models.chat.complete("Plan the move ...", { effort: "high" }); // low, medium or high
+
 for await (const t of app.models.chat.stream("Explain ...", { history })) { /* ... */ }
 
 const invoice = await app.models.chat.json(req.text, {
@@ -77,6 +79,8 @@ const invoice = await app.models.chat.json(req.text, {
 
 const [vector] = await app.models.embedding.embed(["some text"]);
 ```
+
+`effort` sets how much a [reasoning model](../install/models.md#reasoning-effort) thinks.
 
 Provider errors throw `ModelError`, which has `.code` (for example `budget_exceeded`) and `.retryable`.
 
@@ -95,7 +99,7 @@ export async function ask(req) {
 }
 ```
 
-`run` calls the model, runs the tools it asks for and repeats until it answers. With `mcp: true`, it also uses the tools of the app's MCP servers.
+`run` calls the model, runs the tools it asks for and repeats until it answers. With `mcp: true`, it also uses the tools of the app's MCP servers. An agent that [repeats itself](agents.md#when-an-agent-repeats-itself) is stopped.
 
 ## Storage
 

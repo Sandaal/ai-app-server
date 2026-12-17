@@ -13,6 +13,8 @@ Several servers can form a cluster that keeps apps running when a server fails. 
 
 ## Create one
 
+Admin shows the cluster's state and can save the cluster address (select the server, then **Cluster**). Creating and joining one uses these commands:
+
 Start every server with a cluster address (Raft listens on that port, the cluster API on the next one) and the same `--data-dir` path:
 
 ```bash

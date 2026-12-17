@@ -2,7 +2,7 @@ Control,Topic,Applicable (yes/no),Justification,AI App Server,How AI App Server 
 A.2.2,AI policy,,"[why it applies, or why not]",You,Starter kit template; the settings that enforce it,[your process],the approved AI policy
 A.2.3,Alignment with other policies,,"[why it applies, or why not]",You,The security and NIST SP 800-53 mappings help align with your security policy,[your process],the approved AI policy
 A.2.4,Review of the AI policy,,"[why it applies, or why not]",You,—,[your process],the approved AI policy
-A.3.2,AI roles and responsibilities,,"[why it applies, or why not]",Shared,"Owners in ai_system, approvers by role, console roles, route roles",[what you do],aiapp register (owners); aiapp concerns APP --state all
+A.3.2,AI roles and responsibilities,,"[why it applies, or why not]",Shared,"Owners in ai_system, approvers by role, Admin roles, route roles",[what you do],aiapp register (owners); aiapp concerns APP --state all
 A.3.3,Reporting of concerns,,"[why it applies, or why not]",Server,"feedback: takes concerns at /apps/APP/_concerns, records them, and tracks their resolution",configure it; keep the records,aiapp register (owners); aiapp concerns APP --state all
 A.4.2,Resource documentation,,"[why it applies, or why not]",Server,"The register: models, tools, data sources, guardrails, mesh permissions, versions",configure it; keep the records,aiapp register --markdown
 A.4.3,Data resources,,"[why it applies, or why not]",Server,Data sources per app (without credentials); source and page per passage; file hashes,configure it; keep the records,aiapp register --markdown

@@ -1,6 +1,6 @@
 # Project status and help wanted
 
-*Updated 2026-12-08 for v4.2.0.*
+*Updated 2026-12-16 for v4.3.0.*
 
 AI App Server is built and tested by a very small team. Much of it runs on any computer and has been tested for real. Some of it is for hardware and paid services we don't have yet, such as GPU servers, DPUs, CXL memory and confidential VMs. Those parts are built and tested against **emulated hardware or fakes of the services**, and this page says exactly which ones. If you have access to that hardware, [you can help](#how-you-can-help).
 
@@ -9,13 +9,14 @@ AI App Server is built and tested by a very small team. Much of it runs on any c
 | Phase | Version | What it adds | Status |
 |---|---|---|---|
 | 0 | v0.5.0 | The single-server runtime: apps from `ai-app.yaml`, Python handlers, embedded storage | Released |
-| 1 | v1.0.0 | Ten blueprints, the model gateway, agents and workflows, security, the console, installers | Released |
+| 1 | v1.0.0 | Ten blueprints, the model gateway, agents and workflows, security, Admin, installers | Released |
 | 1.x | v1.1.0 | Production hardening: evaluations, MCP, guardrail providers, sign-in, secrets and vaults | Released |
 | 2 | v3.0.0 | JavaScript handlers, local models, Redis and Kafka compatibility, external stores, hardware profiles, context memory, clusters | Released. Hardware benchmarks not yet run |
 | 3 | v3.0.0 | Data-plane drivers, routing by latency and cost, vector tiering, confidential apps | **Preview:** tested on emulated hardware only. The DPU driver isn't built yet |
 | 4 | v4.0.0 | The agent mesh: department agents calling each other under two-sided permissions, authority limits, untrusted-input tracking, a kill switch, events between agents, mission control and A2A; the Prime Health showcase | **Preview:** built and tested; new in v4.0.0 |
 | 4.1 | v4.1.0 | Production gaps closed (data lifecycle, step-up sign-in, field and row policies, object storage, OCR, signed releases and SBOMs, checks against real Azure services); the first long-term-support line | Released (LTS proposed) |
 | 4.2 | v4.2.0 | Support for an AI management system (ISO/IEC 42001): AI system descriptions and impact assessments checked on deploy, the register, signed evidence bundles, concern reporting, opt-in content capture, live quality monitoring | Released |
+| 4.3 | v4.3.0 | A home page, and Admin to manage the server and its apps in a browser; usage, cost and budgets by person and team; reasoning effort | Released |
 
 ## What "tested" means here
 
@@ -33,6 +34,7 @@ Every push runs the full test suite with the race detector on Linux. Release tag
 | All ten blueprints, from `aiapp new` to a correct answer | Real local models (Ollama `llama3.2:3b`, `nomic-embed-text`) on an 8-core desktop |
 | Linux, macOS and Windows builds; Docker; Kubernetes (Helm) | CI, plus container and Helm restart tests that keep the data |
 | AI governance (v4.2): `ai_system` and governance, impact assessments, the register, signed evidence bundles and their verification, concerns, content capture, live quality monitoring and its alerts | End to end with a real server and Python apps (48 checks), with an OpenAI-compatible stand-in for the model and the judge; Prime Health's nine agents deploy with their descriptions and assessments |
+| The home page and Admin (v4.3) | In a browser, with real apps on Linux: changing and undoing app settings, keys, secrets, server settings and a restart. The hosted Admin with a real OIDC provider (Dex). Turning on Presidio, Azure Content Safety or OCR from a form isn't tested end to end |
 | Restarts, backup and restore, version rollback | End-to-end tests on a server running all ten apps |
 | App isolation (memory, disk, files, budgets, request floods) | A misbehaving app next to a well-behaved one, on Linux |
 | Python and JavaScript (Node.js) handlers | Conformance suite for both runtimes |

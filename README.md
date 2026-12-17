@@ -19,7 +19,7 @@ Vector search, memory, jobs, a model gateway, guardrails, sign-in and audit are 
 ---
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From aiapp new to a chat that answers from your documents with sources, in three commands" width="820"></p>
-<p align="center"><sub>A real run: a local model on CPU via Ollama, with waits shortened. · <a href="https://sandaal.github.io/ai-app-server/videos/">Walkthrough videos</a> (3 to 7 minutes each) · <a href="https://sandaal.github.io/ai-app-server/executive/">Executive briefing</a> (9 minutes)</sub></p>
+<p align="center"><sub>A real run: a local model on CPU via Ollama, with waits shortened. · <a href="https://sandaal.github.io/ai-app-server/videos/">Eight walkthrough videos</a> (3 to 7 minutes each) · <a href="https://sandaal.github.io/ai-app-server/executive/">Executive briefing</a> (9 minutes)</sub></p>
 
 ```bash
 aiapp new knowledge-chat hr-bot --provider openai   # a complete app, ready to run
@@ -27,7 +27,17 @@ cd hr-bot && aiapp source add ./policies/            # your documents
 aiapp deploy                                         # live: chat with citations at /apps/hr-bot/
 ```
 
-## New in v4.2: audit-ready AI
+## New in v4.3: manage it in a browser
+
+<img src="docs/assets/console/server.png" alt="Admin: your server and apps on the left, their features with their state in the middle, actions on the right" width="820">
+
+The server now opens with a home page that shows your apps and everything you have installed. From there, **[Admin](https://sandaal.github.io/ai-app-server/operate/console/)** manages what you change most: guardrails, models, API keys, budgets, secrets, backups and more. A change to an app starts a new version without downtime, and one click undoes it.
+
+**Costs, per person and team:** [usage reports](https://sandaal.github.io/ai-app-server/operate/usage/) show what AI costs by person, team, model or app, and budgets keep it in check. **Reasoning effort** sets how much a model thinks, for a model or a single call.
+
+**[Watch the 5-minute walkthrough](https://sandaal.github.io/ai-app-server/videos/#8-admin)**
+
+## Also new in v4: audit-ready AI
 
 <a href="https://sandaal.github.io/ai-app-server/videos/#7-ai-governance-423"><img src="docs/assets/videos/7-ai-governance-thumbnail.png" alt="AI governance walkthrough: audit-ready AI from the first deploy" width="460" align="right"></a>
 
@@ -120,7 +130,7 @@ An AI app built from cloud services uses one service for each job in the table b
 | **API keys:** roles, rate limits, token budgets per key | API Management | API Gateway usage plans | Apigee |
 | **Secrets,** encrypted | Key Vault | Secrets Manager | Secret Manager |
 | **Audit log:** encrypted, exported to your SIEM | Azure Monitor (Log Analytics) | CloudWatch Logs | Cloud Logging |
-| **Observability:** traces, metrics, cost per call, web console | Application Insights | CloudWatch, X-Ray, AgentCore Observability | Cloud Trace, Cloud Monitoring |
+| **Observability:** traces, metrics, cost by person and team, web admin | Application Insights | CloudWatch, X-Ray, AgentCore Observability | Cloud Trace, Cloud Monitoring |
 | **Tests and answer-quality evaluations** | Foundry evaluations | Bedrock evaluations | Gen AI evaluation service |
 | **AI governance:** system register, impact assessments, concern reporting, signed evidence | Purview Compliance Manager | Audit Manager | Audit Manager, Security Command Center AI Protection |
 | **Backup and restore** of the whole server | Azure Backup | AWS Backup | Backup and DR |
@@ -156,9 +166,10 @@ Complete, tested source for each one is in [`apps/`](apps/). Copy one, change it
 
 - 🔒 **Secure by default:** encrypted storage, API keys with roles, Entra ID and OIDC sign-in, tenant isolation, audit export to your SIEM.
 - 🏛️ **Helps you meet ISO/IEC 42001:** an AI system register, impact assessments checked on deploy, concern reporting, live quality monitoring and signed evidence bundles for auditors. [Coverage map](https://sandaal.github.io/ai-app-server/adopt/iso-42001/) · [AIMS starter kit](aims/).
-- 💰 **Costs under control:** token and cost budgets per app and per key, routing to the cheapest model that meets a latency target, fallbacks across providers.
+- 💰 **Costs under control:** [reports](https://sandaal.github.io/ai-app-server/operate/usage/) and budgets by person, team, customer, app and key, routing to the cheapest model that meets a latency target, fallbacks across providers.
 - 🧱 **Isolated apps:** one misbehaving app can't exhaust another's memory, disk, budget or workers.
-- 📈 **Observable:** traces of every request, model call and tool, Prometheus and OpenTelemetry metrics, and a web console.
+- 📈 **Observable:** traces of every request, model call and tool, Prometheus and OpenTelemetry metrics.
+- 🖥️ **Managed in a browser:** [Admin](https://sandaal.github.io/ai-app-server/operate/console/) lists your server and apps. Change guardrails, models, keys, budgets, secrets and backups there, run evaluations, and make signed evidence for auditors.
 - 🏠 **Runs where your data is:** a laptop, your servers, Kubernetes, Azure, or a fully offline network, with local models through llama.cpp and Ollama.
 - 🌐 **Scales out:** clusters where every node serves and data is replicated across nodes.
 
@@ -190,7 +201,7 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 
 ## Project status and help wanted
 
-**v4.2** is the current release, adding support for an AI management system (ISO/IEC 42001); **v4.1** is the first long-term-support line (proposed). The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Azure Blob, AI Search, Document Intelligence, Content Safety, Key Vault and Entra ID sign-in are tested against the real services; most other hosted model providers and services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
+**v4.3** is the current release, adding a home page and Admin, to manage the server and its apps in a browser, with costs and budgets by person and team; **v4.1** is the first long-term-support line (proposed). The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Azure Blob, AI Search, Document Intelligence, Content Safety, Key Vault and Entra ID sign-in are tested against the real services; most other hosted model providers and services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
 
 🙌 **Have that hardware, or cloud credits?** [Open a hardware offer](https://github.com/Sandaal/ai-app-server/issues/new?template=hardware-offer.yml). Remote access for a few days helps verify a feature for everyone.
 

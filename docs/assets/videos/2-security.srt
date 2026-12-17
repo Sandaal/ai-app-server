@@ -80,7 +80,7 @@ Built-in pages can sign people in themselves, with PKCE and sealed cookies, and 
 
 21
 00:01:42,180 --> 00:01:49,327
-One honest note: Entra ID sign-in is tested against a fake of its APIs so far, and live checks are planned.
+One honest note: sign-in is tested against the real Entra ID, but its Conditional Access rules aren't yet.
 
 22
 00:01:50,407 --> 00:01:51,708
@@ -115,74 +115,74 @@ Every model call is recorded with the app, model, tokens, cost and duration.
 Guardrail decisions are recorded too, with the reason. The newest record shows a prompt-injection attempt being blocked.
 
 30
-00:02:34,168 --> 00:02:39,117
-Records can be exported to your SIEM, and the console shows them to auditors and admins.
+00:02:34,168 --> 00:02:39,971
+Records can be exported to your SIEM, and Admin, the server's web interface, shows them to auditors.
 
 31
-00:02:40,197 --> 00:02:41,563
+00:02:41,051 --> 00:02:42,416
 Fourth: guardrails.
 
 32
-00:02:41,943 --> 00:02:50,391
+00:02:42,796 --> 00:02:51,244
 pii-redaction removes emails, phone numbers, card numbers and other personal data before anything is sent to a model provider.
 
 33
-00:02:50,771 --> 00:02:58,685
+00:02:51,624 --> 00:02:59,539
 Others redact personal data in answers, block topics, limit input size, or withhold answers that cite no document.
 
 34
-00:02:59,065 --> 00:03:04,463
+00:02:59,919 --> 00:03:05,316
 prompt-injection refuses messages that try to override the instructions, like this one.
 
 35
-00:03:04,843 --> 00:03:09,963
+00:03:05,696 --> 00:03:10,816
 For more, guardrails can call Microsoft Presidio, or Azure AI Content Safety.
 
 36
-00:03:11,043 --> 00:03:12,259
+00:03:11,896 --> 00:03:13,112
 Fifth: secrets.
 
 37
-00:03:12,639 --> 00:03:18,719
+00:03:13,492 --> 00:03:19,572
 Provider keys never belong in app files. aiapp secret set stores them encrypted on the server.
 
 38
-00:03:19,099 --> 00:03:20,613
+00:03:19,952 --> 00:03:21,467
 Apps refer to them by name.
 
 39
-00:03:20,993 --> 00:03:26,924
+00:03:21,847 --> 00:03:27,777
 Or keep them in Azure Key Vault or HashiCorp Vault, where your security team already manages them.
 
 40
-00:03:27,304 --> 00:03:34,195
-HashiCorp Vault is tested against a real Vault server; Azure Key Vault against a fake of its API, for now.
+00:03:28,157 --> 00:03:33,299
+Both are tested against the real thing: a HashiCorp Vault server, and Azure Key Vault.
 
 41
-00:03:35,275 --> 00:03:39,051
+00:03:34,379 --> 00:03:38,155
 The docs include a short checklist for opening a server to the network.
 
 42
-00:03:39,431 --> 00:03:45,105
+00:03:38,535 --> 00:03:44,209
 Require credentials on every app, put HTTPS in front, and back up the master key.
 
 43
-00:03:45,485 --> 00:03:49,688
+00:03:44,589 --> 00:03:48,792
 Then choose guardrails and quotas for each app, and export the audit log.
 
 44
-00:03:50,068 --> 00:03:54,484
+00:03:49,172 --> 00:03:53,588
 That's the security model: one review of the platform, instead of one per app.
 
 45
-00:03:55,564 --> 00:04:01,025
+00:03:54,668 --> 00:04:00,129
 Next in this series: hardware support, from a laptop CPU to GPU servers.
 
 46
-00:04:01,405 --> 00:04:08,360
+00:04:00,509 --> 00:04:07,464
 AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
 
 47
-00:04:08,740 --> 00:04:15,268
+00:04:07,844 --> 00:04:14,372
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
 

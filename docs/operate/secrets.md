@@ -2,6 +2,9 @@
 
 ## Secrets stored by the server
 
+!!! tip "In Admin"
+    Select the server, then **Secrets**, to add, replace or delete them. Values are never shown. Connect a vault under **Security and sign-in**. See [Admin](console.md#manage-the-server).
+
 ```bash
 aiapp secret set OPENAI_API_KEY        # asks for the value; stored encrypted
 aiapp secret list                      # names only

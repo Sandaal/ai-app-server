@@ -18,12 +18,17 @@ export class ModelError extends Error {
   }
 }
 
+/** How much a reasoning model thinks before it answers. */
+export type Effort = "low" | "medium" | "high";
+
 export interface ChatOptions {
   system?: string;
   history?: Message[];
   messages?: Message[];
   temperature?: number;
   maxTokens?: number;
+  /** How much a reasoning model thinks first. Default: the model's `effort:` in ai-app.yaml. */
+  effort?: Effort;
   images?: ImageInput[];
 }
 
@@ -60,10 +65,14 @@ function buildMessages(user: string | undefined, o: ChatOptions): object[] {
   return out;
 }
 
-function options(o: { temperature?: number; maxTokens?: number }, extra: Record<string, unknown> = {}): object {
+function options(o: { temperature?: number; maxTokens?: number; effort?: Effort }, extra: Record<string, unknown> = {}): object {
   const opts: Record<string, unknown> = { ...extra };
   if (o.temperature !== undefined) opts.temperature = o.temperature;
   if (o.maxTokens !== undefined) opts.max_tokens = o.maxTokens;
+  if (o.effort !== undefined) {
+    if (!["low", "medium", "high"].includes(o.effort)) throw new Error('effort is "low", "medium" or "high"');
+    opts.effort = o.effort;
+  }
   return toStruct(opts);
 }
 
@@ -121,7 +130,7 @@ export class Model {
   }
 
   /** One model turn with tools offered: { text, calls }. */
-  async turn(messages: Message[], o: { tools?: { name: string; description?: string; parameters?: unknown }[]; system?: string; temperature?: number } = {}) {
+  async turn(messages: Message[], o: { tools?: { name: string; description?: string; parameters?: unknown }[]; system?: string; temperature?: number; effort?: Effort } = {}) {
     const req = {
       invocation_id: invocationId(), model: this.name, messages: buildMessages(undefined, { system: o.system, history: messages }),
       options: options(o), tools: (o.tools ?? []).map((t) => ({ name: t.name, description: t.description ?? "", parameters_json: JSON.stringify(t.parameters ?? {}) })),
@@ -141,7 +150,7 @@ export class Model {
    * the app's MCP servers' tools are offered too. A failing tool is reported
    * to the model as an error rather than thrown.
    */
-  async run(user: string | undefined, o: { tools?: Tool[]; mcp?: boolean; system?: string; history?: Message[]; maxSteps?: number; temperature?: number } = {}): Promise<AgentResult> {
+  async run(user: string | undefined, o: { tools?: Tool[]; mcp?: boolean; system?: string; history?: Message[]; maxSteps?: number; temperature?: number; effort?: Effort } = {}): Promise<AgentResult> {
     const local = new Map((o.tools ?? []).map((t) => [t.name, t]));
     let offered: { name: string; description: string; parameters: unknown }[] = [...local.values()].map((t) => ({ name: t.name, description: t.description, parameters: t.parameters }));
     if (o.mcp ?? true) {
@@ -153,7 +162,7 @@ export class Model {
     if (user !== undefined) convo.push({ role: "user", content: user });
     const steps: AgentResult["steps"] = [];
     for (let i = 0; i < (o.maxSteps ?? 8); i++) {
-      const reply = await this.turn(convo, { tools: offered, system: o.system, temperature: o.temperature });
+      const reply = await this.turn(convo, { tools: offered, system: o.system, temperature: o.temperature, effort: o.effort });
       if (!reply.calls.length) {
         convo.push({ role: "assistant", content: reply.text });
         return { text: reply.text, steps, messages: convo };

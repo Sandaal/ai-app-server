@@ -23,9 +23,19 @@
 ## After installing
 
 1. Start the server: `aiapp serve`. It listens on `127.0.0.1:8080`, so only this machine can reach it at first.
-2. Check it: `aiapp health`, or open `http://127.0.0.1:8080/health`.
+2. Check it: the first time, your browser opens the welcome page. If it doesn't, open `http://127.0.0.1:8080/`.
 3. Connect a model: [Model providers](models.md).
 4. Build your first app: [Quickstart](../get-started/quickstart.md).
+
+### The welcome page
+
+![The home page: the server's status, your apps, and what you can manage](../assets/console/home.png)
+
+On the server's own machine, the page at `/` is the starting point: the server's status, your apps with their links, the pages of [Admin](../operate/console.md) to manage the server, the steps to create an app, and every feature with its guide and whether it's on, used by an app, or available. Select a feature's state to see or change it in Admin. From any other address it shows only that the server is running, without the version or your apps.
+
+To show your own app there, start the server with `--root-page APP` (or set `AIAPP_ROOT_PAGE`). `--root-page off` answers 404 instead.
+
+To stop the browser from opening on the first start, use `aiapp serve --no-open`. It never opens for services, containers or SSH sessions.
 
 !!! warning "Back up the master key"
     On first start the server creates `master.key` in its data folder (`~/.aiapp`, or `%USERPROFILE%\.aiapp` on Windows). It encrypts everything. **Keep a copy somewhere safe and separate from your backups**: without it, no backup can be read. See [Backups](../operate/backups.md).

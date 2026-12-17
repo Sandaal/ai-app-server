@@ -7,14 +7,14 @@ hide:
 
 <div class="hero" markdown>
 
-<p class="hero-eyebrow">Free to use · v4.2 · Windows, macOS, Linux, Docker, Kubernetes</p>
+<p class="hero-eyebrow">Free to use · v4.3 · Windows, macOS, Linux, Docker, Kubernetes</p>
 
 # Ship AI apps, <br>not infrastructure.
 
 <p class="hero-lead">AI App Server runs chat over your documents, extraction, agents and approval workflows from <strong>one small config file</strong>. The web service, vector search, memory, job queue, model gateway, guardrails and audit log are already inside. One download, about 20 MB.</p>
 
 [Get started in 10 minutes](get-started/quickstart.md){ .md-button .md-button--primary }
-[Download v4.2](download.md){ .md-button }
+[Download v4.3](download.md){ .md-button }
 [See it on GitHub](https://github.com/Sandaal/ai-app-server){ .md-button }
 
 </div>
@@ -31,10 +31,23 @@ aiapp deploy                                         # live at /apps/hr-bot/: ch
 
 <figure class="demo" markdown>
 ![From aiapp new to a chat that answers from your documents with sources, in three commands](assets/demo.gif)
-<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the seven walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
+<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the eight walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
 </figure>
 
-## New in v4.2: audit-ready AI, from the first deploy
+## New in v4.3: manage it in a browser
+
+![Admin: your server and apps on the left, their features with their state in the middle, actions on the right](assets/console/server.png)
+
+The server now opens with a home page that shows your apps and everything you have installed. From there, [Admin](operate/console.md) manages what you change most: guardrails, models, API keys, budgets, secrets, backups and more. A change to an app starts a new version without downtime, and one click undoes it.
+
+**Costs, per person and team:** [usage reports](operate/usage.md) show what AI costs by person, team, model or app, and budgets keep it in check. **[Reasoning effort](install/models.md#reasoning-effort)** sets how much a model thinks, for a model or a single call.
+
+<video controls preload="none" width="100%" poster="assets/videos/8-admin-thumbnail.png">
+  <source src="assets/videos/8-admin.mp4" type="video/mp4">
+  <track kind="captions" src="assets/videos/8-admin.vtt" srclang="en" label="English">
+</video>
+
+## Also new in v4: audit-ready AI, from the first deploy
 
 Sooner or later every AI system meets an auditor, a regulator or a customer's risk team, asking the same questions: *which AI systems do you run, who owns them, what could they harm, who can stop them, and can you prove it?* AI App Server now keeps those answers as you build, and **helps you meet ISO/IEC 42001**.
 
@@ -208,13 +221,19 @@ Start from a blueprint that already works, and change only what you need.
 
     ---
 
-    Token and cost budgets per app and per key. Route each request to the cheapest model that meets its latency target, and fall back across providers.
+    See what AI costs by person, team, model and app, with [budgets](operate/usage.md) for each. Route each request to the cheapest model that meets its latency target, and fall back across providers.
 
 -   :material-chart-timeline-variant: **Observable**
 
     ---
 
-    Traces of every request, model call and tool, plus Prometheus and OpenTelemetry metrics and a web console.
+    Traces of every request, model call and tool, plus Prometheus and OpenTelemetry metrics.
+
+-   :material-view-dashboard-outline: **Managed in a browser**
+
+    ---
+
+    [Admin](operate/console.md) lists your server and apps. Change guardrails, models, keys, budgets, secrets and backups there, run evaluations, and make signed evidence for auditors.
 
 -   :material-backup-restore: **Safe to change**
 

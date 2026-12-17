@@ -4,12 +4,15 @@ The server keeps an encrypted audit log of what happens, without prompts or answ
 
 | Record type | Written when |
 |---|---|
-| `model_chat`, `model_embed`, … | a model is called: app, model, tokens, cost, duration, key |
+| `model_chat`, `model_embed`, … | a model is called: app, model, tokens, cost, duration, and who it was for: key, person, team and tenant |
+| `agent_stopped` | an agent [repeated the same tool call](../build/agents.md#when-an-agent-repeats-itself) and was stopped |
 | `guardrail` | a guardrail redacts or blocks (and why) |
 | `tool_call`, `mcp_call` | a tool runs, or an MCP client calls the app |
-| `console_login`, `console_action` | someone signs in to the hosted console, or acts in it |
+| `config_changed` | someone changes an app's or the server's settings in Admin: which settings, never their values |
+| `console_login`, `console_action` | someone signs in to the hosted Admin, or acts in it |
 | `app_event` | an app records an event with `app.audit.record` (below) |
 | `access_denied` | a signed-in caller is refused by a route's roles or step-up |
+| `captures_read` | someone reads an app's [kept questions and answers](ai-governance.md#content-capture-keep-what-the-model-saw) |
 | `data_erase`, `legal_hold`, `legal_hold_released` | [data erasure and legal holds](data-lifecycle.md) |
 
 ## Your app's own events
@@ -36,9 +39,12 @@ aiapp audit --subject oidc:1f2e... --json     # one person; JSON lines
 aiapp logs hr-bot                             # just one app's model calls
 ```
 
-The console's *Audit log* view shows it to `auditor` and `admin` roles.
+In Admin, select **Audit log**. In the hosted Admin, it needs the `auditor` or `admin` role.
 
 ## Send it to your SIEM
+
+!!! tip "In Admin"
+    Select the server, then **Audit export and monitoring**. Start from an example for syslog, Splunk or OpenTelemetry; the server checks the text before saving it. See [Admin](console.md#manage-the-server).
 
 Create `audit-export.yaml` in the data folder (or pass `--audit-export FILE`; Helm: `auditExport:`), then restart:
 

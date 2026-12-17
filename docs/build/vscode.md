@@ -72,7 +72,7 @@ You don't need a GPU or a cloud account. VS Code in the browser (vscode.dev) isn
         ```json
         {
           "name": "AI App Server",
-          "image": "ghcr.io/sandaal/aiapp-server:4.2",
+          "image": "ghcr.io/sandaal/aiapp-server:4.3",
           "remoteUser": "aiapp",
           "mounts": ["source=aiapp-vscode-data,target=/data,type=volume"],
           "runArgs": ["--add-host=host.docker.internal:host-gateway"],
@@ -184,7 +184,7 @@ The answer, 25 days, comes with its source. Leave it running: when you save a ch
 | Save a version you can return to | **AI App: Deploy** |
 | Go back to an earlier version | Explorer → **AI Apps** view → right-click a version → *Roll Back to This Version* |
 | See what the model was asked, and the cost | **AI App: Show Model Calls**, **AI App: Show Recent Traces** |
-| See everything in a web page | **AI App: Open Console** |
+| See and manage the server and your apps in a web page | **AI App: Open Admin** ([Admin](../operate/console.md)) |
 | Start from another app | **AI App: New App from Blueprint…**: the [ten blueprints](blueprints.md), or Prime Health, nine agents on the [agent mesh](mesh.md) (a download of about 110 KB; follow *Run it* in its README) |
 
 New apps include `.github/copilot-instructions.md`, so GitHub Copilot and assistants that read it know the SDK.

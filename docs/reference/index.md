@@ -1,7 +1,7 @@
 # Reference
 
 - [Commands](cli.md): every `aiapp` command.
-- [Server configuration files](config-files.md): `gateway.yaml`, `console.yaml`, `audit-export.yaml`.
+- [Server configuration files](config-files.md): `gateway.yaml`, `console.yaml`, `audit-export.yaml`, `settings.yaml`.
 - [Environment variables](environment.md).
 - [HTTP endpoints](http.md): what the server answers on.
 - [FAQ](faq.md).

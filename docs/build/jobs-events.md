@@ -25,7 +25,7 @@ async def start(req):                  # a route that starts it
 job = await app.jobs.get(job_id)       # job.state: queued, running, waiting, done, dead, canceled
 ```
 
-A job that fails is retried with backoff; after `max_attempts` it is **dead**. From the CLI: `aiapp jobs APP`, `aiapp jobs show|retry|cancel APP ID`; or the [console](../operate/console.md).
+A job that fails is retried with backoff; after `max_attempts` it is **dead**. From the CLI: `aiapp jobs APP`, `aiapp jobs show|retry|cancel APP ID`; or [Admin](../operate/console.md).
 
 ## Queues, priorities and fair share
 
@@ -98,7 +98,7 @@ aiapp dead replay APP orders.dead           # after fixing the handler, send the
 aiapp dead purge APP orders.dead --yes      # or delete them
 ```
 
-The [console](../operate/console.md) can replay and purge too.
+[Admin](../operate/console.md) can replay and purge too, on the app's **Failed events** page.
 
 ### Read topics yourself
 

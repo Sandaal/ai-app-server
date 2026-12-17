@@ -1,0 +1,242 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.716
+An AI app is live. Now someone has to run it.
+
+2
+00:00:04.096 --> 00:00:09.109
+Which model does it use? Who is spending what? Did the last change make the answers worse?
+
+3
+00:00:09.489 --> 00:00:14.417
+Version 4.3 of AI App Server answers those questions in your browser.
+
+4
+00:00:15.497 --> 00:00:21.279
+In this video: a home page, Admin, costs and budgets, and how to change an app without fear.
+
+5
+00:00:22.359 --> 00:00:25.175
+Install the server, start it, and open its address.
+
+6
+00:00:25.555 --> 00:00:30.760
+The home page shows that it's running, and your apps, with links to open and manage each one.
+
+7
+00:00:31.140 --> 00:00:35.513
+Below that is every feature of the server, with its guide and whether it's on.
+
+8
+00:00:35.893 --> 00:00:39.200
+From the network, visitors see only that the server is running.
+
+9
+00:00:40.280 --> 00:00:42.499
+Admin works like other server managers.
+
+10
+00:00:42.879 --> 00:00:44.905
+The server and its apps are on the left.
+
+11
+00:00:45.285 --> 00:00:50.832
+In the middle are the features of what you selected, each with its state. On the right is what you can do.
+
+12
+00:00:51.212 --> 00:00:56.929
+Select an app, and you see its sign-in, guardrails, models, budgets, documents, jobs and more.
+
+13
+00:00:57.309 --> 00:01:01.619
+Anything that needs attention stands out, like an app that's open to anyone.
+
+14
+00:01:02.699 --> 00:01:05.472
+Let's change something. These are an app's guardrails.
+
+15
+00:01:05.852 --> 00:01:10.759
+We want personal data hidden in answers too, so we turn that on, and select Apply.
+
+16
+00:01:11.139 --> 00:01:15.960
+The server starts a new version of the app, checks it, and switches over without downtime.
+
+17
+00:01:16.340 --> 00:01:19.028
+If it wasn't what you wanted, Undo puts it back.
+
+18
+00:01:19.408 --> 00:01:22.949
+Every version is listed, and you can run an earlier one again.
+
+19
+00:01:23.329 --> 00:01:29.004
+Copy a change you keep into the app's project too, so the next deploy doesn't bring the old value back.
+
+20
+00:01:30.084 --> 00:01:34.671
+Then the question every finance team asks: what does this cost, and who spends it?
+
+21
+00:01:35.051 --> 00:01:41.259
+Usage and cost shows it by person or key, and also by model, app, route, customer or day.
+
+22
+00:01:41.639 --> 00:01:46.844
+Or by team. The team comes from your company sign-in, so there's nothing to keep up to date.
+
+23
+00:01:47.224 --> 00:01:52.088
+The numbers are kept for four hundred days, and you can download them for your own reports.
+
+24
+00:01:52.468 --> 00:01:58.015
+They're the server's own count, tokens times price. Your provider's invoice is the final word.
+
+25
+00:01:59.095 --> 00:02:01.612
+Seeing the cost is good. Limiting it is better.
+
+26
+00:02:01.992 --> 00:02:05.405
+Give each person a daily budget, or one person their own.
+
+27
+00:02:05.785 --> 00:02:07.321
+Give a team a monthly one.
+
+28
+00:02:07.701 --> 00:02:14.443
+These come on top of the app's budget and each key's. When one is used up, calls are refused until the next day or month.
+
+29
+00:02:15.523 --> 00:02:21.219
+Reasoning models think before they answer. More thinking helps with hard questions, and costs more.
+
+30
+00:02:21.599 --> 00:02:23.881
+Choose low, medium or high, for a model.
+
+31
+00:02:24.261 --> 00:02:27.163
+Or for a single call, in Python or JavaScript.
+
+32
+00:02:27.543 --> 00:02:39.212
+In one test with gpt-5.4-mini, a word problem was wrong with the default, and right on low, for a hundred and twenty-five tokens. High used over three thousand.
+
+33
+00:02:39.592 --> 00:02:43.219
+So start low, and go up only when your evaluations improve.
+
+34
+00:02:44.299 --> 00:02:46.667
+And evaluations are in Admin as well.
+
+35
+00:02:47.047 --> 00:02:49.905
+They ask the app questions with known good answers.
+
+36
+00:02:50.285 --> 00:02:55.960
+Here the first model passed five of seven. After changing to a larger one, all seven pass.
+
+37
+00:02:56.340 --> 00:03:01.161
+For each case you see the answer, what failed, and what got worse since the last run.
+
+38
+00:03:01.541 --> 00:03:05.296
+The answers here come from a stand-in model. Yours will use your own.
+
+39
+00:03:06.376 --> 00:03:09.896
+If you sell an app to several companies, each one has its own row.
+
+40
+00:03:10.276 --> 00:03:12.879
+Their people see only their own company's data.
+
+41
+00:03:13.259 --> 00:03:17.653
+You see what each one costs and stores, and can give it a name and its own limits.
+
+42
+00:03:18.733 --> 00:03:22.552
+An app can also be a tool for AI assistants, over MCP.
+
+43
+00:03:22.932 --> 00:03:26.196
+Turn it on, and choose which tools and routes they may use.
+
+44
+00:03:26.576 --> 00:03:31.184
+Admin gives you the setup to paste into Claude, VS Code and other clients.
+
+45
+00:03:31.564 --> 00:03:36.001
+A tool that waits for a person's approval, like this refund, can't be published.
+
+46
+00:03:37.081 --> 00:03:41.049
+Every change made here is in the audit log, without secret values.
+
+47
+00:03:41.429 --> 00:03:43.883
+One button checks that no record was altered.
+
+48
+00:03:44.263 --> 00:03:48.849
+And another makes a signed bundle of evidence for an auditor, for the period you choose.
+
+49
+00:03:49.929 --> 00:03:54.153
+Prefer the command line? Everything in Admin is there too, or in a file.
+
+50
+00:03:54.533 --> 00:03:55.664
+Costs by team.
+
+51
+00:03:56.044 --> 00:03:56.940
+A budget.
+
+52
+00:03:57.320 --> 00:04:00.413
+An evaluation of the deployed app, for your pipeline.
+
+53
+00:04:01.493 --> 00:04:02.837
+Who can change things?
+
+54
+00:04:03.217 --> 00:04:10.620
+On the server's own machine, Admin opens with a private link. Anyone who has that link can change settings, so don't share it.
+
+55
+00:04:11.000 --> 00:04:18.616
+For your team there's a hosted Admin, with company sign-in and roles. It shows the same pages, without changing settings.
+
+56
+00:04:18.996 --> 00:04:21.257
+Stored keys and secrets are never shown.
+
+57
+00:04:21.637 --> 00:04:26.181
+And deploying code, removing apps and restoring backups stay on the command line.
+
+58
+00:04:27.261 --> 00:04:30.504
+That's the end of this eight-part series. Thanks for watching.
+
+59
+00:04:30.884 --> 00:04:37.839
+AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
+
+60
+00:04:38.219 --> 00:04:44.747
+Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
+

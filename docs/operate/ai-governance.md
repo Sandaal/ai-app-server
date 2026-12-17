@@ -7,6 +7,9 @@ An organization that runs an AI management system, for example one certified to 
 
 ## Describe each AI system: `ai_system`
 
+!!! tip "In Admin"
+    Select the app, then **AI system description**, **Concerns**, **Answer quality** or **Keep questions and answers**, to see and change them. **AI systems** (select the server) lists every app's owner, purpose and risk. **Signed evidence** makes a bundle for an auditor. Impact assessments are files in the app's project. See [Admin](console.md#manage-an-app).
+
 Add `ai_system:` to `ai-app.yaml`:
 
 ```yaml
@@ -29,7 +32,7 @@ ai_system:
 ```
 
 - **Checked on deploy:** owner, purpose and risk are required; dates are `YYYY-MM-DD`, and `review_by` must come after `reviewed`; `impact_assessment` must be a file inside the app folder.
-- **Shown by:** `aiapp apps` (RISK and OWNER columns, with "review due" once `review_by` has passed), `aiapp apps --json`, and the console's app overview.
+- **Shown by:** `aiapp apps` (RISK and OWNER columns, with "review due" once `review_by` has passed), `aiapp apps --json`, and the app's **AI system description** in Admin.
 - **Versioned with the app:** each version keeps the description it was deployed with, so the history shows what was declared when.
 
 ## Require it: `governance.require_ai_system`
@@ -51,11 +54,16 @@ aiapp register --markdown      # the same as a document, one section per system
 aiapp register --json          # everything, for scripts
 ```
 
-Each entry has the app's `ai_system` description, its models (with the model cards from [model governance](../install/models.md#model-governance)), data sources (kind and location, without credentials), MCP tools, tools that need approval, guardrails, mesh permissions, and how many versions it has. Apps without `ai_system` are listed as not described. The console's **AI systems** view shows the same list.
+Each entry has the app's `ai_system` description, its models (with the model cards from [model governance](../install/models.md#model-governance)), data sources (kind and location, without credentials), MCP tools, tools that need approval, guardrails, mesh permissions, and how many versions it has. Apps without `ai_system` are listed as not described. Admin's **AI systems** view shows the same list.
 
 ## Evidence bundles
 
-An auditor asks for evidence over a period. One command collects it, and the server signs it:
+An auditor asks for evidence over a period. The server collects it in one bundle and signs it.
+
+!!! tip "In Admin"
+    Select the server, then **Signed evidence**. Choose the period and select **Create and download**. The page also shows the public key to give the auditor.
+
+Or with one command:
 
 ```bash
 aiapp evidence --since 2026-11-01 --until 2026-12-01      # every app
@@ -82,7 +90,7 @@ aiapp evidence verify claims-nov --key "$KEY"       # OK, or which file was chan
 
 The signing key is created on first use and kept in the server's encrypted store; back it up with the rest of the data (`aiapp backup`). A bundle holds at most 200,000 audit records; for longer periods, use narrower periods or the copy in your SIEM. Audit records don't contain prompts or answers; apps that need them turn on [content capture](#content-capture-keep-what-the-model-saw).
 
-Only the `auditor` and `admin` console roles can fetch evidence over the console's API; `aiapp evidence` runs on the server machine like the other admin commands.
+In the [hosted Admin](console.md#hosted-console-with-sign-in), **Signed evidence** needs the `auditor` or `admin` role; `aiapp evidence` runs on the server machine like the other admin commands.
 
 ## Concerns: let people report problems
 
@@ -116,7 +124,7 @@ aiapp concerns claims --state all --json
 aiapp concerns resolve claims cn_… --note "Reviewed: the plan excludes this item; wrote to the member"
 ```
 
-Resolving writes a `concern_resolved` record with the note and who resolved it, so the audit log holds the whole history and evidence bundles count both. In the console, each app's **Concerns** tab lists them for the `auditor` role (concerns can hold personal details), and the `operator` role can resolve them there with a note.
+Resolving writes a `concern_resolved` record with the note and who resolved it, so the audit log holds the whole history and evidence bundles count both. In Admin, each app's **Concerns** page lists them for the `auditor` role (concerns can hold personal details), and the `operator` role can resolve them there with a note.
 
 ## Content capture: keep what the model saw
 
@@ -140,6 +148,11 @@ aiapp capture claims --invocation inv-123     # what the model was given and ans
 aiapp capture claims --limit 20 --json
 aiapp capture purge claims                    # delete them all before their retention ends
 ```
+
+In Admin on the server machine, the app's **Keep questions and answers** page turns capture on, shows what is kept and deletes it. The hosted Admin doesn't show kept text.
+
+- **Reading is audited:** each time someone reads kept calls, from Admin or the CLI, the audit log gets a `captures_read` record.
+- **Legal holds:** a [hold](data-lifecycle.md#legal-holds) on the app keeps its captured calls past their retention. While the app has any hold, they can't be purged.
 
 Turn capture on only where you need it: captured text is personal data when your users' messages are. Record the decision, and the retention, in the app's impact assessment.
 
@@ -168,7 +181,7 @@ aiapp quality claims
 #   failed 2026-12-08 08:41  inv-7f3…  The answer doesn't cite a plan section.
 ```
 
-The console's **Evals** tab shows the live pass rate and the recent failures above the eval runs. With [content capture](#content-capture-keep-what-the-model-saw) on, `aiapp capture claims --invocation ID` shows what a failed answer was given and said.
+In Admin, the app's **Answer quality** page shows the live pass rate and the recent failures. With [content capture](#content-capture-keep-what-the-model-saw) on, `aiapp capture claims --invocation ID` shows what a failed answer was given and said.
 
 ## Impact assessments
 

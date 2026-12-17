@@ -44,7 +44,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 aiapp serve
 ```
 
-Leave it running, and open a second terminal for the next steps. Check it with `aiapp health`.
+The first time, your browser opens the server's home page. Leave the server running, and open a second terminal for the next steps. `aiapp health` checks it from there.
 
 ## 3. Connect a model
 
@@ -106,6 +106,6 @@ The answer streams back with citations such as `[1]`, pointing at the documents 
 - **Change documents:** edit `policies/` and run `aiapp deploy` again. Only changed files are re-indexed.
 - **See usage and cost:** `aiapp logs hr-bot`.
 - **See one request step by step:** `aiapp trace` and `aiapp trace ID`.
-- **Open the console:** `aiapp console`.
+- **Manage it in a browser:** open `http://127.0.0.1:8080/` and select **Open Admin**, or run `aiapp admin`. There you can change the app's guardrails, models, keys and budgets; see [Admin](../operate/console.md).
 - **Try another blueprint:** [the ten blueprints](../build/blueprints.md).
 - **Let others use it safely:** [Security checklist](../operate/security.md).

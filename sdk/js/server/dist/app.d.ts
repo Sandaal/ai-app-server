@@ -21,12 +21,16 @@ export declare class ModelError extends Error {
     retryable: boolean;
     constructor(code: string, message: string, retryable?: boolean);
 }
+/** How much a reasoning model thinks before it answers. */
+export type Effort = "low" | "medium" | "high";
 export interface ChatOptions {
     system?: string;
     history?: Message[];
     messages?: Message[];
     temperature?: number;
     maxTokens?: number;
+    /** How much a reasoning model thinks first. Default: the model's `effort:` in ai-app.yaml. */
+    effort?: Effort;
     images?: ImageInput[];
 }
 /** A tool the model may call: a function plus its description and JSON Schema parameters. */
@@ -74,6 +78,7 @@ export declare class Model {
         }[];
         system?: string;
         temperature?: number;
+        effort?: Effort;
     }): Promise<{
         text: string;
         calls: ToolCall[];
@@ -90,6 +95,7 @@ export declare class Model {
         history?: Message[];
         maxSteps?: number;
         temperature?: number;
+        effort?: Effort;
     }): Promise<AgentResult>;
     /** Embeds texts with this (embedding) model. */
     embed(inputs: string[]): Promise<number[][]>;

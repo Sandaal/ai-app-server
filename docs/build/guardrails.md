@@ -15,6 +15,9 @@ guardrails:
 
 ## Built-in guardrails
 
+!!! tip "In Admin"
+    Select the app, then **Guardrails**, to turn them on and off or only record. Other settings in the table are set in `ai-app.yaml`. See [Admin](../operate/console.md#manage-an-app).
+
 | Guardrail | Stage | What it does | Settings |
 |---|---|---|---|
 | `pii-redaction` | model calls | redacts emails, phone numbers, card numbers (Luhn-checked), US SSNs and IP addresses in everything sent to a model provider | |

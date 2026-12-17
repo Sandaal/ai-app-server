@@ -1,5 +1,8 @@
 # Monitoring
 
+!!! tip "In Admin"
+    Select the server, then **Audit export and monitoring**, to set the metrics address and the OpenTelemetry collector. They're used after a restart. See [Admin](console.md#manage-the-server).
+
 ## Health
 
 ```bash
@@ -13,7 +16,7 @@ curl http://127.0.0.1:8080/health
 aiapp serve --metrics-addr 127.0.0.1:9464     # or AIAPP_METRICS_ADDR; Helm: metrics.enabled
 ```
 
-Metrics include requests and latency per app and route, model calls, tokens and cost, cache hits, guardrail decisions, tool calls, background jobs, workers (ready, restarts), evals pass rate, MCP calls and audit export. All are prefixed `aiapp_`.
+Metrics include requests and latency per app and route, model calls, tokens and cost, cache hits, guardrail decisions, tool calls, agents stopped for repeating themselves, background jobs, workers (ready, restarts), evals pass rate, MCP calls and audit export. All are prefixed `aiapp_`.
 
 ## OpenTelemetry (traces, metrics, logs)
 
@@ -36,7 +39,7 @@ aiapp serve
 
 ## Without any backend
 
-`aiapp trace`, `aiapp logs` and the [console](console.md) show recent traces and model calls, kept in memory since the server started.
+`aiapp trace`, `aiapp logs` and [Admin](console.md) show recent traces and model calls, kept in memory since the server started.
 
 ## Logs
 

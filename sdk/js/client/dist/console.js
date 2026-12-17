@@ -73,12 +73,22 @@ export class ConsoleClient {
     /** The AI system register: each app's owner, purpose, risk, models, sources and versions. */
     register() { return this.get("register"); }
     quota(app) { return this.get("quotas/" + encodeURIComponent(app)); }
+    /** Tokens and cost, grouped by person, team, model, route, app, tenant or day (operator role). */
+    usage(q = {}) {
+        return this.get("usage", q);
+    }
     versions(app) { return this.get(appPath(app, "versions")); }
     logs(app, limit = 500) { return this.get(appPath(app, "logs"), { limit }); }
     /** Live answer quality: the pass rate against the app's quality: criteria. */
     quality(app) { return this.get(appPath(app, "quality")); }
     evals(app, limit = 30) { return this.get(appPath(app, "evals"), { limit }); }
     evalRun(app, id = "latest") { return this.get(appPath(app, "evals/" + encodeURIComponent(id))); }
+    /** The evaluation cases of the deployed version, and the progress of a run started with startEvals. */
+    evalState(app) { return this.get(appPath(app, "evals/run")); }
+    /** Kafka bridges: state, records copied and the last problem. */
+    kafka(app) { return this.get(appPath(app, "kafka")); }
+    /** Customer organizations of an app that keeps tenants apart: what each uses, and its limits (operator role). */
+    tenants(app) { return this.get(appPath(app, "tenants")); }
     dead(app) { return this.get(appPath(app, "dead")); }
     jobs(app) { return this.get(appPath(app, "jobs")); }
     cron(app) { return this.get(appPath(app, "cron")); }
@@ -99,6 +109,9 @@ export class ConsoleClient {
     cancelJob(app, id) { return this.act(appPath(app, "jobs/" + encodeURIComponent(id) + "/cancel")); }
     runCron(app, name) { return this.act(appPath(app, "cron/" + encodeURIComponent(name) + "/run")); }
     syncSources(app) { return this.act(appPath(app, "connectors/sync")); }
+    /** Runs the deployed version's evaluation cases on the server; follow it with evalState. */
+    startEvals(app, q = {}) { return this.send("POST", "api/admin/" + appPath(app, "evals/run"), undefined, q); }
+    stopEvals(app) { return this.act(appPath(app, "evals/stop")); }
     /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
     /** Concerns people reported about an app (auditor role); resolving one needs the operator role and a note. */
     concerns(app, state = "open") { return this.get(appPath(app, "concerns"), { state }); }

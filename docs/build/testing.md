@@ -66,7 +66,7 @@ def test_approver_can_list(aiapp_client, aiapp_key):
 
 `aiapp` (the harness), `aiapp_models`, `aiapp_client`, `aiapp_key`.
 
-## Evaluations: `aiapp eval`
+## Evaluations: `aiapp eval` { #evaluations-aiapp-eval }
 
 Golden cases, run against the deployed app with real models:
 
@@ -95,7 +95,23 @@ Other checks: `status`, `regex`, `citations: { min: 1, sources: [leave.md] }`. `
 ```bash
 aiapp eval                               # pass/fail per case, compared with the last run
 aiapp eval --min-pass 0.9 --no-regress   # as a CI gate
-aiapp eval --history                     # past runs (also in the console's Evals tab)
+aiapp eval --history                     # past runs (also in Admin: the app's Evaluations)
 ```
 
 New apps come with starter cases.
+
+### From Admin, or on the server
+
+In Admin, open the app's **Evaluations** page and select **Start**. It shows the progress, then which cases failed and which got worse since the run before. `aiapp eval --deployed my-app` does the same from a terminal. Both use the cases that were deployed with the app, so deploy after you change them.
+
+![An app's evaluations in Admin: two runs with their pass rate, then each case with its answer](../assets/console/evaluations.png)
+
+The server sends each case the way a caller would, so guardrails, budgets and policies apply. It acts as the caller `evaluation`, which needs no key and has no roles. For a route that needs one, give the case its role:
+
+```yaml
+roles: [hr]              # for every case in the file
+cases:
+  - { name: salary bands, route: /staff, input: Which bands are there?, roles: [hr, manager], expect: { contains: ["B2"] } }
+```
+
+Cases for routes with `step_up` fail, because nobody signs in. If the app keeps customer organizations apart, what the cases store is kept apart too.

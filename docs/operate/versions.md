@@ -3,6 +3,7 @@
 Every `aiapp deploy` creates a new, immutable version of the app.
 
 - New workers must start and pass a health check **before** traffic switches to them.
+- A change made to an app in Admin is a new version too.
 - A broken version (code that doesn't load, a bad manifest) is refused, and the old version keeps serving.
 - Requests in progress finish on the old workers.
 
@@ -11,6 +12,8 @@ aiapp versions hr-bot          # all versions, which one serves, when each last 
 aiapp rollback hr-bot          # back to the previous version
 aiapp rollback hr-bot --to 3   # to version number 3 (or a version label: --to 1.2.0)
 ```
+
+In Admin: select the app, then **Versions** and **Run this version**, or **Roll back**.
 
 Rollback is instant and has no downtime. Documents, memory and other data are not rolled back; only the app's code and settings.
 

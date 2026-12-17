@@ -22,7 +22,9 @@ Only new and changed files are re-indexed on each deploy. `aiapp jobs` shows ind
 
 ## Connectors
 
-Connectors sync on a `schedule` (such as `1h` or `@daily`). `aiapp sources` shows their status; `aiapp source sync APP [NAME]` syncs now. Deleted documents are removed from the index.
+Connectors sync on a `schedule` (such as `1h` or `@daily`). `aiapp sources` shows their status; `aiapp source sync APP [NAME]` syncs now. So does the app's **Documents** page in Admin. Deleted documents are removed from the index.
+
+For folders in your app, the next `aiapp deploy` removes the files you deleted from search, and those of a folder you took out of `sources:`.
 
 === "Git"
 
@@ -116,6 +118,8 @@ for h in hits:
 See [Storage, memory and search](storage.md).
 
 ## Scanned documents and images (OCR)
+
+Set it in `ai-app.yaml`, or in Admin: select the app, then **Scanned documents (OCR)**.
 
 ```yaml
 ocr: { engine: tesseract, languages: [eng, deu] }      # on the server; the Docker image includes it

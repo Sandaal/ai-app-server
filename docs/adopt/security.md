@@ -64,9 +64,9 @@ This page is for the people who must say yes before agents run part of the busin
 - **API keys** are stored hashed and shown once. Give them roles, and require roles on routes. See [API keys and roles](../operate/keys.md).
 - **Sign-in with Entra ID or any OIDC provider:** the server verifies each token's signature, issuer, audience and expiry. Provider roles or groups map to app roles. Page sign-in uses PKCE and sealed cookies, with CSRF protection. See [Sign-in](../operate/sign-in.md).
 - **Multi-tenant apps:** with `tenant_isolation: true`, each tenant's data is kept apart automatically.
-- **Administration** (deploying apps, keys, secrets, backups) happens only on the server machine, through a socket in the data folder, not over the network. Every change made that way is in the audit log (from v4.1), without request bodies.
+- **Administration** (deploying apps, keys, secrets, backups) happens only on the server machine, with the CLI or the local Admin, through a socket in the data folder, not over the network. Every change made that way is in the audit log (from v4.1), without request bodies.
 - **Failed sign-ins:** a client that sends 27 wrong keys or tokens to an app within a minute is refused for a while, and the lockout is audited.
-- **The hosted console** signs people in through your identity provider, with four roles: viewer, auditor, operator and admin. It can't reach keys, secrets, deploys or backups. See [The console](../operate/console.md).
+- **The hosted Admin** signs people in through your identity provider, with four roles: viewer, auditor, operator and admin. It can't change settings, and can't reach keys, secrets, deploys or backups. See [Admin](../operate/console.md).
 - **Approvals** go to named roles. A person needs the `approver` role and one of the roles the action names. In Prime Health, for example, a large claim goes to `claims-supervisor` and no one else.
 
 ## Secrets
@@ -82,7 +82,7 @@ An agent's model can be fooled. The server's controls don't depend on what a pro
 - **Permissions on both sides.** A call between agents runs only if the caller may call the skill **and** the skill accepts that caller. Neither agent can grant itself access. See [Permissions on both sides](../build/mesh.md#permissions-on-both-sides).
 - **Authority limits.** Each skill can have a limit, such as `amount <= 2500`. The server evaluates it over the call's arguments, never the model. If an argument the limit needs is missing, the call waits for a person (it fails closed). Above the limit, the call waits for a person in a named role, and runs only once approved. See [Authority limits](../build/mesh.md#authority-limits).
 - **At most once.** A call that was running when the server stopped is never run again, because a payment may already have gone out.
-- **No runaway chains.** The server refuses loops between agents, chains of more than 7 hops, and more than 25 calls between agents per request. Each agent has its own model budget and [quotas](../operate/quotas.md).
+- **No runaway chains.** The server refuses loops between agents, chains of more than 7 hops, and more than 25 calls between agents per request. An agent that repeats the same tool call with the same result is stopped. Each agent has its own model budget and [quotas](../operate/quotas.md).
 - **Partners' agents (A2A).** Outside agents reach only the skills you offer them, under the same permissions, limits and approvals, and each sees only its own tasks. See [A2A](../build/mesh.md#agents-outside-the-server-a2a).
 
 ## Prompt injection and untrusted input
@@ -104,17 +104,17 @@ See [Untrusted input](../build/mesh.md#untrusted-input).
 
 | What's recorded | With |
 |---|---|
-| Model calls | app, model, tokens, cost, duration, key |
+| Model calls | app, model, tokens, cost, duration, key, person, team |
 | Guardrail decisions | what was redacted or blocked, and why (never the text) |
 | Tool calls and MCP calls | the tool, the caller, the outcome |
 | Calls between agents | caller, skill, the whole chain, outcome; refusals too |
 | Approvals of calls between agents | who decided, when, and why the call needed a person |
 | Kill switch | every freeze and unfreeze, with who and why |
-| Console | sign-ins and actions |
+| Admin | sign-ins and actions; every changed setting and limit, without its value |
 
 - **Your SIEM:** records are exported as they happen, over syslog, Splunk HEC, HTTP (JSON lines) or OpenTelemetry. That covers Sentinel, Splunk, QRadar, Elastic and others. Personal data is redacted in exported records. See [Audit log and SIEM](../operate/audit.md).
 - **Traces** show every hop of a request: each agent, each call, each model call.
-- **Mission control** in the console shows the agents, the calls between them, what's waiting for a person and what's frozen. See [Mission control](../operate/console.md#mission-control).
+- **Mission control** in Admin shows the agents, the calls between them, what's waiting for a person and what's frozen. See [Mission control](../operate/console.md#mission-control).
 - **Workflow approvals** (outside the agent mesh) are recorded on the approval itself, with who decided, and in the server log.
 - **The audit log is tamper-evident** (from v4.1): records are hash-chained, and `aiapp audit verify` finds a changed, removed or inserted record. Keep `aiapp audit head` output elsewhere, or export to your SIEM, so the chain can be checked against a copy the server can't change.
 
@@ -156,7 +156,7 @@ See [Untrusted input](../build/mesh.md#untrusted-input).
 | LLM07 System prompt leakage | Secrets never in prompts or app files | Partial: keep secrets out of prompts |
 | LLM08 Vector and embedding weaknesses | Search index encrypted and kept apart per app and per tenant; untrusted sources marked | Partial |
 | LLM09 Misinformation | `citations-required` withholds answers without sources; evaluations with `aiapp eval` | Partial |
-| LLM10 Unbounded consumption | Budgets per app and per key, rate limits, concurrency limits, hop and call limits | Strong |
+| LLM10 Unbounded consumption | Budgets per app, key, person, team and customer; rate and concurrency limits; hop and call limits; agents that repeat the same call are stopped | Strong |
 
 "Strong" means the server enforces it whatever the model does. "Partial" means it helps, and your design and review still matter.
 

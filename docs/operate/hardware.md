@@ -9,7 +9,7 @@ At startup the server reads the machine's capabilities and sizes itself from the
 - GPUs, and memory the CPU and GPU share;
 - data processors (DPUs) such as NVIDIA BlueField.
 
-`aiapp hardware` shows what it found, where each kind of data goes, and what was applied.
+`aiapp hardware` shows what it found, where each kind of data goes, and what was applied. Admin has a summary: select the server, then **Hardware**.
 
 ```text
 $ aiapp hardware
@@ -102,6 +102,23 @@ replication  host     0           0 B
 | `dpu` | a DPU, or refuse to start |
 
 This version detects BlueField, BlueField-2 and BlueField-3 cards, and has only the host driver. The BlueField driver comes next. Data written with one driver stays readable with any other, because every driver must produce the same ciphertext and digests.
+
+## Prompt caches { #prompt-caches }
+
+A model server keeps the prompts it has read in memory. When the next request starts with the same text, such as the same instructions and documents, it skips that part and answers sooner. On a CPU, we measured 0.08 seconds to the first word instead of 1.21. Two things make this work better:
+
+- **Send requests that start alike to the same server.** With several servers or copies of a model, use `routing: prefix`. If that server is busy, the request goes to another one.
+- **Keep more prompts.** llama.cpp moves prompts that don't fit to ordinary memory. `cache_ram` sets how much it may use.
+
+```yaml
+# gateway.yaml
+models:
+  chat: { targets: [gpu-1, gpu-2], routing: prefix }        # or latency, cost, weighted (the default)
+local:
+  qwen: { engine: llama.cpp, model: qwen2.5-1.5b-instruct, replicas: 2, cache_ram: 4GB }   # copies use prefix by default
+```
+
+In Admin, use the forms under **Shared models and rules**, **Routing and caches**. They save to `gateway.yaml` and apply at once. Changing a local model starts it again. Not measured on GPUs yet.
 
 ## Try other machines
 

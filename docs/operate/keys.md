@@ -2,6 +2,9 @@
 
 ## Keys
 
+!!! tip "In Admin"
+    Select the app, then **API keys**, to create and revoke keys, give them roles, and set a budget for one key. **Access and sign-in** has the switch to always require one. See [Admin](console.md#manage-an-app).
+
 ```bash
 aiapp key create hr-bot --name website          # prints the key once: store it safely
 aiapp key list hr-bot
@@ -44,4 +47,4 @@ A key can also carry fixed claims for [row policies](policies.md#row-policies), 
 
 ## Budgets per key
 
-Model budgets can be set per app and per key; see [Quotas](quotas.md).
+Model budgets can be set per app, key, person and team; see [Quotas](quotas.md). To count a key's cost for a team, add `--claim team=NAME`; see [Usage and cost](usage.md#teams).

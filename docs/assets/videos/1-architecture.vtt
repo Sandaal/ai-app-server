@@ -81,150 +81,150 @@ Guardrails check the request first.
 Then your app's workers handle it, in Python or JavaScript.
 
 21
-00:01:38.191 --> 00:01:45.615
-Workers call models through the gateway, which counts tokens and cost, enforces budgets, caches, retries, and fails over.
+00:01:38.191 --> 00:01:47.385
+Workers call models through the gateway, which counts tokens and cost for each person and team, enforces budgets, caches, retries, and fails over.
 
 22
-00:01:45.995 --> 00:01:53.077
+00:01:47.765 --> 00:01:54.848
 And everything the app stores, from documents and vectors to memory, jobs and events, is encrypted on the server.
 
 23
-00:01:54.157 --> 00:01:58.424
+00:01:55.928 --> 00:02:00.195
 An app is just a folder, with one config file: ai-app.yaml.
 
 24
-00:01:58.804 --> 00:02:03.092
+00:02:00.575 --> 00:02:04.863
 This one is a complete chat over documents, from the knowledge-chat blueprint.
 
 25
-00:02:03.472 --> 00:02:10.469
+00:02:05.243 --> 00:02:12.240
 It names its models, here two local models through an OpenAI-compatible endpoint, and the documents to search.
 
 26
-00:02:10.849 --> 00:02:15.927
+00:02:12.620 --> 00:02:17.697
 It turns on guardrails that redact personal data and refuse prompt-injection attempts.
 
 27
-00:02:16.307 --> 00:02:22.216
+00:02:18.077 --> 00:02:23.987
 Every setting is commented, and you add Python or JavaScript only where you need custom behaviour.
 
 28
-00:02:23.296 --> 00:02:26.880
+00:02:25.067 --> 00:02:28.651
 Here is a real run, against a local model on a CPU.
 
 29
-00:02:27.260 --> 00:02:29.607
+00:02:29.031 --> 00:02:31.377
 aiapp new creates the app from a blueprint.
 
 30
-00:02:29.987 --> 00:02:32.056
+00:02:31.757 --> 00:02:33.827
 source add points it at your documents.
 
 31
-00:02:32.436 --> 00:02:37.087
+00:02:34.207 --> 00:02:38.857
 aiapp deploy indexes them and starts the app, with a web page and an API.
 
 32
-00:02:37.467 --> 00:02:42.480
+00:02:39.237 --> 00:02:44.251
 Ask a question, and the answer streams back with a citation to the document it came from.
 
 33
-00:02:43.560 --> 00:02:48.445
+00:02:45.331 --> 00:02:50.216
 Second: enterprise security is part of the platform, not something each app adds.
 
 34
-00:02:48.825 --> 00:02:53.199
+00:02:50.596 --> 00:02:54.969
 Every app gets the same sign-in, and everything the server stores is encrypted.
 
 35
-00:02:53.579 --> 00:02:59.936
+00:02:55.349 --> 00:03:01.707
 Every model call and every guardrail decision is audited, and logs never contain prompts or answers.
 
 36
-00:03:00.316 --> 00:03:03.153
+00:03:02.087 --> 00:03:04.924
 Part two of this series covers security in detail.
 
 37
-00:03:04.233 --> 00:03:05.492
+00:03:06.004 --> 00:03:07.263
 Third: clusters.
 
 38
-00:03:05.872 --> 00:03:10.523
+00:03:07.643 --> 00:03:12.293
 Several servers form a cluster using Raft, a proven consensus protocol.
 
 39
-00:03:10.903 --> 00:03:14.679
+00:03:12.673 --> 00:03:16.449
 Every node holds all the data, and every node serves requests.
 
 40
-00:03:15.059 --> 00:03:23.037
+00:03:16.829 --> 00:03:24.808
 A write is acknowledged only after a majority of nodes have stored it, so a three-node cluster can lose any one node without losing data.
 
 41
-00:03:23.417 --> 00:03:26.895
+00:03:25.188 --> 00:03:28.665
 If the leader fails, another node is elected in about a second.
 
 42
-00:03:27.275 --> 00:03:34.336
+00:03:29.045 --> 00:03:36.107
 In our node-loss test, on three containers on one machine, about twenty-six hundred writes went through, and none were lost.
 
 43
-00:03:35.416 --> 00:03:39.448
+00:03:37.187 --> 00:03:41.219
 Fourth: open protocols, so the code and tools you have keep working.
 
 44
-00:03:39.828 --> 00:03:47.167
+00:03:41.599 --> 00:03:48.937
 Chat apps answer the OpenAI chat API, so any OpenAI client can call them by changing the base URL.
 
 45
-00:03:47.547 --> 00:03:55.717
+00:03:49.317 --> 00:03:57.488
 Apps can publish tools to AI agents over the Model Context Protocol, MCP, and call MCP servers themselves.
 
 46
-00:03:56.097 --> 00:04:01.409
+00:03:57.868 --> 00:04:03.180
 Redis clients, such as redis-cli and redis-py, can read and write an app's data.
 
 47
-00:04:01.789 --> 00:04:06.696
+00:04:03.560 --> 00:04:08.467
 And topics in Kafka or Azure Event Hubs flow in and out of apps through bridges.
 
 48
-00:04:07.776 --> 00:04:09.739
+00:04:09.547 --> 00:04:11.509
 Fifth: isolation between apps.
 
 49
-00:04:10.119 --> 00:04:17.159
+00:04:11.889 --> 00:04:18.929
 Each app runs in its own worker processes, with memory and file-size limits, and can't read another app's data.
 
 50
-00:04:17.539 --> 00:04:21.699
+00:04:19.309 --> 00:04:23.469
 Quotas cap storage, vectors, concurrent requests and worker memory,
 
 51
-00:04:22.079 --> 00:04:26.239
+00:04:23.849 --> 00:04:28.009
 and model spend per day or per month, for the app and for each API key.
 
 52
-00:04:26.619 --> 00:04:31.973
+00:04:28.389 --> 00:04:33.744
 So one misbehaving app can't exhaust another app's memory, disk, budget or workers.
 
 53
-00:04:32.353 --> 00:04:37.601
+00:04:34.124 --> 00:04:39.372
 We tested exactly that on Linux: a misbehaving app running next to a well-behaved one.
 
 54
-00:04:38.681 --> 00:04:46.191
+00:04:40.452 --> 00:04:47.961
 So that's the architecture: one binary, enterprise security, Raft clusters, open protocols, and per-app isolation.
 
 55
-00:04:47.271 --> 00:04:52.924
+00:04:49.041 --> 00:04:54.695
 Next in this series: enterprise security, and how one review of the platform covers every app.
 
 56
-00:04:53.304 --> 00:05:00.259
+00:04:55.075 --> 00:05:02.029
 AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
 
 57
-00:05:00.639 --> 00:05:07.167
+00:05:02.409 --> 00:05:08.937
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
 

@@ -177,90 +177,90 @@ The coordinator measures it, finds the two bottlenecks with their owners, and pr
 It changes nothing itself. Every proposal waits for the operations director.
 
 45
-00:04:25.833 --> 00:04:28.905
-All of this is visible in the console's mission control.
+00:04:25.833 --> 00:04:29.780
+All of this is visible in mission control, in the server's web Admin.
 
 46
-00:04:29.285 --> 00:04:38.309
+00:04:30.160 --> 00:04:39.184
 The graph shows the agents, the calls between them and the events, with refusals and calls sent to a person. The frozen agent has a red ring.
 
 47
-00:04:38.689 --> 00:04:44.833
+00:04:39.564 --> 00:04:45.708
 Below it is the human inbox: only what needs a person, with who asked, why it waits, and who decides.
 
 48
-00:04:45.213 --> 00:04:49.096
+00:04:46.088 --> 00:04:49.971
 Click any call to see why it happened: the whole trace across agents.
 
 49
-00:04:50.176 --> 00:04:54.379
+00:04:51.051 --> 00:04:55.253
 From the command line, the same inbox: every call waiting for a person.
 
 50
-00:04:54.759 --> 00:05:00.071
+00:04:55.633 --> 00:05:00.945
 Each one waits for a specific role. A claims supervisor can't approve a nurse's decision.
 
 51
-00:05:00.451 --> 00:05:07.043
+00:05:01.325 --> 00:05:07.917
 Records follow the same rule. A request to send a member's records goes to the Privacy agent, which checks it.
 
 52
-00:05:07.423 --> 00:05:10.473
+00:05:08.297 --> 00:05:11.348
 And nothing leaves until the privacy officer agrees.
 
 53
-00:05:11.553 --> 00:05:13.665
+00:05:12.428 --> 00:05:14.540
 Not every agent runs on your server.
 
 54
-00:05:14.045 --> 00:05:24.008
+00:05:14.920 --> 00:05:24.883
 An agent can offer skills to partners' agents over A2A, the Agent2Agent protocol. Supply Chain's agent card lists just one: availability.
 
 55
-00:05:24.388 --> 00:05:27.524
+00:05:25.263 --> 00:05:28.399
 A hospital's purchasing agent asks, with its key.
 
 56
-00:05:27.904 --> 00:05:38.123
+00:05:28.779 --> 00:05:38.997
 Outside callers are always untrusted, and limits, approvals, the kill switch and the audit log apply to them too. Agents can call outside agents the same way.
 
 57
-00:05:39.203 --> 00:05:40.440
+00:05:40.077 --> 00:05:41.315
 How do we know it works?
 
 58
-00:05:40.820 --> 00:05:46.772
+00:05:41.695 --> 00:05:47.647
 Every scenario and every attack is an automated test, with a scripted model, so it's fast and free.
 
 59
-00:05:47.152 --> 00:05:57.264
+00:05:48.027 --> 00:05:58.139
 The showcase also passes with a real model, Azure OpenAI's gpt five point four mini, including free-form chat where the model picks the agents.
 
 60
-00:05:57.644 --> 00:06:01.015
+00:05:58.519 --> 00:06:01.889
 A2A was checked against the official A2A client library.
 
 61
-00:06:01.395 --> 00:06:06.344
+00:06:02.269 --> 00:06:07.219
 And we built the same company on the usual stack, and measured both. That's the next part.
 
 62
-00:06:06.724 --> 00:06:16.239
+00:06:07.599 --> 00:06:17.113
 It's a production-grade sample, with conditions: the mesh is a preview, new in version four, members must sign in, and the company and its data are fictional.
 
 63
-00:06:16.619 --> 00:06:21.909
+00:06:17.493 --> 00:06:22.784
 The showcase is open source, in the examples folder, with a demo page you can run.
 
 64
-00:06:22.989 --> 00:06:28.365
+00:06:23.864 --> 00:06:29.240
 Next in this series: the benchmark: the same company built on the usual stack, and measured.
 
 65
-00:06:28.745 --> 00:06:35.700
+00:06:29.620 --> 00:06:36.575
 AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
 
 66
-00:06:36.080 --> 00:06:42.608
+00:06:36.955 --> 00:06:43.483
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
 

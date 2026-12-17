@@ -1,7 +1,60 @@
 # Changelog
 
-## Unreleased
+## v4.3.0 (2026-12-16)
 
+See and manage the server in a browser. The address you open after installing now shows a home page instead of a 404, and Admin manages your apps and the server. You can also see what AI costs per person and team, set budgets for them, and choose how much a model thinks.
+
+**Upgrading from 4.2:** your apps, data and settings need no changes. What behaves differently:
+
+- `/` shows a home page. From the network it says only that the server is running. To keep the old behaviour, use `--root-page` (`AIAPP_ROOT_PAGE`).
+- `aiapp serve` in a desktop's terminal also offers the local Admin, and opens your browser on the first start. `--local-console` and `--no-open` turn these off.
+- A route published as an MCP tool now keeps its own `roles`. If such a route has `roles`, give the MCP client's key one of them too.
+- An agent that calls the same tool with the same arguments, and gets the same result, is now stopped after three times. If one of your tools is polled that way, raise `agent_limits.repeated_calls` or set it to 0.
+- Deploy each app that uses `sources:` once after upgrading, or restart the server, to remove deleted documents from its search.
+- 4.2 can read data written by 4.3, and ignores the new cost records.
+- Anyone with the local Admin's private link can change settings, keys and secrets. Don't share it.
+
+**What's new:**
+
+- **A welcome page at `/`** (ADR 0086): opening the server's address after an install shows this server's status, your apps with their links (open, manage, requests, approvals, API addresses), Admin's main views, the first steps, and every feature with its guide and its state on this server (on, used by which app, or available), instead of a 404. From a network or public address it shows only that the server is running, without the version or apps. `--root-page` (`AIAPP_ROOT_PAGE`) sends `/` to one of your apps, or turns the page off.
+- **Admin in one click:** `aiapp serve`, started in a desktop's terminal, also offers Admin on its own local port. It prints a private link; after you open it once, the home page's Admin links work in that browser. `--local-console` (`AIAPP_LOCAL_CONSOLE`) sets a fixed port or turns it off. Its pages have their own addresses (`#/audit`, `#/apps/NAME/versions`).
+- **Manage the server and its apps in the browser** (ADR 0087): Admin is now laid out like a server manager, with your server and apps on the left, the features of each with their state, and actions on the right.
+  - **Its name is now Admin:** open it with `aiapp admin`. `aiapp console` still works, and `console.yaml`, `--local-console`, `/_console/` and the `console_*` audit records keep their names.
+  - **Each app:** forms for access and sign-in, API keys, guardrails, models, quotas and budgets, speed limits and workers, websites, OCR, the AI system description, concerns, answer quality and content capture. A change starts a new version without downtime, and *Undo* goes back.
+  - **The server:** every option of `aiapp serve` with its value and where it comes from. Most can be changed and are saved in `settings.yaml`; flags and environment variables still win. Also secrets, backups, default quotas, `gateway.yaml`, `console.yaml` and `audit-export.yaml` (checked before they're saved), and a restart.
+  - **AI agents (MCP and A2A):** publish an app's tools and routes to Claude, VS Code and other MCP clients, with their setup to copy; limit which tools of its MCP servers an app may use; offer an agent's skills to partners over A2A; and see whether outside agents' keys are stored. New MCP servers and outside agents are still added in the app's project.
+  - **For auditors and privacy requests:** make and download signed evidence, check that the audit log wasn't altered, erase what an app holds about a person, place and release legal holds, and read or delete kept questions and answers.
+  - **Local models:** download them with their progress, see which ones run, and delete them. A key can also have its own budget, on the app's *API keys* page.
+  - **Only on the server machine:** the hosted Admin shows the same pages without changing them. Settings that choose a program to run can't be changed in a browser. Changes are audited as `config_changed`, without values.
+- **Documentation for Admin:** screenshots, and how to do each task in the browser next to its command, in every guide.
+- **No more raw JSON in Admin:** quotas, model rules and the rest are readable pages, and the look matches the home page.
+- **The first start opens your browser:** `aiapp serve` in a terminal prints the address to open, and on the first start opens it. It doesn't for services, containers, SSH sessions or CI; `--no-open` turns it off.
+- **A page for wrong addresses:** in a browser, an unknown address or app shows a readable page with a link back, instead of raw JSON or text. API clients get the same JSON errors as before.
+- **Fix: `aiapp health` checks your server:** it asks the running server for its address instead of assuming port 8080, and no longer reports success when another program answers there. When the port is taken, `aiapp serve` suggests using another one.
+- **Fix: routes published over MCP keep their roles:** a route limited with `roles` could be called through `mcp_server` by any caller the MCP server admits. The caller now needs one of the route's roles as well.
+- **Reading kept questions and answers is audited** as `captures_read`, from Admin and the CLI.
+- **Fix: legal holds cover kept questions and answers:** a hold on an app now keeps them past their retention, and they can't be purged while the app has a hold.
+- **Fix: the server starts on confidential VMs without root:** on a Linux VM with SEV-SNP or TDX, `aiapp serve` run by an ordinary user stopped with `attestation report: … permission denied`. It now starts, and refuses only confidential apps, with the reason.
+- **Usage and cost by person and team** ([guide](https://sandaal.github.io/ai-app-server/operate/usage/), ADR 0088): what model calls used and cost, by person, team, model, route, app, customer organization or day, kept for 400 days. In Admin (**Usage and cost**, and each app's **Model calls and cost**), with `aiapp usage`, as CSV, and from `GET /admin/usage`. `usage.team_claim` says which sign-in claim holds the team. Model call records in the audit log now name the person, team and tenant.
+- **Budgets for people and teams:** for one, or for each one, on top of the app's and key's. In Admin, and with `aiapp quota set APP --person '*' --daily-usd 7`.
+- **Reasoning effort:** `low`, `medium` or `high` for a model in `ai-app.yaml` or `gateway.yaml`, in Admin, or for one call in Python (`effort="high"`) and JavaScript. It works with OpenAI, Azure OpenAI, Claude, Gemini, Bedrock and OpenAI-compatible servers. OpenAI clients' `reasoning_effort` reaches the app.
+- **Evaluations from Admin** (ADR 0089): start an app's evaluation cases on its **Evaluations** page, follow the progress, and see what failed and what got worse. Also `aiapp eval --deployed APP`. Cases can have `roles`.
+- **Customer organizations in Admin:** for an app that several companies use, see each one with what it stores, its requests and its cost, give it a name, and limit its model cost, storage, search entries and requests at once. Also `aiapp tenants` and `aiapp quota set APP --tenant ID`.
+- **Caches and routing in Admin:** reuse answers for similar questions on an app's **Models** page, and choose how calls are spread over a model's servers under **Shared models and rules**.
+- **Kafka bridges in Admin:** on an app's **Events and Kafka** page, with their state, records and last problem.
+- **Changes to limits are audited** as `config_changed`.
+- **Agents that repeat themselves are stopped** with the error code `repeated_tool_call`, after the model was told once.
+- **Fix: a Kafka bridge without a connection** could show `running`. It now checks its brokers when it starts, and every 30 seconds while it has nothing to copy.
+- **Fix: similar questions with different numbers no longer share an answer.** A test with real models showed that "carry over leave to 2026?" and "to 2027?" could.
+- **Fix: reused answers stay within one customer organization** in an app that keeps them apart. Before, two organizations that sent exactly the same request could get the same stored answer.
+- **Fix: newer Claude models:** the server sent `temperature` and a forced tool choice, which newer Claude models refuse. With Claude Haiku 5.5, most blueprints failed; with Claude Opus 5.5, Claude Sonnet 5.5 and Claude Fable 5.1 and later, so did `model.json()`. The same fix covers Claude on Bedrock.
+- **Fix: deleted documents leave search:** a file deleted from a `sources:` folder, or a folder taken out of `sources:`, stayed in document search and could still be cited after the next deploy. Deploying now removes it. Deploy once after upgrading, or restart the server, to clean up.
+- **Fix: agents on Gemini 3:** the server now returns the thought signatures these models need with tool results.
+- **Fix: OpenAI-compatible models that refuse `temperature`** get the request again without it.
+- **Fix: a Claude refusal is an error,** not an empty answer.
+- **Videos:** a new [walkthrough of Admin and costs](https://sandaal.github.io/ai-app-server/videos/), and all the others updated for this version.
+- **VS Code extension 4.3.0:** knows the new settings in `ai-app.yaml` (`effort`, `usage`, `agent_limits`), and the command **Open Console** is now **Open Admin**.
+- **VS Code extension 4.2.2:** getting started is now step by step: what to install on Windows, macOS, Linux, Docker, WSL or SSH, a first app in five steps, and fixes for common problems. No code changes.
 - **VS Code extension 4.2.1:** a new Marketplace page: a banner, and sections on software, performance, security, compliance and hardware with the measured numbers and walkthrough videos, the Prime Health flagship, the commands, and an FAQ. No code changes.
 
 ## v4.2.0 (2026-12-08)
@@ -15,7 +68,7 @@ Support for an AI management system: AI App Server helps organizations meet **IS
   - **Content capture (opt-in):** `audit.capture` keeps model inputs and outputs for an app, after its PII redaction, sampled and with a retention period, in the encrypted store; the model call's audit record names the capture. `aiapp capture APP` shows them and `aiapp capture purge APP` deletes them early. Off by default: the audit log still holds no prompts or answers.
   - **Quality monitoring in production:** `quality:` grades a sample of live answers against the app's criteria with its judge (or chat) model, after the answer is sent. Grades are kept 90 days and audited (`quality_check`); when the pass rate over the window falls under `min_pass_rate`, a `quality_alert` record is written for SIEM alerting. `aiapp quality APP` and the console's *Evals* tab show the pass rate and recent failures.
   - **Impact assessments:** `impact-assessment.yaml`, in sections that follow ISO/IEC 42005, checked strictly on deploy (or any document of your own). Under `require_ai_system`, high-risk and restricted-use systems need an approved assessment, and an overdue review refuses deploys. `aiapp new` writes a draft and an `ai_system:` block for every blueprint; the register and evidence bundles show each assessment's status. Prime Health has an `ai_system` for its nine agents and approved assessments for claims, prior authorization and privacy.
-  - **Docs for compliance teams:** an [ISO/IEC 42001 coverage map](site/docs/adopt/iso-42001.md) (each clause and Annex A control: server, shared or yours), a [supplier assurance](site/docs/adopt/supplier-assurance.md) page with questionnaire answers, and an **AIMS starter kit** in the public repository's `aims/`: an AI policy, risk criteria, objectives, an incident communication plan, and a statement of applicability pre-filled for all 38 controls. AI App Server helps you meet ISO/IEC 42001; the mapping is our own and is reviewed with each customer during onboarding.
+  - **Docs for compliance teams:** an [ISO/IEC 42001 coverage map](https://sandaal.github.io/ai-app-server/adopt/iso-42001/) (each clause and Annex A control: server, shared or yours), a [supplier assurance](https://sandaal.github.io/ai-app-server/adopt/supplier-assurance/) page with questionnaire answers, and an **AIMS starter kit** in the public repository's `aims/`: an AI policy, risk criteria, objectives, an incident communication plan, and a statement of applicability pre-filled for all 38 controls. AI App Server helps you meet ISO/IEC 42001; the mapping is our own and is reviewed with each customer during onboarding.
 - **Fix: jobs keep their order within one clock tick:** jobs enqueued together, where the clock is coarse (Windows), start in the order they were enqueued.
 - **VS Code extension** (4.1.1, and now 4.2.0 with the server):
   - *New App from Blueprint…* also offers the **Prime Health showcase**: it downloads the nine apps (about 110 KB) from GitHub into the workspace.

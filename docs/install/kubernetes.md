@@ -7,7 +7,7 @@ The Helm chart is in the [public repository](https://github.com/Sandaal/ai-app-s
 ```bash
 git clone --depth 1 https://github.com/Sandaal/ai-app-server.git
 helm install ai ./ai-app-server/deploy/helm/aiapp-server \
-  --set image.repository=ghcr.io/sandaal/aiapp-server --set image.tag=4.2.0 \
+  --set image.repository=ghcr.io/sandaal/aiapp-server --set image.tag=4.3.0 \
   --set secretEnv.OPENAI_API_KEY=sk-...
 kubectl exec -it ai-aiapp-server-0 -- aiapp apps
 ```
@@ -18,7 +18,7 @@ The chart runs **one** server as a StatefulSet with a persistent volume, because
 
 ```yaml
 # values.yaml
-image: { repository: ghcr.io/sandaal/aiapp-server, tag: "4.2.0" }
+image: { repository: ghcr.io/sandaal/aiapp-server, tag: "4.3.0" }
 
 masterKey:
   existingSecret: aiapp-master-key     # kubectl create secret generic aiapp-master-key --from-file=master.key
@@ -44,7 +44,7 @@ apps:
   configMaps:                          # deploy apps from ConfigMaps at start
     - { name: hr-bot, configMap: hr-bot-app }
 
-# Optional: operator model routing, hosted console with sign-in, audit export
+# Optional: operator model routing, hosted Admin with sign-in, audit export
 gateway: ""        # see Server configuration files
 console: ""
 auditExport: ""
@@ -59,3 +59,14 @@ kubectl create configmap hr-bot-app --from-file=hr-bot/
 ```
 
 Folders aren't supported by ConfigMaps; for apps with sub-folders, build your own image `FROM ghcr.io/sandaal/aiapp-server` with `COPY my-apps/ /apps/`.
+
+## Admin { #the-console }
+
+To manage the server from your own computer, start [Admin](../operate/console.md) in the pod and forward its port. With the release name `ai`:
+
+```bash
+kubectl exec -it ai-aiapp-server-0 -- aiapp admin --addr 127.0.0.1:8091 --no-open    # prints the link
+kubectl port-forward pod/ai-aiapp-server-0 8091:8091                                   # in another terminal
+```
+
+Then open the link. Values set by the chart show as set in the start command or the environment, and are changed in your Helm values.

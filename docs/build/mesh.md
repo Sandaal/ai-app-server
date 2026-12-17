@@ -13,7 +13,7 @@ An **agent mesh** is a set of department agents (Payments, Compliance, Customer 
     - events between agents, on topics the owning agent controls
     - loop and hop limits
     - tracing and audit
-    - [mission control](../operate/console.md#mission-control) in the console
+    - [mission control](../operate/console.md#mission-control) in Admin
     - A2A, both ways: outside agents call offered skills, and agents call outside agents
 
 ## Make an app an agent
@@ -213,6 +213,9 @@ JavaScript: `app.agents.publish(topic, value, { key })` and `req.event.publisher
 
 Agents on other platforms talk to yours over [A2A](https://a2a-protocol.org), the Agent2Agent protocol (version 1.0, JSON-RPC). Both directions go through the same checks as calls between your agents.
 
+!!! tip "In Admin"
+    Select the agent, then **AI agents (MCP and A2A)**. Choose which of its skills outside agents may call and which role they need. The page shows the agent card and the address to send a partner, and whether the key of each outside agent is stored.
+
 **Offer skills to outside agents:**
 
 ```yaml
@@ -273,7 +276,7 @@ aiapp agents freeze --all --reason "incident"      # every agent
 aiapp agents unfreeze payments                     # or --all
 ```
 
-Or in the console's [mission control](../operate/console.md#mission-control), with the operator role.
+Or in Admin's [mission control](../operate/console.md#mission-control), with the operator role.
 
 **While an agent is frozen:**
 - **Requests:** its routes and MCP server answer `503` with the reason. Its approvals page still works.

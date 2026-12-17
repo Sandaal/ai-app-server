@@ -9,6 +9,9 @@ The server starts the engines, restarts them if they crash, and stops them when 
 
 ## 1. Get a model
 
+!!! tip "In Admin"
+    Select the server, then **Local models**. **Download** shows the progress, and goes on when you leave the page. The same page shows which models run and deletes the ones you no longer need. See [Admin](../operate/console.md#manage-the-server).
+
 ```bash
 aiapp model list --catalog              # models the server can download by name
 aiapp model pull qwen2.5-1.5b-instruct  # a chat model (1.1 GB)

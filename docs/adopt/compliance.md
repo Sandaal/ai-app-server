@@ -17,7 +17,7 @@ This page is for the people who assemble a system security plan (SSP) or an asse
 | AC-2 Account management | Shared | People are accounts in your identity provider (Entra ID or OIDC); the server keeps no passwords. API keys are created and revoked with `aiapp key`, and every change is audited. Keys don't expire by themselves: revoke them on your schedule. You manage the people's lifecycle in your IdP |
 | AC-3 Access enforcement | Server | Roles required on each route (`roles:`), field and row [policies](../operate/policies.md), per-app data separation, per-tenant isolation (`tenant_isolation: true`), permissions on both sides of agent calls |
 | AC-4 Information flow enforcement | Shared | Untrusted-input marks follow work through calls, jobs and events; [guardrails](../build/guardrails.md) redact before model calls; approved models only ([model governance](../install/models.md#model-governance)). Network egress limits are yours (firewall, proxy) |
-| AC-5 Separation of duties | Shared | Console roles (viewer, auditor, operator, admin); approvals by named role. You assign the roles |
+| AC-5 Separation of duties | Shared | Admin roles (viewer, auditor, operator, admin); approvals by named role. You assign the roles |
 | AC-6 Least privilege | Shared | Runs as a non-root user; the hardened image drops all capabilities and uses a read-only root filesystem; administration only through a local socket. You give API keys and roles narrowly |
 | AC-7 Unsuccessful logon attempts | Shared | Requests, including ones with wrong keys, are rate-limited per client. Interactive sign-in lockout is your IdP's |
 | AC-11, AC-12 Session lock and termination | Shared | Page sessions are sealed cookies that expire; [step-up](../operate/sign-in.md) asks for a recent sign-in on sensitive routes (`max_age`). Idle lock on devices is yours |
@@ -27,7 +27,7 @@ This page is for the people who assemble a system security plan (SSP) or an asse
 
 | Control | Responsibility | How |
 |---|---|---|
-| AU-2, AU-3 Event logging and content | Server | Model calls, tool and agent calls, guardrail decisions, approvals, freezes, sign-ins and actions in the console, every change through the admin socket (deploys, rollbacks, keys, secrets, quotas, backups, cluster changes; never the request body), data erasure and holds, refused access, and app events (`app.audit`), each with time, actor, app, action and outcome. See [Audit log](../operate/audit.md) |
+| AU-2, AU-3 Event logging and content | Server | Model calls, tool and agent calls, guardrail decisions, approvals, freezes, sign-ins and actions in Admin, every change through the admin socket (deploys, rollbacks, keys, secrets, quotas, backups, cluster changes; never the request body), data erasure and holds, refused access, and app events (`app.audit`), each with time, actor, app, action and outcome. See [Audit log](../operate/audit.md) |
 | AU-4 Audit log storage capacity | Shared | The audit log grows with traffic in the data folder; [monitoring](../operate/monitoring.md) reports disk use. You size and watch the volume |
 | AU-6 Audit review, analysis, reporting | Shared | Export as it happens to your SIEM (syslog over TLS, Splunk HEC, HTTPS, OpenTelemetry). Review is yours |
 | AU-8 Time stamps | Shared | UTC timestamps from the host clock. You synchronize hosts (NTP) |

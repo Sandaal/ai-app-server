@@ -33,6 +33,8 @@ The server uses Linux's configfs-tsm interface (Linux 6.7 or later, inside an SE
 2. checks that the report answers that challenge;
 3. checks that the launch measurement is on the app's list.
 
+Usually only root may ask for these reports. A server without that right runs normally, but refuses confidential apps.
+
 `aiapp hardware` shows whether the server can attest:
 
 ```text

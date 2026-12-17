@@ -23,6 +23,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 aiapp serve        # data in ~/.aiapp, listening on 127.0.0.1:8080
 ```
 
+On a desktop: the first time, your browser opens the server's [home page](index.md#the-welcome-page). From there you can open [Admin](../operate/console.md), where you manage the server and your apps.
+
 ## 2b. Run it as a service (systemd)
 
 ```bash
@@ -36,6 +38,8 @@ This:
 3. deploys every app folder in `/etc/aiapp/apps/` at start,
 4. reads provider keys from `/etc/aiapp/env` (`KEY=value` lines; the file is created readable by root only),
 5. listens on `127.0.0.1:8080`.
+
+To manage it in a browser from your own computer, see [Admin](../operate/console.md#on-the-server-machine).
 
 Manage it with:
 

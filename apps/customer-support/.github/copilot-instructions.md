@@ -18,6 +18,7 @@ A handler is an `async def handler(req: Request)` that returns a str, dict/list 
   `async for t in app.models.chat.stream(user, system=..., history=...)`,
   `await app.models.chat.json(text, schema={...}, name="x")` (validated against the schema),
   `await app.models.chat.run(user, tools=[fn, ...])` (tool-calling agent loop), `await app.models.embedding.embed([...])`.
+  Reasoning models: `effort="low"|"medium"|"high"` on a call, or `effort:` on the model in the manifest. Start low.
   Provider failures raise `ModelError` (check `.code`, e.g. `budget_exceeded`).
 - Documents: `await app.vectors.search("sources", question, k=5, mode="hybrid")` - hits have `.text`, `.metadata`, `.similarity`.
 - State: `app.kv` (get/put with ttl, hashes, lists, sets, sorted sets, counters, `cas`, leases), `app.memory` (chat history per session).
@@ -54,7 +55,7 @@ regex, json field paths, citations, max_latency_ms, and a `judge` criterion grad
 
 ## Commands
 `aiapp dev` (hot reload) · `aiapp deploy` · `aiapp test` · `aiapp logs` (model calls, cost) ·
-`aiapp trace ID` (spans of one request) · `aiapp versions` / `aiapp rollback` · `aiapp console`
+`aiapp usage --by person,team` (cost reports) · `aiapp trace ID` (spans of one request) · `aiapp versions` / `aiapp rollback` · `aiapp admin`
 
 ## This blueprint
 Answers from the documents, calls `tools.py` tools, and sends tools listed in `support.approval_required` to a person's approval; `handoff_to_human` passes the conversation to the `support.handoffs` topic.

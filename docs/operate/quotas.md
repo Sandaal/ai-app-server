@@ -2,6 +2,9 @@
 
 Quotas keep one app from hurting the others.
 
+!!! tip "In Admin"
+    Select the app, then **Quotas and budgets**, to see its use and change its limits. Limits for all apps are under the server's **Workers and environment**. For one key's own budget, select **API keys**, then **Set budget**. See [Admin](console.md#manage-an-app).
+
 ```bash
 aiapp quota hr-bot                     # current limits and usage
 aiapp quota set hr-bot --storage 2GB --vectors 500k --concurrency 50 --worker-memory 1GB --daily-usd 20
@@ -16,9 +19,15 @@ aiapp quota set hr-bot --storage 2GB --vectors 500k --concurrency 50 --worker-me
 | `--worker-memory` | a worker using more is replaced (the app keeps serving) |
 | `--daily-usd`, `--monthly-usd`, `--daily-tokens`, `--monthly-tokens` | model calls answer `budget_exceeded` until the period resets (UTC) |
 
+**Per person or team:** `--person ID`, `--team NAME`, or `'*'` for each one. See [budgets for people and teams](usage.md#budgets-for-people-and-teams).
+
+**Per customer organization:** `--tenant ID`, or `'*'` for each one, also limits storage, vectors and requests at once. See [several organizations](sign-in.md#several-organizations).
+
 **Per key:** add `--key KEY_ID` to give one API key its own budget on top of the app's, for example `aiapp quota set hr-bot --key k_123 --daily-usd 2`. `aiapp quota set --default …` sets the limits for apps without their own.
 
 ## Server-wide limits
+
+The first two are in Admin under the server's **Workers and environment**; an app's are under its **Speed limits and workers**.
 
 | Setting | Default |
 |---|---|

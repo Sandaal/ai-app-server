@@ -54,6 +54,20 @@ export declare class ConsoleClient {
         systems: Array<Record<string, any>>;
     }>;
     quota(app: string): Promise<Record<string, any>>;
+    /** Tokens and cost, grouped by person, team, model, route, app, tenant or day (operator role). */
+    usage(q?: {
+        by?: string;
+        app?: string;
+        days?: number;
+        from?: string;
+        to?: string;
+    }): Promise<{
+        from: string;
+        to: string;
+        by: string[];
+        rows: Array<Record<string, any>>;
+        total: Record<string, any>;
+    }>;
     versions(app: string): Promise<Record<string, any>>;
     logs(app: string, limit?: number): Promise<{
         records: Array<Record<string, any>>;
@@ -64,6 +78,22 @@ export declare class ConsoleClient {
         runs: Array<Record<string, any>>;
     }>;
     evalRun(app: string, id?: string): Promise<Record<string, any>>;
+    /** The evaluation cases of the deployed version, and the progress of a run started with startEvals. */
+    evalState(app: string): Promise<{
+        cases: Array<Record<string, any>>;
+        progress?: Record<string, any>;
+        problem?: string;
+    }>;
+    /** Kafka bridges: state, records copied and the last problem. */
+    kafka(app: string): Promise<{
+        bridges: Array<Record<string, any>>;
+    }>;
+    /** Customer organizations of an app that keeps tenants apart: what each uses, and its limits (operator role). */
+    tenants(app: string): Promise<{
+        isolated: boolean;
+        tenants: Array<Record<string, any>>;
+        each: Record<string, any>;
+    }>;
     dead(app: string): Promise<{
         dead: Array<Record<string, any>>;
     }>;
@@ -89,6 +119,14 @@ export declare class ConsoleClient {
     cancelJob(app: string, id: string): Promise<unknown>;
     runCron(app: string, name: string): Promise<unknown>;
     syncSources(app: string): Promise<unknown>;
+    /** Runs the deployed version's evaluation cases on the server; follow it with evalState. */
+    startEvals(app: string, q?: {
+        only?: string;
+        label?: string;
+    }): Promise<{
+        progress: Record<string, any>;
+    }>;
+    stopEvals(app: string): Promise<unknown>;
     /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
     /** Concerns people reported about an app (auditor role); resolving one needs the operator role and a note. */
     concerns(app: string, state?: string): Promise<{

@@ -2,6 +2,11 @@
 
 Your app can be an **MCP server**, so Claude, GitHub Copilot, VS Code agents and other [MCP](https://modelcontextprotocol.io) clients can use its tools and routes.
 
+!!! tip "In Admin"
+    Select the app, then **AI agents (MCP and A2A)**. Turn on **Publish this app**, choose its tools and routes, and select **Apply**. The page then shows the address and the setup for Claude Code and VS Code, ready to copy.
+
+    ![The AI agents page in Admin: publish the app, choose its routes, and copy the setup for a client](../assets/console/agents.png)
+
 ```yaml
 mcp_server:
   tools: [lookup_order, lookup_customer]       # @app.tool functions from tools.py, or ["*"]
@@ -44,6 +49,7 @@ The endpoint is `https://SERVER/apps/APP/mcp` (streamable HTTP).
 ## What protects these calls
 
 - The app's keys or sign-in, and `roles`.
+- A published route's own `roles` still apply: the caller needs one of those too.
 - Its quotas and guardrails, exactly like HTTP calls.
 - Every call is audited (`aiapp audit --type mcp_call`), traced and counted.
 - **Tools that need a person's approval are never published.**

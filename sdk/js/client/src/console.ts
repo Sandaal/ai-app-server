@@ -105,12 +105,22 @@ export class ConsoleClient {
   /** The AI system register: each app's owner, purpose, risk, models, sources and versions. */
   register() { return this.get<{ systems: Array<Record<string, any>> }>("register"); }
   quota(app: string) { return this.get<Record<string, any>>("quotas/" + encodeURIComponent(app)); }
+  /** Tokens and cost, grouped by person, team, model, route, app, tenant or day (operator role). */
+  usage(q: { by?: string; app?: string; days?: number; from?: string; to?: string } = {}) {
+    return this.get<{ from: string; to: string; by: string[]; rows: Array<Record<string, any>>; total: Record<string, any> }>("usage", q as Query);
+  }
   versions(app: string) { return this.get<Record<string, any>>(appPath(app, "versions")); }
   logs(app: string, limit = 500) { return this.get<{ records: Array<Record<string, any>> }>(appPath(app, "logs"), { limit }); }
   /** Live answer quality: the pass rate against the app's quality: criteria. */
   quality(app: string) { return this.get<Record<string, any>>(appPath(app, "quality")); }
   evals(app: string, limit = 30) { return this.get<{ runs: Array<Record<string, any>> }>(appPath(app, "evals"), { limit }); }
   evalRun(app: string, id = "latest") { return this.get<Record<string, any>>(appPath(app, "evals/" + encodeURIComponent(id))); }
+  /** The evaluation cases of the deployed version, and the progress of a run started with startEvals. */
+  evalState(app: string) { return this.get<{ cases: Array<Record<string, any>>; progress?: Record<string, any>; problem?: string }>(appPath(app, "evals/run")); }
+  /** Kafka bridges: state, records copied and the last problem. */
+  kafka(app: string) { return this.get<{ bridges: Array<Record<string, any>> }>(appPath(app, "kafka")); }
+  /** Customer organizations of an app that keeps tenants apart: what each uses, and its limits (operator role). */
+  tenants(app: string) { return this.get<{ isolated: boolean; tenants: Array<Record<string, any>>; each: Record<string, any> }>(appPath(app, "tenants")); }
   dead(app: string) { return this.get<{ dead: Array<Record<string, any>> }>(appPath(app, "dead")); }
   jobs(app: string) { return this.get<Record<string, any>>(appPath(app, "jobs")); }
   cron(app: string) { return this.get<Record<string, any>>(appPath(app, "cron")); }
@@ -132,6 +142,9 @@ export class ConsoleClient {
   cancelJob(app: string, id: string) { return this.act(appPath(app, "jobs/" + encodeURIComponent(id) + "/cancel")); }
   runCron(app: string, name: string) { return this.act(appPath(app, "cron/" + encodeURIComponent(name) + "/run")); }
   syncSources(app: string) { return this.act(appPath(app, "connectors/sync")); }
+  /** Runs the deployed version's evaluation cases on the server; follow it with evalState. */
+  startEvals(app: string, q: { only?: string; label?: string } = {}) { return this.send<{ progress: Record<string, any> }>("POST", "api/admin/" + appPath(app, "evals/run"), undefined, q); }
+  stopEvals(app: string) { return this.act(appPath(app, "evals/stop")); }
   /** The kill switch: freeze an agent (or every agent, with no name), with a reason everyone it stops sees. */
   /** Concerns people reported about an app (auditor role); resolving one needs the operator role and a note. */
   concerns(app: string, state = "open") { return this.get<{ concerns: Array<Record<string, any>> }>(appPath(app, "concerns"), { state }); }

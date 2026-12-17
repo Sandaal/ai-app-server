@@ -122,13 +122,14 @@ nav:
       - API keys and roles: operate/keys.md
       - Sign-in (Entra ID, OIDC): operate/sign-in.md
       - Secrets and vaults: operate/secrets.md
-      - The console: operate/console.md
+      - Admin: operate/console.md
       - Audit log and SIEM: operate/audit.md
       - "AI governance (ISO/IEC 42001)": operate/ai-governance.md
       - Data retention and erasure: operate/data-lifecycle.md
       - Field and row policies: operate/policies.md
       - Monitoring: operate/monitoring.md
       - Quotas and limits: operate/quotas.md
+      - Usage and cost: operate/usage.md
       - Performance and sizing: operate/sizing.md
       - Hardware: operate/hardware.md
       - Clusters: operate/cluster.md

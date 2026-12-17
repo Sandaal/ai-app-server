@@ -2,6 +2,9 @@
 
 ## Back up (while the server runs)
 
+!!! tip "In Admin"
+    Select **Back up now**. The backup goes to `backups` in the data folder, without the master key: copy it to another machine. **Backups** lists the earlier ones. Restoring uses the command line. See [Admin](console.md#manage-the-server).
+
 ```bash
 aiapp backup /backups/2026-11-23
 ```

@@ -61,6 +61,11 @@ function options(o, extra = {}) {
         opts.temperature = o.temperature;
     if (o.maxTokens !== undefined)
         opts.max_tokens = o.maxTokens;
+    if (o.effort !== undefined) {
+        if (!["low", "medium", "high"].includes(o.effort))
+            throw new Error('effort is "low", "medium" or "high"');
+        opts.effort = o.effort;
+    }
     return toStruct(opts);
 }
 /** Declares a tool: `app.tool({ name, description, parameters }, fn)`. */
@@ -141,7 +146,7 @@ export class Model {
             convo.push({ role: "user", content: user });
         const steps = [];
         for (let i = 0; i < (o.maxSteps ?? 8); i++) {
-            const reply = await this.turn(convo, { tools: offered, system: o.system, temperature: o.temperature });
+            const reply = await this.turn(convo, { tools: offered, system: o.system, temperature: o.temperature, effort: o.effort });
             if (!reply.calls.length) {
                 convo.push({ role: "assistant", content: reply.text });
                 return { text: reply.text, steps, messages: convo };

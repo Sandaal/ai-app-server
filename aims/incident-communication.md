@@ -14,7 +14,7 @@ An event in which an AI system harmed, or could have harmed, people or the organ
 
 ## First hour
 
-1. **Contain:** freeze the agent or all agents (`aiapp agents freeze AGENT --reason …`, or the console's kill switch), or roll back (`aiapp rollback APP`).
+1. **Contain:** freeze the agent or all agents (`aiapp agents freeze AGENT --reason …`, or Admin's kill switch), or roll back (`aiapp rollback APP`).
 2. **Preserve evidence:** `aiapp evidence --since … --app APP --out incident-[id]`; with content capture on, `aiapp capture APP --invocation ID`.
 3. **Open an incident record** in [system], and name an incident lead.
 
