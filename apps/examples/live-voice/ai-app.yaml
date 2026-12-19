@@ -1,0 +1,25 @@
+# People talk with a clinic's front desk, and it talks back (needs AI App Server 4.4.0).
+# The server sits between the browser and the speech model: it checks every
+# turn, runs guardrails on what is said both ways, stops the answer when the
+# person interrupts, and runs the app's tools.
+app: live-voice
+version: "1"
+realtime: {}                       # voice runs on the realtime connection
+models:
+  speech: { provider: openai, model: gpt-realtime-mini }
+  # On Azure OpenAI, a deployment of gpt-realtime-mini (and one of gpt-4o-mini-transcribe):
+  # speech: { provider: azure-openai, model: gpt-realtime-mini }
+voice:
+  model: speech
+  instructions: >-
+    You are the front desk of a small clinic. Answer in one or two short sentences.
+    For opening hours, call the opening_hours tool.
+  tools: [opening_hours]
+  check: before                    # words pass the guardrails before the answer starts; "during" is faster
+  keep: transcript                 # none, transcript, or audio
+  # translate: Spanish             # makes the model an interpreter instead
+guardrails:
+  - blocked-topics: { topics: [{ name: legal, keywords: [lawsuit, attorney] }], stage: both, message: "I can't help with legal questions." }
+ui: ./ui                           # the page at /apps/live-voice/
+routes:
+  - { path: /hours, handler: "handlers:hours" }

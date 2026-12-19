@@ -1,0 +1,21 @@
+# A camera or screen, watched and asked about (needs AI App Server 4.4.0).
+# Pictures go to a model that reads them. People ask about what it shows,
+# and the model raises an alert when what it watches for comes into view.
+app: live-video
+version: "1"
+realtime: {}                       # pictures come on the realtime connection
+models:
+  vision: { provider: openai, model: gpt-4o-mini }
+  # On Azure OpenAI: vision: { provider: azure-openai, model: gpt-5.4-mini }
+video:
+  model: vision
+  instructions: You help keep a building site safe. Answer in one short sentence.
+  watch: a person without a hard hat
+  every: 3                         # seconds between looks; each look is a model call
+  keep: transcript                 # questions, answers and alerts, with the pictures alerts were raised on
+  max_frame_kb: 256
+guardrails:
+  - blocked-topics: { topics: [{ name: people, keywords: [identify, "who is this", "name of"] }], stage: input, message: "I don't identify people." }
+ui: ./ui                           # the page at /apps/live-video/
+routes:
+  - { path: /rules, handler: "handlers:rules" }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic front desk</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; }
+    button { font: inherit; padding: 8px 16px; }
+    #log p { margin: 6px 0; } .caller { color: #555; } .muted { color: #888; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Clinic front desk</h1>
+  <p class="muted">To try it out, paste an API key of the app (<code>aiapp key create live-voice</code>). A real page signs people in instead.</p>
+  <p><input id="key" placeholder="API key" size="40"> <button id="connect">Connect</button></p>
+  <p id="notice"></p>
+  <p><button id="start" disabled>I agree: start talking</button> <button id="stop" disabled>End</button> <span id="delay" class="muted"></span></p>
+  <div id="log"></div>
+
+  <script type="module">
+    import { AIAppClient, startMicrophone, VoicePlayer } from "/_sdk/aiapp.js";
+    const $ = (id) => document.getElementById(id);
+    const line = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; $("log").append(p); return p; };
+    let rt, voice, mic, player, answer;
+
+    $("connect").onclick = async () => {
+      const client = new AIAppClient({ app: "live-voice", baseUrl: location.origin, apiKey: $("key").value.trim() || undefined });
+      rt = await client.realtime();
+      $("notice").textContent = rt.voice.notice;   // show it before the person talks
+      $("start").disabled = false;
+    };
+
+    $("start").onclick = async () => {
+      player = new VoicePlayer();
+      voice = await rt.talk({
+        consent: true,                              // only after the person agreed to the notice
+        onAudio: (pcm, item) => player.play(pcm, item),
+        onStop: (_, item) => voice.played(item, player.stop(item)),   // interrupted: say how much was heard
+        onTranscript: (t) => {
+          if (t.role === "caller") { line("caller", "You: " + t.text); answer = null; }
+          else if (t.delta) { if (!answer) answer = line("", "Desk: "); answer.textContent += t.delta; }
+        },
+        onBlocked: (b) => line("muted", "Blocked: " + b.message),
+        onDelay: (ms) => { $("delay").textContent = ms + " ms"; },
+      });
+      mic = await startMicrophone(voice);
+      $("start").disabled = true; $("stop").disabled = false;
+    };
+
+    $("stop").onclick = async () => {
+      mic.stop(); voice.end();
+      const s = await voice.ended;
+      line("muted", s.turns + " turn(s), median delay " + s.delay_ms + " ms, $" + s.cost_usd.toFixed(4));
+      player.close();
+      $("start").disabled = false; $("stop").disabled = true;
+    };
+  </script>
+</body>
+</html>

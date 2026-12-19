@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site safety camera</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    button, input { font: inherit; padding: 8px 12px; }
+    video { width: 100%; background: #111; border-radius: 6px; }
+    .alert { color: #b00020; font-weight: 600; } .muted { color: #888; font-size: 14px; } #log p { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>Site safety camera</h1>
+  <p class="muted">To try it out, paste an API key of the app (<code>aiapp key create live-video</code>). A real page signs people in instead.</p>
+  <p><input id="key" placeholder="API key" size="40"> <button id="connect">Connect</button></p>
+  <p id="notice"></p>
+  <p>
+    <button id="camera" disabled>I agree: share the camera</button>
+    <button id="screen" disabled>I agree: share the screen</button>
+    <button id="stop" disabled>Stop</button>
+  </p>
+  <video id="view" muted playsinline></video>
+  <p><input id="question" placeholder="Ask about what the camera shows" size="44" disabled> <button id="ask" disabled>Ask</button></p>
+  <div id="log"></div>
+
+  <script type="module">
+    import { AIAppClient, startCamera } from "/_sdk/aiapp.js";
+    const $ = (id) => document.getElementById(id);
+    const line = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; $("log").prepend(p); };
+    let rt, session, camera;
+
+    $("connect").onclick = async () => {
+      const client = new AIAppClient({ app: "live-video", baseUrl: location.origin, apiKey: $("key").value.trim() || undefined });
+      rt = await client.realtime();
+      $("notice").textContent = rt.video.notice;   // show it before anything is shared
+      $("camera").disabled = $("screen").disabled = false;
+    };
+
+    async function share(screen) {
+      session = await rt.watch({
+        consent: true,                              // only after the person agreed to the notice
+        onAnswer: (text, ms) => line("", text + " (" + ms + " ms)"),
+        onAlert: (text) => line("alert", "⚠ " + text),
+        onBlocked: (b) => line("muted", "Blocked: " + b.message),
+        onError: (e) => line("muted", e.message),
+      });
+      camera = await startCamera(session, { screen, every: 1000 });
+      $("view").srcObject = camera.stream; await $("view").play();
+      $("camera").disabled = $("screen").disabled = true;
+      $("stop").disabled = $("question").disabled = $("ask").disabled = false;
+    }
+    $("camera").onclick = () => share(false);
+    $("screen").onclick = () => share(true);
+
+    $("ask").onclick = () => {
+      const q = $("question").value.trim();
+      if (q) { line("muted", "You: " + q); session.ask(q); $("question").value = ""; }
+    };
+
+    $("stop").onclick = async () => {
+      camera.stop(); session.end();
+      const s = await session.ended;
+      line("muted", s.frames + " pictures, " + s.alerts + " alert(s), " + s.answers + " answer(s), $" + s.cost_usd.toFixed(4));
+      $("camera").disabled = $("screen").disabled = false;
+      $("stop").disabled = $("question").disabled = $("ask").disabled = true;
+    };
+  </script>
+</body>
+</html>

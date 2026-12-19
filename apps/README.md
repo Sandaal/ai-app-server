@@ -36,6 +36,15 @@ Complete apps you can deploy as they are, then change and redeploy to your own s
 | [own-web-page](examples/own-web-page/) | your own page with the chat component and your own route |
 | [customized-blueprint](examples/customized-blueprint/) | a blueprint's code copied into the app and changed |
 
+### New in 4.4 (not released yet)
+
+These need AI App Server 4.4.0.
+
+| Example | Shows |
+|---|---|
+| [live-voice](examples/live-voice/) | people talk with a clinic's front desk in the browser: guardrails on what is said, interruptions, a Python tool |
+| [live-video](examples/live-video/) | a camera or screen watched for a person without a hard hat, with questions about what it shows |
+
 ## The usual loop
 
 ```bash
