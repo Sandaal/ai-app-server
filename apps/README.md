@@ -45,6 +45,7 @@ These need AI App Server 4.4.0.
 | [live-voice](examples/live-voice/) | people talk with a clinic's front desk in the browser: guardrails on what is said, interruptions, a Python tool |
 | [live-video](examples/live-video/) | a camera or screen watched for a person without a hard hat, with questions about what it shows |
 | [keep-data-home](examples/keep-data-home/) | calls with names, addresses or other personal data stay on your machines; the rest may burst to a hosted model |
+| [helpdesk-tiers](examples/helpdesk-tiers/) | easy questions to a free local model, the rest to a hosted one; which are easy is learned from the local model's own answers |
 | [live-knowledge](examples/live-knowledge/) | a help center whose answers follow edits within seconds: a PostgreSQL trigger and MinIO webhooks tell the server what changed |
 
 ## The usual loop

@@ -1,0 +1,19 @@
+# An IT help desk that answers easy questions with a small local model and
+# sends the rest to a hosted one. Which questions are easy is learned from
+# the small model itself: `aiapp model tier learn` asks it questions with
+# known answers, and writes the ones it gets right as easy examples.
+# Needs AI App Server 4.4.0.
+app: helpdesk-tiers
+version: "1"
+models:
+  small:     { provider: openai-compatible, endpoint: "http://127.0.0.1:11434/v1", model: "qwen2.5:3b" }    # Ollama: free, on your machine
+  big:       { provider: openai, model: gpt-5.4-mini }
+  embedding: { provider: openai-compatible, endpoint: "http://127.0.0.1:11434/v1", model: nomic-embed-text }  # compares questions, also local
+  chat:
+    tiers:
+      easy: small
+      hard: big
+      by: examples
+      examples_file: tiers.yaml      # written by: aiapp model tier learn helpdesk-tiers chat questions.yaml
+routes:
+  - { path: /ask, handler: "handlers:ask" }

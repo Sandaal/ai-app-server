@@ -1,0 +1,55 @@
+# Written by aiapp model tier learn: chat's easy tier, small (Qwen2.5 3B), answered these. Right: easy; wrong: hard.
+- q: Which port does HTTPS use by default?
+  tier: easy
+- q: Which port does SSH use by default?
+  tier: easy
+- q: Which port does Remote Desktop (RDP) use by default?
+  tier: easy
+- q: Which port does DNS use?
+  tier: easy
+- q: How many bits are in a byte?
+  tier: easy
+- q: How many MiB are in one GiB?
+  tier: easy
+- q: How many bits long is an IPv4 address?
+  tier: easy
+- q: How many bits long is an IPv6 address?
+  tier: easy
+- q: Which HTTP status code means Not Found?
+  tier: easy
+- q: Which HTTP status code means Unauthorized?
+  tier: easy
+- q: Which protocol hands out IP addresses to devices automatically?
+  tier: easy
+- q: Which protocol carries email between mail servers?
+  tier: easy
+- q: What do the letters VPN stand for?
+  tier: easy
+- q: How many usable host addresses does a /24 IPv4 subnet have?
+  tier: easy
+- q: How many usable host addresses does a /27 IPv4 subnet have?
+  tier: hard
+- q: How many usable host addresses does a /22 IPv4 subnet have?
+  tier: easy
+- q: A RAID 5 array has 6 disks of 4 TB each. How many TB are usable?
+  tier: hard
+- q: A RAID 10 array has 8 disks of 2 TB each. How many TB are usable?
+  tier: hard
+- q: A 1 Gbit/s link copies a 45 GB backup at full speed. How many minutes does it take?
+  tier: hard
+- q: We get 1,260 tickets a month. Each agent closes 18 tickets a day, over 21 working days a month. How many agents do we need, at least?
+  tier: easy
+- q: Laptops cost $1,150 and are replaced every 4 years. For 96 laptops, what do replacements cost a year, in dollars?
+  tier: hard
+- q: A server room draws 7.5 kW all year round. At $0.16 per kWh, what does it cost a year, in whole dollars?
+  tier: hard
+- q: A 2 TB disk (2,000 GB) is 73% full and grows by 40 GB a week. How many full weeks of growth still fit?
+  tier: hard
+- q: An SLA promises 99.95% uptime. How many minutes of downtime does it allow in a 30-day month, rounded down?
+  tier: hard
+- q: Licenses cost $12 per user a month. Paying for a year at once takes 15% off. What is the yearly bill for 40 users, in dollars?
+  tier: hard
+- q: 'Five people take turns on call, one week each, in this order: Ana, Ben, Cleo, Dev, Eli. Ana has week 1. Who has week 23?'
+  tier: easy
+- q: On which day of the week is 1 March 2027?
+  tier: hard
