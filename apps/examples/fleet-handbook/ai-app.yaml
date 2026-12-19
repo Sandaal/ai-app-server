@@ -1,0 +1,16 @@
+# A store handbook assistant that a head office runs on its hub and sends
+# to every store's server (feature 11). Each store indexes the handbook on
+# its own machine, uses its own model key, and keeps working when the link
+# to head office is down. A new handbook version reaches every store at
+# their next sync.
+# Needs AI App Server 4.4.0.
+app: fleet-handbook
+version: "1.0"
+models:
+  chat:      { provider: openai, model: gpt-5.4-mini }
+  embedding: { provider: openai, model: text-embedding-3-small }
+sources:
+  - path: ./handbook/
+blueprint: knowledge-chat
+ui: chat-widget
+guardrails: [prompt-injection, { citations-required: { routes: [/chat] } }]
