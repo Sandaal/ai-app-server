@@ -1,0 +1,13 @@
+# A cooking assistant that remembers each person (feature 45): it recalls
+# what it knows by meaning, and a model turns what happened into lasting
+# facts. Needs AI App Server 4.4.0.
+app: memory-coach
+version: "1"
+models:
+  chat: { provider: azure-openai, deployment: gpt-5.4-mini }
+  embedding: { provider: azure-openai, deployment: text-embedding-3-small }
+memory:
+  recall: meaning              # "what can she eat" finds "is vegetarian"
+  summarize: { every: 18h, min_episodes: 9 }   # episodes become facts
+routes:
+  - { path: /ask, handler: "handlers:ask" }
