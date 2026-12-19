@@ -48,6 +48,13 @@ These need AI App Server 4.4.0.
 | [tone-per-person](examples/tone-per-person/) | a bank assistant that writes the bank's way to everyone, and in the tone each person chooses: brief, step by step or plain words |
 | [helpdesk-tiers](examples/helpdesk-tiers/) | easy questions to a free local model, the rest to a hosted one; which are easy is learned from the local model's own answers |
 | [live-knowledge](examples/live-knowledge/) | a help center whose answers follow edits within seconds: a PostgreSQL trigger and MinIO webhooks tell the server what changed |
+| [adapter-from-bucket](examples/adapter-from-bucket/) | your fine-tuned model, loaded from your own bucket |
+| [fleet-handbook](examples/fleet-handbook/) | one app, sent to every store |
+| [plan-together](examples/plan-together/) | people plan a budget together on a page the model made |
+| [reasoning-agent](examples/reasoning-agent/) | an agent that thinks before it uses tools, through the OpenAI Responses API |
+| [safe-rollout](examples/safe-rollout/) | a new version rolled out step by step, and rolled back when it does worse |
+| [memory-coach](examples/memory-coach/) | a cooking assistant that remembers each person: recall by meaning, and episodes turned into facts |
+| [skill-desk](examples/skill-desk/) | an order desk that learns skills from solved work, with branches, and chooses one for free-text requests |
 
 ## The usual loop
 

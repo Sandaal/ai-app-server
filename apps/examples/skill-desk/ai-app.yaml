@@ -1,0 +1,13 @@
+# An order desk that learns skills from solved work (feature 46): a model
+# solves a request once, a person approves the run as a skill, and later
+# requests repeat it without a model. A second way of solving it becomes a
+# branch, and a model chooses the skill for free-text requests.
+# Needs AI App Server 4.4.0.
+app: skill-desk
+version: "1"
+models:
+  chat: { provider: azure-openai, deployment: gpt-5.4-mini }
+learned_skills: { model: chat }   # the model that chooses a skill for /ask
+routes:
+  - { path: /cancel, handler: "handlers:cancel" }
+  - { path: /ask, handler: "handlers:ask" }
