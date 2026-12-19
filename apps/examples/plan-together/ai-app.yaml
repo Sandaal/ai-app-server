@@ -1,0 +1,14 @@
+# A store's budget, drafted by the model as a page and then changed by the
+# team together: each person changes their own blocks, sees who else is on
+# the page, and works the numbers out in its calculator (feature 54).
+# Needs AI App Server 4.4.0.
+app: plan-together
+version: "1"
+models:
+  chat: { use: chat }
+pages:
+  editors: [planner]        # who may change pages; everyone with a key may read them
+  max: 90
+routes:
+  - { path: /draft, handler: "handlers:draft" }   # POST {"store": "16"}: a page drafted by the model
+  - { path: /save, handler: "handlers:save" }     # the calculator's button
