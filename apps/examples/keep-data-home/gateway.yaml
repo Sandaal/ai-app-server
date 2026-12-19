@@ -1,0 +1,17 @@
+# The server's gateway.yaml (in ~/.aiapp/, or the --data folder): where models
+# run, and which calls may leave your machines. Merge it with your own.
+residency:
+  # Found with patterns: email, card, ssn, phone, ip, iban.
+  # person and location find names and addresses with Presidio (pip install
+  # presidio-analyzer presidio-anonymizer; python -m spacy download en_core_web_sm).
+  detect: [email, card, ssn, phone, ip, iban, person, location]
+  sensitive:
+    project-falcon: "(?i)\\bproject falcon\\b"   # your own secret terms
+  sensitive_may_use: [home]                       # where sensitive and unsure calls may go
+local:                                         # models the server runs on this machine (llama.cpp)
+  qwen: { engine: llama.cpp, model: qwen2.5-1.5b-instruct, context: 4096 }
+deployments:
+  home:  { provider: local, model: qwen, max_in_flight: 2 }           # on this machine
+  cloud: { provider: openai, model: gpt-4o-mini }                      # hosted
+models:
+  chat: { targets: [home], burst: [cloud] }   # public calls burst to the cloud when home is busy

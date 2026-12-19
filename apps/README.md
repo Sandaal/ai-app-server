@@ -44,6 +44,7 @@ These need AI App Server 4.4.0.
 |---|---|
 | [live-voice](examples/live-voice/) | people talk with a clinic's front desk in the browser: guardrails on what is said, interruptions, a Python tool |
 | [live-video](examples/live-video/) | a camera or screen watched for a person without a hard hat, with questions about what it shows |
+| [keep-data-home](examples/keep-data-home/) | calls with names, addresses or other personal data stay on your machines; the rest may burst to a hosted model |
 
 ## The usual loop
 
