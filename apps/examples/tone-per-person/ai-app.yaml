@@ -1,0 +1,22 @@
+# A bank's help assistant that writes the bank's way to everyone, in the
+# tone for each person's role, and in a tone each person chooses for
+# themselves: brief, step by step, or in plain words.
+# Needs AI App Server 4.4.0.
+app: tone-per-person
+version: "1"
+models:
+  chat: { provider: openai, model: gpt-5.4-mini }
+style:
+  guide: |
+    You write for Northbank. Use "we" for the bank and "you" for the reader.
+    Never promise an outcome, a rate or a date. Name the next step to take.
+    No exclamation marks.
+  roles:
+    - { role: advisor, tone: "The reader is a bank advisor: name the product codes and internal terms." }
+  people:                                  # each person chooses one at /apps/tone-per-person/_tone
+    brief: Answer in at most two sentences.
+    steps: Answer in numbered steps, one action each.
+    plain: Use everyday words a twelve-year-old knows; explain any banking term you must use.
+  check: true                              # evaluations grade answers for the guide
+routes:
+  - { path: /ask, handler: "handlers:ask" }
