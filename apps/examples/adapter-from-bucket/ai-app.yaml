@@ -1,0 +1,11 @@
+# Reply drafts written by your own fine-tuned model: a base model and a
+# LoRA adapter, both pulled from your bucket, run by llama.cpp on this
+# server (feature 16). The app names a logical model; gateway.yaml says
+# which local model, with which adapter, answers it.
+# Needs AI App Server 4.4.0.
+app: adapter-from-bucket
+version: "1"
+models:
+  chat: { use: chat }     # gateway.yaml: chat -> the local model with the adapter
+routes:
+  - { path: /draft, handler: "handlers:draft" }

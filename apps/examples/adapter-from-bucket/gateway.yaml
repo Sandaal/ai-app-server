@@ -1,0 +1,9 @@
+# The server's gateway.yaml (in its data folder), for this example. Pull the
+# models first (see README.md), then: aiapp gateway reload
+local:
+  support:      { engine: llama.cpp, model: qwen2.5-1.5b-instruct, adapters: [support-lora] }
+  support-base: { engine: llama.cpp, model: qwen2.5-1.5b-instruct }   # the same model without the adapter, to compare
+deployments:
+  local-support: { provider: local, model: support }
+models:
+  chat: { targets: [local-support] }
