@@ -1,0 +1,12 @@
+# A support app whose next version is rolled out safely (feature 22):
+# shadow copies of real calls first, then a growing share, withdrawn by
+# itself if it does worse. Needs AI App Server 4.4.0.
+app: safe-rollout
+version: "1"
+models:
+  chat: { provider: openai, model: gpt-5.4-mini }
+routes:
+  - { path: /reply, handler: "handlers:reply" }
+quality:                      # grades a sample of answers, for each version during a rollout
+  sample: 0.27
+  criteria: "The reply answers the customer's question politely and offers a next step."
