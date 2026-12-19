@@ -1,0 +1,33 @@
+# A help center whose answers follow edits within seconds: articles from a
+# PostgreSQL table (a trigger notifies the server) and manuals from an
+# S3-compatible bucket (MinIO sends its events as webhooks). The schedule
+# still runs, and catches anything a notice missed.
+# Needs AI App Server 4.4.0.
+app: live-knowledge
+version: "1"
+models:
+  chat:      { provider: openai, model: gpt-4o-mini }
+  embedding: { provider: openai, model: text-embedding-3-small }
+sources:
+  - path: ./docs/
+
+  - name: articles
+    sql:
+      driver: postgres
+      dsn: "${KB_DATABASE_URL}"
+      query: "SELECT id, title, body, updated_at FROM articles WHERE published"
+      id: id
+      text: body
+      title: title
+      updated: updated_at
+    changes: { listen: kb_changed }     # the trigger in sample/init.sql
+    schedule: 24h
+
+  - name: manuals
+    s3: { bucket: manuals, endpoint: "${MANUALS_S3_ENDPOINT}", path_style: true,
+          access_key: "${MANUALS_S3_KEY}", secret_key: "${MANUALS_S3_SECRET}" }
+    changes: { webhook: true, secret: "${MANUALS_HOOK_SECRET}" }   # POST /apps/live-knowledge/_changes/manuals
+    schedule: 24h
+blueprint: knowledge-chat
+ui: chat-widget
+guardrails: [prompt-injection, { citations-required: { routes: [/chat] } }]
