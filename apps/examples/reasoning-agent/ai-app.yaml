@@ -1,0 +1,12 @@
+# An agent on one of the newest OpenAI models that thinks before it uses
+# its tools: reasoning effort and tools together, which those models accept
+# only through the OpenAI Responses API (feature 19). `api: responses` is
+# the only change; the handler is the same as with Chat Completions.
+# Needs AI App Server 4.4.0.
+app: reasoning-agent
+version: "1"
+models:
+  chat: { provider: azure-openai, deployment: gpt-5.4-mini, effort: medium, api: responses }
+  # or: { provider: openai, model: gpt-5.4-mini, effort: medium, api: responses }
+routes:
+  - { path: /ask, handler: "handlers:ask" }
