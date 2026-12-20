@@ -1,0 +1,24 @@
+# A clinic's referrals: each one is a promise with an owner, a deadline and
+# the proof that closes it. One nobody moves is chased, and one that is late
+# or stuck is shown to a person. Made-up people; needs no model.
+# Needs AI App Server 4.5.0.
+app: nothing-dropped
+version: "1"
+loops:
+  managers: [manager]              # see every promise; may cancel one, with a reason
+  kinds:
+    referral:
+      title: See a specialist
+      owner: referrals             # who gets a new one
+      team: [doctor, front-desk]   # who also sees it, and may be handed it
+      due: 45d
+      proof: [visit, letter]       # both are needed before it closes
+      by_hand: {visit: [referrals]}  # staff may confirm the visit; only the app files the letter
+      chase: {after: 5d, every: 3d, max: 3}
+      handler: handlers:on_loop
+ui: ./ui
+routes:
+  - { path: /order, handler: "handlers:order" }     # a doctor orders a referral
+  - { path: /booked, handler: "handlers:booked" }   # the patient has a date
+  - { path: /letter, handler: "handlers:letter" }   # the specialist's letter arrives
+  - { path: /outbox, handler: "handlers:outbox" }   # what would have been texted

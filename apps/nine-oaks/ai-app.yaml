@@ -1,0 +1,59 @@
+# Nine Oaks Family Medicine: one path, from a patient's message to a paid claim,
+# in five workspaces. Fictional practice and people. Needs AI App Server 4.5.0.
+app: nine-oaks
+version: "1"
+workers: 2
+
+models:
+  chat: { provider: openai, model: gpt-4o-mini }
+
+routes:
+  - { path: /me, handler: "handlers:me", methods: [GET] }              # who am I
+  - { path: /view, handler: "handlers:view", methods: [GET] }          # one workspace's data
+  - { path: /rev, handler: "handlers:rev", methods: [GET] }            # has anything changed?
+  - { path: /do, handler: "handlers:do", methods: [POST], timeout: 2m }  # everything people do; care.py says who may
+  - { path: /outside, handler: "handlers:outside", methods: [POST], roles: [outside] }  # made-up insurers and specialist
+
+loops:
+  managers: [manager]
+  kinds:
+    visit: { title: Be seen, owner: front-desk, team: [doctor, nurse], due: 14d, proof: [seen], handler: "handlers:on_loop" }
+    coverage: { title: Insurance that works on the day, owner: front-desk, team: [biller], due: 2d, proof: [active-plan], handler: "handlers:on_loop" }
+    question: { title: Get an answer, owner: front-desk, team: [nurse, biller, doctor], due: 4h, proof: [answered], handler: "handlers:on_loop" }
+    warning: { title: A nurse calls now, owner: nurse, team: [front-desk, doctor], due: 9m, proof: [called], by_hand: { called: [nurse, doctor] }, handler: "handlers:on_loop" }
+    approval: { title: Heart monitor approved and fitted, owner: front-desk, team: [biller, doctor, nurse], due: 14d, proof: [approval-number, fitted], handler: "handlers:on_loop" }
+    result: { title: Hear the blood test result, owner: doctor, team: [nurse], due: 7d, proof: [released], handler: "handlers:on_loop" }
+    followup: { title: Book the follow-up visit, owner: front-desk, team: [nurse, doctor], due: 14d, proof: [booked], handler: "handlers:on_loop" }
+    referral:
+      title: See a heart specialist
+      owner: referrals
+      team: [doctor, front-desk, nurse]
+      due: 45d
+      proof: [letter]
+      chase: { after: 14d, every: 4d, max: 3 }
+      handler: "handlers:on_loop"
+    tell: { title: Hear what the letter means, owner: doctor, team: [nurse], due: 4d, proof: [told], handler: "handlers:on_loop" }
+    claim: { title: Get paid, owner: biller, team: [doctor], due: 45d, proof: [payment], handler: "handlers:on_loop" }
+    rule: { title: Change a rule, owner: manager, team: [biller], due: 7d, proof: [decision], handler: "handlers:on_loop" }
+
+tables:
+  patients: {}
+  visits:
+    indexes: [{ fields: [patient], order_by: date }, { fields: [status], order_by: date }, { fields: [clinician], order_by: date }]
+  orders:
+    indexes: [{ fields: [patient], order_by: at }, { fields: [status], order_by: at }]
+  claims:
+    indexes: [{ fields: [status], order_by: at }, { fields: [patient], order_by: at }]
+  papers:
+    indexes: [{ fields: [patient], order_by: at }]
+  events:
+    indexes: [{ fields: [patient], order_by: at }]
+  choices: {}
+  moves: {}
+  emr_appointments:                       # the stand-in records system
+    indexes: [{ fields: [book], order_by: date }]
+
+cron:
+  - { name: keep-up, schedule: "@every 1m", handler: "handlers:keep_up" }   # held bookings, and moves a crash interrupted
+
+ui: ./ui

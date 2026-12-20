@@ -1,0 +1,4 @@
+# For showing it: a quiet referral is chased after seconds, not two weeks.
+loops:
+  kinds:
+    referral: { chase: { after: 27s, every: 45s, max: 3 } }
