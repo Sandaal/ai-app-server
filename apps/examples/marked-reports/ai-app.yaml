@@ -1,0 +1,13 @@
+# Reports marked as made by AI (feature 66): answers streamed as they are
+# written, pages the model lays out, and PDF reports all carry a signed
+# record, and the PDFs a C2PA manifest that any C2PA tool reads. Anyone can
+# check content at /provenance/verify. Needs AI App Server 4.4.0.
+app: marked-reports
+version: "1"
+models:
+  chat: { provider: azure-openai, deployment: gpt-5.4-mini }
+provenance: {}        # sign everything the app sends; C2PA manifests in pictures and documents
+routes:
+  - { path: /ask, handler: "handlers:ask", stream: true }
+  - { path: /summary, handler: "handlers:summary" }
+  - { path: /report, handler: "handlers:report" }
