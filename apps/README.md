@@ -54,6 +54,7 @@ These need AI App Server 4.4.0.
 | [reasoning-agent](examples/reasoning-agent/) | an agent that thinks before it uses tools, through the OpenAI Responses API |
 | [safe-rollout](examples/safe-rollout/) | a new version rolled out step by step, and rolled back when it does worse |
 | [memory-coach](examples/memory-coach/) | a cooking assistant that remembers each person: recall by meaning, and episodes turned into facts |
+| [org-vault](examples/org-vault/) | a document vault several companies share: each company's files and search entries apart, under its own key |
 | [skill-desk](examples/skill-desk/) | an order desk that learns skills from solved work, with branches, and chooses one for free-text requests |
 
 ## The usual loop
