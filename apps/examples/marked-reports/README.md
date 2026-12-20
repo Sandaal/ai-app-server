@@ -8,6 +8,8 @@ A sales assistant that answers in three ways. Every answer is marked as made by 
 - **`/summary`** returns a page the model laid out. It is marked after the server cleans it.
 - **`/report`** returns a PDF. It carries a C2PA manifest saying it was made by AI, which any C2PA tool can read, and the signed record.
 
+An app that sends photos can add `watermark: true`. Photos then also carry a watermark hidden in their pixels, which survives being resized or saved as JPEG. The manifest and record don't survive that ([Watermarks in pictures](https://sandaal.github.io/ai-app-server/operate/provenance/#watermarks)). Charts and other flat pictures are too smooth to keep one.
+
 Anyone can check content at `POST /provenance/verify`, in Admin, or with `aiapp provenance verify FILE`. Exactly the text or file that was sent checks as made here. A copy with one character changed doesn't.
 
 | | |

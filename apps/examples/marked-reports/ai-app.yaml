@@ -7,6 +7,7 @@ version: "1"
 models:
   chat: { provider: azure-openai, deployment: gpt-5.4-mini }
 provenance: {}        # sign everything the app sends; C2PA manifests in pictures and documents
+                      # {watermark: true}: also a watermark in photos that survives JPEG and resizing
 routes:
   - { path: /ask, handler: "handlers:ask", stream: true }
   - { path: /summary, handler: "handlers:summary" }
