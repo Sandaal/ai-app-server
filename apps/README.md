@@ -56,6 +56,7 @@ These need AI App Server 4.4.0.
 | [memory-coach](examples/memory-coach/) | a cooking assistant that remembers each person: recall by meaning, and episodes turned into facts |
 | [org-vault](examples/org-vault/) | a document vault several companies share: each company's files and search entries apart, under its own key |
 | [marked-reports](examples/marked-reports/) | streamed answers, generated pages and PDF reports, each marked as made by AI and checkable by anyone |
+| [self-tuning-desk](examples/self-tuning-desk/) | a help desk whose prompt is tuned when live quality drops, tried on live requests, then approved by a person |
 | [skill-desk](examples/skill-desk/) | an order desk that learns skills from solved work, with branches, and chooses one for free-text requests |
 
 ## The usual loop

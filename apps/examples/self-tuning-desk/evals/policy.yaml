@@ -1,0 +1,20 @@
+# What good answers look like, asked the way people really ask. Tuning tries
+# versions on some of these and keeps the rest apart to check the best one.
+# Cases like live questions matter: if the prompt passes them all, tuning
+# finds nothing to improve, whatever live quality says.
+cases:
+  - {name: friday off, route: /ask, body: {question: "Can I take Friday off?"}, expect: {contains: ["HR-12"], judge: &last "The answer's last sentence names the form to use (HR-12 or FIN-3), and nothing comes after it."}}
+  - {name: lunch receipt, route: /ask, body: {question: "What do I do with my lunch receipt from the client visit?"}, expect: {contains: ["FIN-3"], judge: *last}}
+  - {name: adoption, route: /ask, body: {question: "I'm adopting a child. Is there leave?"}, expect: {contains: ["18 weeks", "HR-12"], judge: *last}}
+  - {name: august, route: /ask, body: {question: "Can I take two weeks in August?"}, expect: {contains: ["HR-12"], judge: *last}}
+  - {name: conference, route: /ask, body: {question: "Can I claim a conference ticket?"}, expect: {contains: ["FIN-3"], judge: *last}}
+  - {name: holiday left, route: /ask, body: {question: "How much holiday do I have?"}, expect: {contains: ["27", "HR-12"], judge: *last}}
+  - {name: old dinner, route: /ask, body: {question: "I forgot to claim a dinner from last month."}, expect: {contains: ["45", "FIN-3"], judge: *last}}
+  - {name: new father, route: /ask, body: {question: "Is there leave for new fathers?"}, expect: {contains: ["18 weeks", "HR-12"], judge: *last}}
+  - {name: parking, route: /ask, body: {question: "Where do I send my parking receipt?"}, expect: {contains: ["FIN-3"], judge: *last}}
+  - {name: dentist, route: /ask, body: {question: "I need a morning off for the dentist."}, expect: {contains: ["HR-12"], judge: *last}}
+  - {name: train ticket, route: /ask, body: {question: "How do I get money back for a train ticket?"}, expect: {contains: ["FIN-3"], judge: *last}}
+  - {name: baby due, route: /ask, body: {question: "My partner's baby is due in March. What can I take?"}, expect: {contains: ["18 weeks", "HR-12"], judge: *last}}
+  - {name: hotel, route: /ask, body: {question: "Can I still claim a hotel from six weeks ago?"}, expect: {contains: ["45", "FIN-3"], judge: *last}}
+  - {name: christmas, route: /ask, body: {question: "Can I take the week between Christmas and New Year?"}, expect: {contains: ["HR-12"], judge: *last}}
+  - {name: taxi, route: /ask, body: {question: "I paid for a taxi to the airport."}, expect: {contains: ["FIN-3"], judge: *last}}

@@ -1,0 +1,19 @@
+# A help desk whose prompt improves itself, with a person in charge
+# (feature 73): when live answers start failing the quality check, a tuning
+# run writes better versions of the prompt and checks them on eval cases;
+# the proposal can answer a share of real requests before anyone approves.
+# Needs AI App Server 4.4.0.
+app: self-tuning-desk
+version: "1"
+models:
+  chat: { provider: azure-openai, deployment: gpt-5.4-mini }
+quality:
+  criteria: >-
+    The answer gives the exact number of days the policy says, and ends by
+    naming the form to use: HR-12 for leave, FIN-3 for expenses.
+  sample: 0.2              # grade one answer in five
+  min_pass_rate: 0.8
+  min_samples: 9
+  tune: answer             # when the pass rate drops, tune prompts/answer.md
+routes:
+  - { path: /ask, handler: "handlers:ask" }
