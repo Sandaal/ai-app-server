@@ -124,31 +124,37 @@ An AI demo takes a day. The production app takes months, because the model call 
 
 You write only what makes your app different: settings, plus Python or JavaScript handlers when you need them.
 
-**[Every feature, by category](Features.md)**: about 220 features in 17 sections, each with the release that added it, and what's still a preview.
+**[Every feature, by category](Features.md)**: about 220 features in 16 sections, starting with the cloud services it replaces, each with the release that added it, and what's still a preview.
 
 ## What it replaces on Azure, AWS and Google Cloud
 
-An AI app built from cloud services uses one service for each job in the table below. With AI App Server, each of these jobs is done by the server, so you run one program on one VM or container instead of wiring the services together.
+On a cloud, an AI app is usually built from one managed service per job: hosting, a model gateway, search, a cache, queues, agents, guardrails, secrets, logging, evaluations and more. **AI App Server does those jobs itself, in one server.** That's the main reason to use it: fewer services to choose, wire together, secure, monitor and pay for, and the same app on any cloud or your own hardware.
 
-| AI App Server, built in | Azure | AWS | Google Cloud |
-|---|---|---|---|
-| **App hosting:** deploy, versions, one-command rollback | App Service, Container Apps | App Runner, Lambda | Cloud Run |
-| **Model gateway:** any provider, budgets, retries, fallbacks, caching | API Management (AI gateway) | API Gateway + your own code in front of Bedrock | Apigee |
-| **Document search:** hybrid vector and keyword search, ingestion, connectors | Azure AI Search | Bedrock Knowledge Bases + OpenSearch Serverless | Vertex AI Search, RAG Engine |
-| **OCR** for scanned PDFs and images (Tesseract built in) | Document Intelligence | Textract | Document AI |
-| **Memory and cache,** and Redis clients still work | Azure Managed Redis | ElastiCache, AgentCore Memory | Memorystore, Agent Engine Memory Bank |
-| **Jobs and schedules:** queues, retries, dead letters, cron | Service Bus + Functions | SQS + Lambda + EventBridge Scheduler | Cloud Tasks + Cloud Scheduler |
-| **Events,** with Kafka bridges | Event Grid, Event Hubs | EventBridge, Kinesis, MSK | Pub/Sub |
-| **Agents:** tools, MCP, human approvals, durable workflows | Foundry Agent Service + Durable Functions or Logic Apps | Bedrock AgentCore + Step Functions | Vertex AI Agent Engine + Workflows |
-| **Agent teams:** directory, authority limits, kill switch, A2A (preview) | Foundry Agent Service + your own policy code | AgentCore + your own policy code | Agent Engine + your own policy code |
-| **Guardrails:** prompt injection, PII redaction, citation checks | AI Content Safety (Prompt Shields) + AI Language PII | Bedrock Guardrails | Model Armor + Sensitive Data Protection |
-| **API keys:** roles, rate limits, token budgets per key | API Management | API Gateway usage plans | Apigee |
-| **Secrets,** encrypted | Key Vault | Secrets Manager | Secret Manager |
-| **Audit log:** encrypted, exported to your SIEM | Azure Monitor (Log Analytics) | CloudWatch Logs | Cloud Logging |
-| **Observability:** traces, metrics, cost by person and team, web admin | Application Insights | CloudWatch, X-Ray, AgentCore Observability | Cloud Trace, Cloud Monitoring |
-| **Tests and answer-quality evaluations** | Foundry evaluations | Bedrock evaluations | Gen AI evaluation service |
-| **AI governance:** system register, impact assessments, concern reporting, signed evidence | Purview Compliance Manager | Audit Manager | Audit Manager, Security Command Center AI Protection |
-| **Backup and restore** of the whole server | Azure Backup | AWS Backup | Backup and DR |
+**About 20 managed services on each cloud** (21 on Azure, 23 on AWS, 22 on Google Cloud, as named below) are replaced, or needed much less. Few apps use all of them, but most AI apps use several.
+
+**Measured:** we built the same agent-run company twice, on one Azure VM. The usual stack needed **14 services**; AI App Server is **1**. It used **an eighth of the memory**, **60% less CPU per order** and **762 lines of code instead of 1,153**, with no safety code to write, and it stopped **every attack** where the usual stack stopped none. ([Agent mesh benchmark](https://sandaal.github.io/ai-app-server/build/mesh-benchmark/))
+
+**Replaces** means you no longer need that service for your AI apps. **Reduces** means you still need part of it, as the row says.
+
+| AI App Server feature (built in) | Replaces or reduces | Azure | AWS | Google Cloud |
+|---|---|---|---|---|
+| **App hosting:** deploy, versions, rollback, safe rollouts, autoscaling | **Reduces.** You still run one VM or container for the server; every app on it needs no hosting service of its own | App Service, Container Apps | App Runner, Lambda | Cloud Run |
+| **Model gateway:** any provider, routing, fallbacks, caching, budgets | **Replaces** | API Management (AI gateway) | API Gateway + your own code in front of Bedrock | Apigee |
+| **Document search:** hybrid search, re-ranking, knowledge graph, connectors | **Replaces.** Azure AI Search or pgvector can still be the store if you prefer | Azure AI Search | Bedrock Knowledge Bases + OpenSearch Serverless | Vertex AI Search, RAG Engine |
+| **OCR** for scans and images, Tesseract built in | **Replaces** for printed text. Handwriting still needs Document Intelligence | Document Intelligence | Textract | Document AI |
+| **Key-value store, cache and memory,** Redis clients still work | **Replaces** | Azure Managed Redis | ElastiCache, AgentCore Memory | Memorystore, Agent Engine Memory Bank |
+| **Jobs, queues and schedules,** with retries and dead letters | **Replaces** | Service Bus + Functions | SQS + Lambda + EventBridge Scheduler | Cloud Tasks + Cloud Scheduler |
+| **Event topics,** with Kafka bridges | **Replaces** inside your AI apps; bridges connect to the Kafka or Event Hubs you already run | Event Grid, Event Hubs | EventBridge, Kinesis, MSK | Pub/Sub |
+| **Agents:** tools, MCP, approvals, durable workflows | **Replaces** | Foundry Agent Service + Durable Functions or Logic Apps | Bedrock AgentCore + Step Functions | Vertex AI Agent Engine + Workflows |
+| **Agent mesh:** directory, authority limits, kill switch, A2A | **Replaces** the services and the policy code you'd write yourself (preview) | Foundry Agent Service + your own policy code | AgentCore + your own policy code | Agent Engine + your own policy code |
+| **Guardrails:** prompt injection, personal data, citations, toxicity | **Replaces.** Azure AI Content Safety can still be added as one more check | AI Content Safety (Prompt Shields) + AI Language PII | Bedrock Guardrails | Model Armor + Sensitive Data Protection |
+| **API keys:** roles, rate limits, budgets per key | **Replaces** | API Management | API Gateway usage plans | Apigee |
+| **Secrets,** encrypted | **Replaces,** or reads from the vault you already have | Key Vault | Secrets Manager | Secret Manager |
+| **Audit log:** encrypted, tamper-evident | **Replaces** the AI audit store. Records can still go to your SIEM | Azure Monitor (Log Analytics) | CloudWatch Logs | Cloud Logging |
+| **Observability and cost:** traces, metrics, cost by person and team, Admin | **Reduces.** Everything for the AI apps is built in; send it to your monitoring to see it beside your other systems | Application Insights | CloudWatch, X-Ray, AgentCore Observability | Cloud Trace, Cloud Monitoring |
+| **Tests and evaluations,** live quality monitoring | **Replaces** | Foundry evaluations | Bedrock evaluations | Gen AI evaluation service |
+| **AI governance:** system register, impact assessments, concerns, signed evidence | **Reduces.** Covers your AI systems; your organization-wide compliance tool stays | Purview Compliance Manager | Audit Manager | Audit Manager, Security Command Center AI Protection |
+| **Backup and restore** of the whole server | **Replaces** for the server's data; you keep the copies where you choose | Azure Backup | AWS Backup | Backup and DR |
 
 **What you keep from your cloud:**
 - **Compute:** a VM, Kubernetes (AKS, EKS, GKE) or Container Apps.

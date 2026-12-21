@@ -168,6 +168,50 @@ That is eight systems to choose, secure, pay for and keep running, before the fi
 
 You write only what makes your app different: a few settings, and Python or JavaScript handlers when you need them.
 
+## What it replaces on Azure, AWS and Google Cloud
+
+On a cloud, an AI app is usually built from one managed service per job: hosting, a model gateway, search, a cache, queues, agents, guardrails, secrets, logging, evaluations and more. **AI App Server does those jobs itself, in one server.** That's the main reason to use it: fewer services to choose, wire together, secure, monitor and pay for, and the same app on any cloud or your own hardware.
+
+**About 20 managed services on each cloud** (21 on Azure, 23 on AWS, 22 on Google Cloud, as named below) are replaced, or needed much less. Few apps use all of them, but most AI apps use several.
+
+**Measured:** we built the same agent-run company twice, on one Azure VM. The usual stack needed **14 services**; AI App Server is **1**. It used **an eighth of the memory**, **60% less CPU per order** and **762 lines of code instead of 1,153**, with no safety code to write, and it stopped **every attack** where the usual stack stopped none. ([Agent mesh benchmark](build/mesh-benchmark.md))
+
+**Replaces** means you no longer need that service for your AI apps. **Reduces** means you still need part of it, as the row says.
+
+<div class="compare" markdown>
+
+| AI App Server feature (built in) | Replaces or reduces | Azure | AWS | Google Cloud |
+|---|---|---|---|---|
+| **App hosting:** deploy, versions, rollback, safe rollouts, autoscaling | **Reduces.** You still run one VM or container for the server; every app on it needs no hosting service of its own | App Service, Container Apps | App Runner, Lambda | Cloud Run |
+| **Model gateway:** any provider, routing, fallbacks, caching, budgets | **Replaces** | API Management (AI gateway) | API Gateway + your own code in front of Bedrock | Apigee |
+| **Document search:** hybrid search, re-ranking, knowledge graph, connectors | **Replaces.** Azure AI Search or pgvector can still be the store if you prefer | Azure AI Search | Bedrock Knowledge Bases + OpenSearch Serverless | Vertex AI Search, RAG Engine |
+| **OCR** for scans and images, Tesseract built in | **Replaces** for printed text. Handwriting still needs Document Intelligence | Document Intelligence | Textract | Document AI |
+| **Key-value store, cache and memory,** Redis clients still work | **Replaces** | Azure Managed Redis | ElastiCache, AgentCore Memory | Memorystore, Agent Engine Memory Bank |
+| **Jobs, queues and schedules,** with retries and dead letters | **Replaces** | Service Bus + Functions | SQS + Lambda + EventBridge Scheduler | Cloud Tasks + Cloud Scheduler |
+| **Event topics,** with Kafka bridges | **Replaces** inside your AI apps; bridges connect to the Kafka or Event Hubs you already run | Event Grid, Event Hubs | EventBridge, Kinesis, MSK | Pub/Sub |
+| **Agents:** tools, MCP, approvals, durable workflows | **Replaces** | Foundry Agent Service + Durable Functions or Logic Apps | Bedrock AgentCore + Step Functions | Vertex AI Agent Engine + Workflows |
+| **Agent mesh:** directory, authority limits, kill switch, A2A | **Replaces** the services and the policy code you'd write yourself (preview) | Foundry Agent Service + your own policy code | AgentCore + your own policy code | Agent Engine + your own policy code |
+| **Guardrails:** prompt injection, personal data, citations, toxicity | **Replaces.** Azure AI Content Safety can still be added as one more check | AI Content Safety (Prompt Shields) + AI Language PII | Bedrock Guardrails | Model Armor + Sensitive Data Protection |
+| **API keys:** roles, rate limits, budgets per key | **Replaces** | API Management | API Gateway usage plans | Apigee |
+| **Secrets,** encrypted | **Replaces,** or reads from the vault you already have | Key Vault | Secrets Manager | Secret Manager |
+| **Audit log:** encrypted, tamper-evident | **Replaces** the AI audit store. Records can still go to your SIEM | Azure Monitor (Log Analytics) | CloudWatch Logs | Cloud Logging |
+| **Observability and cost:** traces, metrics, cost by person and team, Admin | **Reduces.** Everything for the AI apps is built in; send it to your monitoring to see it beside your other systems | Application Insights | CloudWatch, X-Ray, AgentCore Observability | Cloud Trace, Cloud Monitoring |
+| **Tests and evaluations,** live quality monitoring | **Replaces** | Foundry evaluations | Bedrock evaluations | Gen AI evaluation service |
+| **AI governance:** system register, impact assessments, concerns, signed evidence | **Reduces.** Covers your AI systems; your organization-wide compliance tool stays | Purview Compliance Manager | Audit Manager | Audit Manager, Security Command Center AI Protection |
+| **Backup and restore** of the whole server | **Replaces** for the server's data; you keep the copies where you choose | Azure Backup | AWS Backup | Backup and DR |
+
+</div>
+
+**What you keep from your cloud:** compute (a VM, Kubernetes or Container Apps), your models (Azure OpenAI and Foundry, Bedrock, Vertex AI Gemini, or local models), your identity provider (Entra ID or any OIDC provider), and managed stores if you prefer them: apps can keep data in Redis, PostgreSQL with pgvector, Azure AI Search, S3 or Azure Blob with no code changes.
+
+**The trade-off:** managed services come with the provider's scaling, uptime guarantees and certifications. With AI App Server you run the server yourself: upgrades, capacity and backups are yours. In return you get fewer services to secure and pay for, the same app on any cloud or your own hardware, and data that stays where you put it.
+
+**Not measured yet:** a monthly cloud bill for the same app both ways. The benchmark measures services, memory, CPU and code, not price.
+
+<sub>The table compares what each piece does, not every feature of each service. Cloud service names are as of December 2026.</sub>
+
+[Every feature, by category](https://github.com/Sandaal/ai-app-server/blob/main/Features.md){ .md-button }
+
 ## From folder to live app in three steps
 
 <div class="grid cards steps" markdown>
