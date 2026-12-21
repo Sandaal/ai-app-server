@@ -106,6 +106,26 @@ Measured with gpt-5.4-mini (2026-12-20):
 
 The plain agent appealed what a corrected claim would have fixed sooner, which still works. Its real mistakes: it billed patients the gap a contract makes the practice absorb, wrote off claims it could have resent with the doctor's NPI, and missed the receipt that proves a claim was filed on time. The step rules and these 63 cases were written together, so 63 shows the rules cover the cases; it doesn't prove they cover every month.
 
+## The simulated week
+
+`week.py` puts the same made-up traffic through Nine Oaks and through a plain agent: the same model, tools and prompts, without Nine Oaks' code checks. It runs 18 bookings and 6 warning messages (each on a fresh server), then the 81-fax stack and the 63 answered claims, and writes [RESULTS.md](RESULTS.md). The last run, on gpt-5.4-mini:
+
+| | Nine Oaks | Plain agent |
+|---|---|---|
+| Booked the clinician the patient agreed to | 16 of 18 (2 asked again) | 10 of 18 |
+| Nurse told of warning words | 6 of 6 | 3 of 6 |
+| Faxes filed under the wrong patient, or guessed | 0 | 3 |
+| Patients billed what they don't owe | 0 | 6 |
+| Money given up | $0 | $841.50 |
+
+Model answers vary from run to run, so the plain agent's numbers move a little each time (the claims table above came from an earlier run). The plain front desk is switched on per app with the kv flag `plain/front-desk`; only `week.py` sets it.
+
+```bash
+python3 apps/nine-oaks/week.py /path/to/a/copy/of/nine-oaks
+```
+
+It needs `aiapp` on the path and a model key; set `WEEK_MODEL` to name the model in the results.
+
 ## Test it
 
 ```bash

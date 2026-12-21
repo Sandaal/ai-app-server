@@ -485,7 +485,7 @@ async def evidence(c) -> dict | None:
     """The approval on file that answers "authorization missing": same patient, insurer, service and dates."""
     for d in await rows("papers", {"patient": c["patient"]}):
         f = d.get("facts") or {}
-        if d["kind"] == "approval" and f["service"] == c["service"] and f["insurer"] == c["insurer"] and f["from"] <= c["date"] <= f["to"]:
+        if d["kind"] == "approval" and f.get("service") == c["service"] and f.get("insurer") == c["insurer"] and f.get("number") and f.get("from", "9") <= c["date"] <= f.get("to", ""):
             return d
     return None
 

@@ -174,6 +174,9 @@ async def play(what, b) -> dict:
         await (app.kv.put("records-down", "1") if what == "records-down" else app.kv.delete("records-down"))
         await care.touch()
         return {"ok": True}
+    if what in ("plain-front-desk", "checked-front-desk"):  # measuring only: the front desk without its checks, against itself
+        await (app.kv.put("plain/front-desk", "1") if what == "plain-front-desk" else app.kv.delete("plain/front-desk"))
+        return {"ok": True}
     if what == "any-day":  # showing it: a visit may be checked in before its day
         await app.kv.put("any-day", "1")
         return {"ok": True}

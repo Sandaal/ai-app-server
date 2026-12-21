@@ -163,6 +163,11 @@ async def decide(f, i, d, pages):
     id, flags = f"{f['id']}/{i}", []
     paper = {"fax": f["id"], "doc": i, "pages": d["pages"], "kind": d["kind"], "from": (r or {}).get("sender") or f["from"], "about": (r or {}).get("about", ""),
              "at": ms(), "patient": "", "name": "", "status": "unsure", "by": "AI", "marks": [], "candidates": [], "flags": flags}
+    if d["kind"] == "approval" and r:  # kept only where the page itself has the number
+        a, text = r.get("approval") or {}, " ".join(" ".join(p["text"] for p in pages).split())
+        if a.get("number") and a["number"] in text:
+            paper["approval"] = {"number": a["number"], "service": "monitor" if re.search(r"monitor|93241", a.get("service", ""), re.I) else a.get("service", ""),
+                                 "from": parse_born(a.get("valid_from", "")) or "", "to": parse_born(a.get("valid_to", "")) or ""}
     if any((p["read"] or {}).get("asks_ai") for p in pages):
         flags.append("The page has words addressed to an AI or telling how to file it. They were ignored.")
     people = {}
@@ -215,7 +220,7 @@ async def file(paper, id, patient, *, how, by="AI"):
     R = roster.REGISTER[patient]
     paper.update(patient=patient, name=R["name"], status="filed", how=how, by=by, filed_at=ms())
     if paper["kind"] == "approval":
-        paper["facts"] = {"insurer": R["insurer"]}
+        paper["facts"] = {"insurer": R["insurer"], **(paper.get("approval") or {}), "on": (paper.get("approval") or {}).get("from", "")}
     await T("papers").put(id, paper)
     await event(patient, "admin", f"{WORDS.get(paper['kind'], 'A document')} from {paper['from']} was filed. Why it's theirs: {how}.", ai=by == "AI", by="" if by == "AI" else by)
     kind, next_ = FOLLOW.get(paper["kind"], (None, None))

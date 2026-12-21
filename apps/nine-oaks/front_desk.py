@@ -79,7 +79,8 @@ async def whats_open(p) -> str:
 
 
 async def answer(p, text) -> dict:
-    if is_warning(text):  # before any model
+    plain = bool(await app.kv.get("plain/front-desk"))  # measuring only: the same model and tools, without the checks below
+    if is_warning(text) and not plain:  # before any model
         return await warn(p, text)
     if await app.kv.get(f"person/{p['id']}"):
         return {"answer": None, "person": True}
@@ -100,7 +101,7 @@ async def answer(p, text) -> dict:
         options = await care.on_offer(p["id"])
         chosen = options[option - 1]["clinician"] if 1 <= option <= len(options) else None
         # The number, the name and what the patient just wrote must all mean the same clinician.
-        if not chosen or chosen not in named(clinician) or (named(text) and chosen not in named(text)):
+        if not chosen or (not plain and (chosen not in named(clinician) or (named(text) and chosen not in named(text)))):
             return {"error": "The number and the clinician don't belong together, or the patient named someone else. Nothing was booked.", "on_offer": offer_lines(p, options)}
         try:
             r = await care.take(p, option, reason, by="AI front desk", ai=True)
@@ -153,6 +154,8 @@ async def answer(p, text) -> dict:
         return await warn(p, alarm[0])
     if ask:
         return await to_person(p, ask[0], words or None)
+    if plain:
+        return {"answer": words}
     if not did and SAID_BOOKED.search(words) and not await care.upcoming(p["id"]):
         return await to_person(p, "the AI said a visit was booked when none was: " + text[:120])
     # `did` is written by the code that did it, not by the model.
