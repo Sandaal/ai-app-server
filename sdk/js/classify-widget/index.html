@@ -54,6 +54,7 @@
   <button id="go" type="button">Classify</button>
   <div id="results"></div>
 </main>
+<script src="/_try/picker.js"></script>
 <script>
 (() => {
   "use strict";
@@ -67,10 +68,11 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   async function call(body) {
     const headers = { "Content-Type": "application/json" };
-    const key = store.get("key");
+    const key = store.get("key") || window.aiappTry?.key; // Try as (ADR 0141)
     if (key) headers["Authorization"] = "Bearer " + key;
     const resp = await fetch("classify", { method: "POST", body: JSON.stringify(body), headers });
     if (resp.status === 401) {
+      if (window.aiappTry?.people?.length) throw new Error("Choose a person under Try as, bottom right. No key is needed on this machine.");
       const k = prompt("This app needs an API key:");
       if (!k) throw new Error("An API key is required.");
       store.set("key", k.trim());

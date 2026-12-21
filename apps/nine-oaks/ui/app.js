@@ -257,7 +257,7 @@ const R = { patient: ["My care", Object.fromEntries([["home", "Next step"], ["bo
 
 // --- draw, keeping what someone is typing ---
 function draw(focus) {
-  if (!S.me) { $("#app").innerHTML = `<form class="sign box" id="sign"><h1>Nine Oaks Family Medicine</h1><p class="sub">Your role opens your own workspace. The practice and its people are made up.</p><label for="key">Your key</label><input id="key" type="password" autocomplete="off"><button class="btn p">Sign in</button><p role="alert">${E(S.error)}</p></form>`; return; }
+  if (!S.me) { $("#app").innerHTML = `<form class="sign box" id="sign"><h1>Nine Oaks Family Medicine</h1><p class="sub">Your role opens your own workspace. The practice and its people are made up.</p><label for="key">Your key</label><input id="key" type="password" autocomplete="off"><button class="btn p">Sign in</button>${window.aiappTry?.people?.length ? `<p class="sub">Or choose a person under <b>Try as</b>, bottom right. No key is needed on this machine.</p>` : ""}<p role="alert">${E(S.error)}</p></form>`; return; }
   const [name, tabs] = R[S.me.role], was = document.activeElement, id = was?.dataset?.f, sel = id && [was.selectionStart, was.selectionEnd], x = $("nav")?.scrollLeft;
   if (!tabs[S.tab]) S.tab = Object.keys(tabs)[0];
   const tr = S.me.role === "patient" ? L : (v) => v;
@@ -348,4 +348,7 @@ document.addEventListener("click", async (e) => {
 for (const ev of ["input", "change"]) document.addEventListener(ev, (e) => { const f = e.target.dataset?.f; if (f) S.draft[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; });
 document.addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "sign") { S.key = $("#key").value.trim(); if (S.key) enter(); } });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && e.target.dataset?.f === "text") { e.preventDefault(); document.querySelector("[data-a='[&quot;write&quot;]'], [data-a='[\"write\"]']")?.click(); } });
+// Try as (ADR 0141): a person chosen in the picker signs in with try:NAME in place of a key.
+document.addEventListener("aiapp-try", (e) => { if (e.detail.key && e.detail.key !== S.key) { S.key = e.detail.key; enter(); } });
+document.addEventListener("aiapp-try-ready", () => { if (!S.me) draw(); });
 if (S.key) enter(); else draw();

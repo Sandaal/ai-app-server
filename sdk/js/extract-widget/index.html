@@ -57,6 +57,7 @@
   </details>
   <div id="results"></div>
 </main>
+<script src="/_try/picker.js"></script>
 <script>
 (() => {
   "use strict";
@@ -76,10 +77,11 @@
 
   async function call(url, opts = {}) {
     const headers = Object.assign({}, opts.headers);
-    const key = store.get("key");
+    const key = store.get("key") || window.aiappTry?.key; // Try as (ADR 0141)
     if (key) headers["Authorization"] = "Bearer " + key;
     let resp = await fetch(url, Object.assign({}, opts, { headers }));
     if (resp.status === 401) {
+      if (window.aiappTry?.people?.length) throw new Error("Choose a person under Try as, bottom right. No key is needed on this machine.");
       const k = prompt("This app needs an API key:");
       if (!k) throw new Error("An API key is required.");
       store.set("key", k.trim());

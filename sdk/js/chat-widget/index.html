@@ -51,6 +51,7 @@
     <button id="send" type="submit">Send</button>
   </form>
 </div>
+<script src="/_try/picker.js"></script>
 <script>
 (() => {
   "use strict";
@@ -141,10 +142,11 @@
     let text = "";
     try {
       const headers = { "Content-Type": "application/json", "X-Session-Id": session };
-      const key = store.get("key");
+      const key = store.get("key") || window.aiappTry?.key; // Try as (ADR 0141)
       if (key) headers["Authorization"] = "Bearer " + key;
       const resp = await fetch("chat", { method: "POST", headers, body: JSON.stringify({ message: question }) });
       if (resp.status === 401) {
+        if (window.aiappTry?.people?.length) throw new Error("Choose a person under Try as, bottom right. No key is needed on this machine.");
         const k = prompt("This app needs an API key:");
         if (k) { store.set("key", k.trim()); el.remove(); log.lastChild?.remove(); return ask(question); }
         throw new Error("An API key is required.");

@@ -25,12 +25,15 @@
   <p id="status" role="status" class="muted"></p>
   <main id="list"></main>
 
+  <script src="/_try/picker.js"></script>
   <script type="module">
     import { AIAppClient } from "/_sdk/aiapp.js";
     const $ = (id) => document.getElementById(id);
     const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
     const day = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
     let client, stop;
+    // Try as (ADR 0141): on the server's own machine, a person chosen in the picker opens their list, no key needed.
+    document.addEventListener("aiapp-try", (e) => { if (e.detail.key) { $("key").value = e.detail.key; $("sign").requestSubmit(); } });
 
     $("sign").onsubmit = async (e) => {
       e.preventDefault();

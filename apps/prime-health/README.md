@@ -93,6 +93,8 @@ It writes `apps/prime-health/demo-keys.json`, which git ignores, with keys for:
 
 **3. Open the demo page:** `http://127.0.0.1:8080/apps/customer-care/`. Paste `demo-keys.json` into **Keys**, then run the scenarios and the attacks.
 
+*New after v4.5.0, in the next release:* on the server's own machine you can skip the keys. The page uses the demo people in each app's `try_as:` (the same people `deploy.sh` makes keys for). Elsewhere, such as with a server in a container, run `aiapp try customer-care` and open the link it prints. See [Try as](https://sandaal.github.io/ai-app-server/operate/keys/#try-as).
+
 ## Scenarios
 
 **1. A member orders a CPAP machine.**

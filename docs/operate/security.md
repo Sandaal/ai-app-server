@@ -16,6 +16,7 @@ Admin's **Security and sign-in** page (select the server) shows who can use each
 - [ ] **Guardrails** fit each app: at least `pii-redaction` and `prompt-injection` for apps used by the public. See [Guardrails](../build/guardrails.md).
 - [ ] **Quotas** on each app, so one can't use all the storage, memory or budget. See [Quotas](quotas.md).
 - [ ] **CORS** lists only your own sites (`cors.origins`).
+- [ ] **Try as** is `links` or `off` on a shared or production server (`--try-as`), so only an administrator's one-time link lets a browser use an app's demo people. See [Try as](keys.md#try-as).
 - [ ] **Audit export** to your SIEM, if you have one. See [Audit log](audit.md).
 
 ## What the server does for you

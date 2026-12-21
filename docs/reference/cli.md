@@ -79,6 +79,7 @@ aiapp version
 |---|---|
 | `aiapp secret set\|list\|delete NAME` · `aiapp secret test REF` | [secrets](../operate/secrets.md) |
 | `aiapp key create APP [--name N] [--role R]...` · `list APP` · `revoke APP ID` | [API keys](../operate/keys.md) |
+| `aiapp try APP [--base URL]` | A one-time link to try an app as its demo people ([Try as](../operate/keys.md#try-as)) |
 | `aiapp usage [APP] [--by person,team,model] [--days 30] [--csv]` | [usage and cost](../operate/usage.md) |
 | `aiapp tenants [APP] [--json]` · `aiapp tenants name APP ID NAME` | [customer organizations](../operate/sign-in.md#several-organizations): use, limits and names |
 | `aiapp quota [APP]` · `aiapp quota set APP\|--default ...` | [quotas](../operate/quotas.md) |

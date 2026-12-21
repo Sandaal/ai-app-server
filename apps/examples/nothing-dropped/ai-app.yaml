@@ -22,3 +22,8 @@ routes:
   - { path: /booked, handler: "handlers:booked" }   # the patient has a date
   - { path: /letter, handler: "handlers:letter" }   # the specialist's letter arrives
   - { path: /outbox, handler: "handlers:outbox" }   # what would have been texted
+
+# Try as (ADR 0141): on the server's own machine the page offers these people instead of asking for a key.
+try_as:
+  - { name: luis, label: "Luis · referrals", roles: [referrals] }
+  - { name: osei, label: "Dr. Osei · doctor", roles: [doctor] }

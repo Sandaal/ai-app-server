@@ -43,6 +43,7 @@
   </header>
   <div id="list"></div>
 </main>
+<script src="/_try/picker.js"></script>
 <script>
 (() => {
   "use strict";
@@ -61,17 +62,24 @@
     return e;
   };
 
+  // Try as (ADR 0141): on the server's own machine, an approver chosen in the picker needs no key.
+  const tryReady = new Promise((ok) => { if (window.aiappTry?.ready) ok(); document.addEventListener("aiapp-try-ready", ok, { once: true }); setTimeout(ok, 3000); });
+  document.addEventListener("aiapp-try", () => load());
+
   async function call(path, opts = {}) {
-    let key = store.get("approver-key");
+    await tryReady;
+    let key = store.get("approver-key") || window.aiappTry?.key;
+    if (!key && window.aiappTry?.people?.length) throw new Error("Choose who you are under Try as, bottom right. No key is needed on this machine.");
     if (!key) {
       key = (prompt("Approver API key for " + app + ":") || "").trim();
       if (!key) throw new Error("An approver API key is required (aiapp key create " + app + " --role approver).");
       store.set("approver-key", key);
     }
     const headers = Object.assign({ "Authorization": "Bearer " + key }, opts.headers);
-    const resp = await fetch("_approvals/" + path, Object.assign({}, opts, { headers }));
+    const resp = await fetch("/apps/" + encodeURIComponent(app) + "/_approvals/" + path, Object.assign({}, opts, { headers })); // works at _approvals and _approvals/
     const data = await resp.json().catch(() => ({}));
     if (resp.status === 401 || resp.status === 403) {
+      if (key === window.aiappTry?.key) throw new Error(data.error || "That person can't decide approvals here. Choose another under Try as.");
       store.del("approver-key");
       throw new Error(data.error || "That key cannot decide approvals.");
     }

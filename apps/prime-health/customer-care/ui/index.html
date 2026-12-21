@@ -130,7 +130,7 @@
   </div>
   <div class="card">
     <h2>Keys</h2>
-    <p class="sub">Paste <code>demo-keys.json</code>, which <code>deploy.sh</code> creates. It stays in this browser.</p>
+    <p class="sub">Paste <code>demo-keys.json</code>, which <code>deploy.sh</code> creates. It stays in this browser. On the server's own machine you can skip this: the page tries the apps as their demo people, with no keys.</p>
     <textarea id="keys" style="min-height:90px" placeholder='{"member": "aiapp_...", "staff": "aiapp_...", ...}'></textarea>
     <button class="ghost" onclick="saveKeys()">Save keys</button> <span id="keysOk" class="small"></span>
   </div>
@@ -259,7 +259,23 @@ async function loadState() {
     rows("purchase_orders", ["sku", "qty", "amount", "supplier", "status"]) + rows("claim_reviews", ["claim_id", "status", "reason", "amount"]) +
     rows("proposals", ["title", "owner", "status"]) + rows("releases", ["member_id", "to", "basis"]) || '<p class="small">Nothing yet: run a scenario.</p>';
 }
-loadState();
+// Try as (ADR 0141): on the server's own machine (or after a link from aiapp try customer-care),
+// fill Keys with the demo people from the apps' try_as settings. Keys you paste always win.
+const TRY = {member: "member:M-10234", "member_M-10577": "member:M-10577", "member_M-11002": "member:M-11002", staff: "staff",
+  quality_staff: "staff", claims_staff: "staff", core_staff: "staff", supply_staff: "staff", hospital_partner: "lakeshore-purchasing",
+  ops_staff: "staff", nurse_reviewer: "nurse", fulfillment_lead: "fulfillment-lead", claims_supervisor: "claims-supervisor",
+  quality_lead: "quality-lead", privacy_officer: "privacy-officer", supply_director: "supply-director", operations_director: "operations-director"};
+async function tryAs() {
+  if (Object.keys(keys).length) return;
+  const info = await fetch("/apps/customer-care/_try", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!info || !info.enabled || !info.people.length) return;
+  if (!info.granted && info.can_grant) info.granted = !!(await fetch("/_try/grant", {method: "POST"}).catch(() => null))?.ok;
+  if (!info.granted) return;
+  keys = Object.fromEntries(Object.entries(TRY).map(([slot, name]) => [slot, "try:" + name]));
+  $("keys").value = JSON.stringify(keys, null, 1);
+  $("keysOk").textContent = "Trying as the demo people: no keys needed on this machine.";
+}
+tryAs().then(loadState);
 </script>
 </body>
 </html>

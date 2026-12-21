@@ -48,6 +48,8 @@ done
 
 Open `http://localhost:8080/apps/nine-oaks/` in a browser window for each person, and sign in with that person's key. The name of a key decides who it is.
 
+*New after v4.5.0, in the next release:* on the server's own machine you don't need the keys for the browser. Choose a person in the **Try as** panel, bottom right, and switch between them there (the people are in `try_as:` in `ai-app.yaml`). Elsewhere, run `aiapp try nine-oaks` and open the link it prints. The phone provider and `curl` still use keys. See [Try as](https://sandaal.github.io/ai-app-server/operate/keys/#try-as).
+
 `--env demo` asks a quiet specialist again after seconds instead of two weeks. The `world` key plays everyone outside the practice:
 
 ```bash

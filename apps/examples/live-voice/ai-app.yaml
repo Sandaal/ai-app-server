@@ -23,3 +23,7 @@ guardrails:
 ui: ./ui                           # the page at /apps/live-voice/
 routes:
   - { path: /hours, handler: "handlers:hours" }
+
+# Try as (ADR 0141): on the server's own machine the page offers these people instead of asking for a key.
+try_as:
+  - { name: visitor, label: "A visitor" }

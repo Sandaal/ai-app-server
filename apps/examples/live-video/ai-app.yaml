@@ -19,3 +19,7 @@ guardrails:
 ui: ./ui                           # the page at /apps/live-video/
 routes:
   - { path: /rules, handler: "handlers:rules" }
+
+# Try as (ADR 0141): on the server's own machine the page offers these people instead of asking for a key.
+try_as:
+  - { name: visitor, label: "A visitor" }

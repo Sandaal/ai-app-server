@@ -51,3 +51,11 @@ ai_system:
   contact: "ai-concerns@prime-health.example"
 feedback:
   reviewer: Member Services quality team
+
+# Try as (ADR 0141): on the server's own machine the demo page uses these
+# people instead of the keys in demo-keys.json. Each matches a key deploy.sh makes.
+try_as:
+  - { name: "member:M-10234", label: "Rosa Delgado · member", roles: [member] }
+  - { name: "member:M-10577", label: "James Okafor · member", roles: [member] }
+  - { name: "member:M-11002", label: "Linda Kowalski · member", roles: [member] }
+  - { name: "staff", label: "Member services staff", roles: [staff] }

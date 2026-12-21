@@ -19,7 +19,7 @@ aiapp deploy
 aiapp key create live-voice --name try
 ```
 
-Open `http://localhost:8080/apps/live-voice/`, paste the key, connect, agree to the notice, and talk.
+Open `http://localhost:8080/apps/live-voice/`, paste the key (or, on the server's own machine, choose **A visitor** under **Try as**; new after v4.5.0), connect, agree to the notice, and talk.
 
 From the command line, one turn:
 

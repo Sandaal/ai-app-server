@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Try as: demo people instead of pasted keys
+
+- **Examples and blueprints open without a key on the server's own machine.** An app lists its demo people in `try_as:` (a name, a label, roles and claims), and its page offers them in a **Try as** panel. The page sends `try:NAME` where it would send a key; the server accepts it only from a browser it has allowed, and gives the request that person's roles. Nine Oaks, Prime Health, live voice, live video and nothing-dropped list their people. See [Try as](https://sandaal.github.io/ai-app-server/operate/keys/#try-as) and ADR 0141.
+- **Approvals without an approver key.** An app that asks people to approve things and lists nobody gets **You · approver**, so the approvals page of the workflow-agent, customer-support and content blueprints opens straight away.
+- **`aiapp try APP`** and Admin's **Try as a person** make a one-time link for a browser elsewhere, such as with a server in a container. `aiapp serve --try-as auto|local|links|off` chooses who may use it; `auto` allows this machine only for a server started in a desktop's terminal.
+- **Fixed:** the approvals page works at `_approvals/` as well as `_approvals`.
+
 ## v4.5.0 (2026-12-20)
 
 Agents that learn, remember and show their work. Apps learn skills from solved work and choose them for free-text requests, keep memory by meaning, and propose better prompts. People approve new skills and prompts, and a prompt can be tried on live requests first. Answers carry checked citations and confidence, pictures and documents carry provenance, and each customer's data has its own key. New in the browser and the API: live voice and video, generated pages people change together, and approved metrics with charts. Operations gain safe rollouts that survive restarts, autoscaling workers, data residency with cloud bursting, and fleets of sites managed from a hub. Promises can't be forgotten: a referral, a refund or a call back gets an owner, a deadline and the proof that closes it. A complete example shows a family practice run on one platform. (4.4.0 was prepared but never released; everything in it is here.)

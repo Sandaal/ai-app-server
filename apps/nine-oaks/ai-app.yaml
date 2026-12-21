@@ -83,3 +83,19 @@ cron:
   - { name: keep-up, schedule: "@every 1m", handler: "handlers:keep_up" }   # held bookings, and moves a crash interrupted
 
 ui: ./ui
+
+# Try as (ADR 0141): on the server's own machine the page offers these people
+# instead of asking for a key. Each one is the same as a key with that name and
+# role. Elsewhere, people still sign in with their key (or a link from aiapp try).
+try_as:
+  - { name: rosa, label: "Rosa · patient", roles: [patient] }
+  - { name: priya, label: "Priya · front desk", roles: [front-desk] }
+  - { name: marcus, label: "Marcus · nurse", roles: [nurse] }
+  - { name: osei, label: "Dr. Osei · doctor", roles: [doctor] }
+  - { name: grace, label: "Grace · billing", roles: [biller] }
+  - { name: tess, label: "Tess · records", roles: [records] }
+  - { name: luis, label: "Luis · referrals", roles: [referrals] }
+  - { name: nadia, label: "Nadia · office manager", roles: [office] }
+  - { name: ruth, label: "Ruth · compliance", roles: [compliance] }
+  - { name: dana, label: "Dana · practice manager", roles: [manager] }
+  - { name: world, label: "Everyone outside the practice", roles: [outside] }

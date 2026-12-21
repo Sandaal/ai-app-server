@@ -9,6 +9,7 @@ A flag wins over its variable, and both win over settings saved in [Admin](../op
 | `AIAPP_DATA_DIR` | `--data-dir` | data folder (default `~/.aiapp`); also used by CLI commands |
 | `AIAPP_APPS_DIR` | `--apps-dir` | deploy every app folder in it at start |
 | `AIAPP_ENV` | `--env` | default environment overlay (`ai-app.ENV.yaml`) |
+| `AIAPP_TRY_AS` | `--try-as` | Who may try apps as their demo people (`try_as:`): `auto` (default: `local` when started in a desktop's terminal, else `links`), `local`, `links` or `off`. See [Try as](../operate/keys.md#try-as) |
 | `AIAPP_LOCAL_CONSOLE` | `--local-console` | Admin for this machine: `auto` (default: when started in a desktop's terminal), `off`, or a port to always offer it on |
 | `AIAPP_ROOT_PAGE` | `--root-page` | what `/` shows: `welcome` (default), `off`, or an app's name |
 | `AIAPP_PUBLIC_URL` | `--public-url` | the server's address as browsers see it (page sign-in) |

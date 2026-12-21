@@ -32,6 +32,8 @@ curl -X POST -H "Authorization: Bearer KEY" -H "Content-Type: application/json" 
   http://127.0.0.1:8080/apps/nothing-dropped/order
 ```
 
+*New after v4.5.0, in the next release:* on the server's own machine the page needs no key: choose Luis or Dr. Osei under **Try as**, bottom right. See [Try as](https://sandaal.github.io/ai-app-server/operate/keys/#try-as).
+
 Open `http://127.0.0.1:8080/apps/nothing-dropped/` in two windows, as Luis and as Osei, and paste each one's key. What one does appears on the other's page.
 
 To watch it being chased without waiting five days, set `due: 90s` and `chase: {after: 9s, every: 9s, max: 2}` in `ai-app.yaml` and deploy again. A promise that is already open keeps its deadline, and is chased by the new rule. Then:

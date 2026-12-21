@@ -73,3 +73,15 @@ ai_system:
   reviewed: 2026-12-08
   review_by: 2027-09-08
   contact: "ai-concerns@prime-health.example"
+
+# Try as (ADR 0141): on the server's own machine the demo page uses these
+# people instead of the keys in demo-keys.json. Each matches a key deploy.sh makes.
+try_as:
+  - { name: "staff", label: "Records staff", roles: [staff] }
+  - { name: "nurse", label: "Nurse reviewer", roles: [approver, nurse-reviewer] }
+  - { name: "fulfillment-lead", label: "Fulfillment lead", roles: [approver, fulfillment-lead] }
+  - { name: "claims-supervisor", label: "Claims supervisor", roles: [approver, claims-supervisor] }
+  - { name: "quality-lead", label: "Quality lead", roles: [approver, quality-lead] }
+  - { name: "privacy-officer", label: "Privacy officer", roles: [approver, privacy-officer] }
+  - { name: "supply-director", label: "Supply-chain director", roles: [approver, supply-chain-director] }
+  - { name: "operations-director", label: "Operations director", roles: [approver, operations-director] }

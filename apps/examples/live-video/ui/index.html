@@ -13,7 +13,7 @@
 </head>
 <body>
   <h1>Site safety camera</h1>
-  <p class="muted">To try it out, paste an API key of the app (<code>aiapp key create live-video</code>). A real page signs people in instead.</p>
+  <p class="muted">To try it out, paste an API key of the app (<code>aiapp key create live-video</code>), or on the server's own machine choose <b>Try as</b>, bottom right. A real page signs people in instead.</p>
   <p><input id="key" placeholder="API key" size="40"> <button id="connect">Connect</button></p>
   <p id="notice"></p>
   <p>
@@ -25,9 +25,12 @@
   <p><input id="question" placeholder="Ask about what the camera shows" size="44" disabled> <button id="ask" disabled>Ask</button></p>
   <div id="log"></div>
 
+  <script src="/_try/picker.js"></script>
   <script type="module">
     import { AIAppClient, startCamera } from "/_sdk/aiapp.js";
     const $ = (id) => document.getElementById(id);
+    // Try as (ADR 0141): on the server's own machine, a person chosen in the picker fills the key.
+    document.addEventListener("aiapp-try", (e) => { if (e.detail.key) $("key").value = e.detail.key; });
     const line = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; $("log").prepend(p); };
     let rt, session, camera;
 
