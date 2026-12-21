@@ -131,7 +131,7 @@ class Booking(unittest.IsolatedAsyncioTestCase):
             for c in ("lind", "shah", "cole"):
                 for m in practice.slots():
                     self.emr.add("other", c, date, practice.hhmm(m))
-        options = await booking.openings(rosa)
+        options = await booking.openings(rosa, everyone=practice.CLINICIANS)
         self.assertEqual(len({o["clinician"] for o in options}), 3)
         for o in options:
             self.assertIn(rosa["insurer"], practice.CLINICIANS[o["clinician"]][2])

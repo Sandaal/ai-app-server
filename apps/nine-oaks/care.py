@@ -171,7 +171,7 @@ async def _take(p, n, reason, *, by, ai) -> dict:
     if old and (old["clinician"], old["date"], old["start"]) == (o["clinician"], o["date"], o["start"]):  # pressed twice
         return {"visit": visit, "held": old["status"] == "held", "with": o["name"], "office": o["office"], "date": o["date"], "start": o["start"], "tell": visit_words(p, old)}
     row = {"patient": p["id"], "name": p["name"], "clinician": o["clinician"], "with": o["name"], "office": o["office"], "date": o["date"], "start": o["start"],
-           "reason": reason[:300], "status": "booked", "why": o["why"], "choice": choice.id, "by": by}
+           "reason": reason[:300], "status": "booked", "why": o["why"], "choice": choice.id, "by": by, "at": ms()}
     held = False
     try:
         if old and old.get("eid"):
@@ -238,7 +238,8 @@ async def new_insurance(p, insurer, member, *, by, ai=False) -> dict:
     r = insurers.eligible(known, member, p["born"], date)
     if not r["active"]:
         return r
-    if v and known not in practice.CLINICIANS[v["clinician"]][2]:
+    import rules
+    if v and known not in (await rules.clinicians())[v["clinician"]][2]:
         return {"active": True, "problem": f"{v['with']} doesn't take {known}, so the visit has to move first"}
     member = member.strip().upper()
     try:

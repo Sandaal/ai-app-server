@@ -13,6 +13,9 @@ import measure
 import outside as world
 import practice
 import records
+import rules
+import ledger
+import onboard
 from booking import Taken
 from care import ACTIONS, No, T, event, get, ms, patient_of, rows, say, talk, tr
 from records import RecordsDown, RecordsRefused
@@ -228,12 +231,15 @@ async def practice_view(m, q):
         visits += await rows("visits", {"status": s}, "date", limit=450)
     rule = await app.loops.get(("rule", "approval_place"))
     choices = [d.data for d in (await T("choices").find(limit=450)).docs]
-    return {"kept": [brief(l) for l in closed if is_today(l)], "kept_all": len(closed), "open": [brief(l) for l in open_], "cancelled": len(cancelled),
+    out = {"kept": [brief(l) for l in closed if is_today(l)], "kept_all": len(closed), "open": [brief(l) for l in open_], "cancelled": len(cancelled),
             "recovered": [{"name": c["name"], "title": c["title"], "paid": c["paid"]} for c in paid if c.get("recovered")], "asked_again": sum(c["amount"] for c in again),
             "refused": sum(c["amount"] for c in await rows("claims", {"status": "refused"}, limit=90)), "paid": sum(c["paid"] for c in paid),
             "offices": [{"office": o, "visits": sum(v["office"] == o for v in visits), "clinicians": sum(c[1] == o for c in practice.CLINICIANS.values())} for o in practice.OFFICES],
             "rule": rule and {"id": rule["id"], "about": rule["about"], "by": rule["data"]["by"], "money": sum(c["amount"] for c in await care.same_cause())}, "rule_now": await care.place(),
             "choices": [{"options": c["options"], "taken": c["taken"]} for c in choices if c.get("taken")][-9:]}
+    out["value"] = await ledger.lines(q.get("period") if q.get("period") in ("today", "week", "all") else "week")
+    out["setup"] = await onboard.view(m)
+    return out
 
 
 # --- work nobody started by hand ------------------------------------------------------
@@ -289,6 +295,7 @@ async def book_held(p, id) -> int:
 
 async def seed():
     """The made-up starting point, once."""
+    await rules.sync()
     if await app.kv.get("seeded"):
         return await upgrade()
     async with app.kv.lease("seed", 90):

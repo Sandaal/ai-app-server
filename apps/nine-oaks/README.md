@@ -106,6 +106,14 @@ Measured with gpt-5.4-mini (2026-12-20):
 
 The plain agent appealed what a corrected claim would have fixed sooner, which still works. Its real mistakes: it billed patients the gap a contract makes the practice absorb, wrote off claims it could have resent with the doctor's NPI, and missed the receipt that proves a claim was filed on time. The step rules and these 63 cases were written together, so 63 shows the rules cover the cases; it doesn't prove they cover every month.
 
+## Dana's page, the rules and setup
+
+The manager's workspace has three more pages:
+
+- **Value**: dollars insurers paid after a refusal was worked, and hours not spent on bookings, faxes, insurance changes and chasing specialists. Each line lists the visits, papers, claims or promises it counts. Hours are counts times the practice's own minutes per task, which Dana sets. Refusals that never happened are not counted as money.
+- **Rules**: which plans the practice accepts, which plans each clinician takes and whether they take new patients, and which offices the AI front desk answers for. An office manager changes these for their own office only. The search for visits reads them every time, and each change is kept with who made it and goes to the audit log.
+- **Setup**: five checks that each run for real: the clinician list (add more as rows of text), the records system, the AI, a trial search in every office, and going live office by office. The clock starts when Dana first opens the page.
+
 ## The simulated week
 
 `week.py` puts the same made-up traffic through Nine Oaks and through a plain agent: the same model, tools and prompts, without Nine Oaks' code checks. It runs 18 bookings and 6 warning messages (each on a fresh server), then the 81-fax stack and the 63 answered claims, and writes [RESULTS.md](RESULTS.md). The last run, on gpt-5.4-mini:

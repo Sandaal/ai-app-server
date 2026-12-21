@@ -151,7 +151,8 @@ async def my_office(m, q) -> dict:
     except Exception:  # the records system may be away; the rest still shows
         week = []
     late = [brief(l) for l in await app.loops.list("open", limit=OPEN_CAP) if (l.get("late") or l.get("stuck")) and (l.get("data") or {}).get("patient") in people]
-    return {"office": office, "clinicians": [{"id": c, "name": practice.CLINICIANS[c][0], "today": [{k: v.get(k) for k in ("name", "start", "status")} for v in visits if v["clinician"] == c]}
+    import rules
+    return {"rules": await rules.view(), "office": office, "clinicians": [{"id": c, "name": practice.CLINICIANS[c][0], "today": [{k: v.get(k) for k in ("name", "start", "status")} for v in visits if v["clinician"] == c]}
                                              for c in mine], "week": week, "late": late}
 
 

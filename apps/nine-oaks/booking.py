@@ -109,9 +109,13 @@ def to_patient(o, soonest, plans, lang) -> str:
                       "takes " + (plans[0] if len(plans) == 1 else "every plan we work with")])
 
 
-async def openings(patient: dict, *, plans: list[str] | None = None, soon: bool = True, only=(), days: int = 5, take: int = 3) -> list[dict]:
+async def openings(patient: dict, *, plans: list[str] | None = None, soon: bool = True, only=(), days: int = 5, take: int = 3, everyone: dict | None = None) -> list[dict]:
     """The best times for this patient, each with its reasons, best first. plans: the insurers the
-    clinician must take (the patient's, unless given). only: the clinicians asked for, if any."""
+    clinician must take (the patient's, unless given). only: the clinicians asked for, if any.
+    everyone: the clinicians and their rules, as rules.clinicians() gives them (the default)."""
+    if everyone is None:
+        import rules  # the practice's own rules, as set today
+        everyone = await rules.clinicians()
     plans = plans or [patient["insurer"]]
     dates, t = practice.workdays(days), practice.now()
     busy = set()
@@ -121,7 +125,7 @@ async def openings(patient: dict, *, plans: list[str] | None = None, soon: bool 
                 busy.add((r["clinician"], r["date"], m))
     out, per = [], {}
     for n, date in enumerate(dates):
-        for c, (name, office, takes, new) in practice.CLINICIANS.items():
+        for c, (name, office, takes, new) in everyone.items():
             own = c == patient["doctor"]
             if (only and c not in only) or not set(plans) <= set(takes) or not (new or own):  # rules, not preferences
                 continue

@@ -134,6 +134,34 @@ const bill = {
   promises,
 };
 
+// --- the practice's own rules, what it was worth, and setup ---
+const rulesFor = (r, only) => r.offices.filter((o) => !only || o.office === only).map((o) => box(`${E(o.office)} ${o.live ? tag("AI front desk on", "ok") : tag("People answer", "amb")}`,
+  row("The AI front desk", o.live ? "Answers this office’s patients and books for them. Anything else goes to a person." : "Off: every message from this office’s patients goes to a person.", btn(o.live ? "Turn off" : "Turn on", ["do", "set_office", { office: o.office, live: !o.live }], o.live ? "" : "p")) +
+  o.clinicians.map((c) => row(`${E(c.name)} ${c.added ? tag("Added") : ""}`, `Takes ${E(c.takes.join(", "))}. ${c.new ? "Takes new patients." : "No new patients."}`,
+    r.plans.map((p) => { const has = c.takes.includes(p.plan); return btn(`${has ? "Stop" : "Take"} ${p.plan}`, ["do", "set_clinician", { clinician: c.id, takes: has ? c.takes.filter((x) => x !== p.plan) : [...c.takes, p.plan] }]); }).join("") +
+    btn(c.new ? "No new patients" : "Take new patients", ["do", "set_clinician", { clinician: c.id, new: !c.new }]))).join(""))).join("");
+const ruleLog = (r) => box("Changes", r.log.map((x) => row(E(x.what), `${E(x.by)}, ${E(ago(x.at))}`)).join("") || "<p class=\"sub\">No changes yet.</p>");
+const plansBox = (r) => box("Plans the practice accepts", r.plans.map((p) => row(E(p.plan), p.accepted ? "Accepted for new visits." : "Not accepted: no clinician is offered for it.", btn(p.accepted ? "Stop accepting" : "Accept", ["do", "set_plan", { plan: p.plan, accepted: !p.accepted }]))).join(""));
+const PERIOD = [["today", "Today"], ["week", "Last 7 days"], ["all", "Everything"]];
+const valuePage = () => {
+  const v = S.d.value, at = (t) => (t ? ago(typeof t === "number" ? t : Date.parse(t)) : "");
+  return head("What it was worth", "Dollars insurers paid and hours nobody spent, each line with the things it counts.") + `<div class="acts" style="margin-bottom:18px">${PERIOD.map(([k, n]) => btn(n, ["period", k], v.period === k ? "p" : "")).join("")}</div>` +
+    `<div class="figs">${box("", `<div class="big">${money(v.money)}</div><p>recovered from refusals and paid</p>`, "leaf")}${box("", `<div class="big">${v.hours}</div><p class="sub">hours of work not done by hand, at your minutes per task</p>`)}${box("", `<div class="big">${v.kept}</div><p class="sub">promises kept, each with its proof</p>`)}</div>` +
+    v.lines.map((l) => box(`${E(l.what)}: ${l.money != null ? money(l.money) : l.count}`, `<p class="sub">${E(l.how)} ${l.count} × ${v.rates[l.key]} minutes = ${l.hours} hours.</p>` +
+      (l.items.length ? `<details><summary>The ${l.count}${l.count > l.items.length ? ` (first ${l.items.length})` : ""}</summary>${l.items.map((i) => row(E(i.about), `${E(at(i.at))} · ${E(i.ref)}`, i.money ? money(i.money) : "")).join("")}</details>` : '<p class="sub">None in this period.</p>'))).join("") +
+    `<div class="cols"><div class="stack">${box("Your minutes per task", Object.keys(v.rates).map((k) => field("r-" + k, `Minutes for ${v.what[k]}`, { value: v.rates[k] })).join("") + `<div class="acts">${btn("Save", ["rates"], "p")}</div>`)}</div><div class="stack">${box("Not counted", `<ul>${v.not_counted.map((x) => `<li>${E(x)}</li>`).join("")}</ul>`)}</div></div>`;
+};
+const SETUP = { people: ["setup_people", "The list is right"], records: ["setup_records", "Check"], ai: ["setup_ai", "Check"], search: ["setup_search", "Search"], live: ["setup_live", "Go live"] };
+const setupExtra = (st, s) => st.key === "people" ? `<div class="scroll"><table><tr><th>Office</th><th>Clinicians</th></tr>${s.rules.offices.map((o) => `<tr><td>${E(o.office)}</td><td>${E(o.clinicians.map((c) => c.name).join(", "))}</td></tr>`).join("")}</table></div>` +
+    field("csv", "Add clinicians, one per line: id, name, office, plans (separated by ;), new patients (yes or no)", { rows: 3 }) + `<div class="acts">${btn("Add them", ["addpeople"])}</div>`
+  : st.key === "search" && st.found ? `<div class="scroll"><table><tr><th>Office</th><th>Plan</th><th>First time</th></tr>${st.found.map((f) => `<tr><td>${E(f.office)}</td><td>${E(f.plan)}</td><td>${E(day(f.date))} ${E(time(f.start))}, ${E(f.with)}</td></tr>`).join("")}</table></div>`
+  : st.key === "live" ? s.rules.offices.map((o) => row(E(o.office), o.live ? "The AI front desk answers here." : "People answer here.", btn(o.live ? "Turn off" : "Turn on", ["do", "set_office", { office: o.office, live: !o.live }], o.live ? "" : "p"))).join("") : "";
+const setupPage = () => {
+  const s = S.d.setup;
+  return head("Set up Nine Oaks", s.finished ? `Done, in ${s.minutes} minutes.` : `${s.minutes} minutes so far. Every check runs for real, against ${s.system === "stand-in" ? "the stand-in calendar" : s.system}.`) +
+    s.steps.map((st, i) => box(`${i + 1}. ${E(st.title)} ${st.at ? (st.ok ? tag("Done", "ok") : tag("Didn’t work", "red")) : ""}`, `<p class="sub">${E(st.help)}</p>${st.said ? `<p>${E(st.said)}</p>` : ""}${setupExtra(st, s)}<div class="acts">${btn(st.at ? "Check again" : SETUP[st.key][1], ["check", SETUP[st.key][0]], st.ok ? "" : "p")}</div>`)).join("");
+};
+
 // --- the whole practice ---
 const list = (l) => l.map((x) => row(`${E(x.title)}${x.about ? ": " + E(x.about) : ""} ${x.late ? tag("Late", "red") : x.stuck ? tag("Stuck", "amb") : ""}`, x.proof?.length ? `Proof: ${E(x.proof[0])}` : `${E(ROLE[x.owner] || x.owner)} has it. Due ${E(day(x.due))}.`)).join("");
 const boss = {
@@ -144,6 +172,9 @@ const boss = {
   }, () => (S.d.rule ? 1 : 0)],
   offices: ["Offices", () => head("Seven offices", "Visits made through this system. Others are in the records system’s own calendar.") + box("", `<table><tr><th>Office</th><th>Clinicians</th><th>Visits</th></tr>${S.d.offices.map((o) => `<tr><td>${E(o.office)}</td><td>${o.clinicians}</td><td>${o.visits}</td></tr>`).join("")}</table>`)],
   ai: ["The AI’s choices", () => head("What was weighed, and why", "The last choices of a visit. Points: more is better. A day’s wait, a mile and a new doctor each cost some.") + (S.d.choices.map((c) => box("", `<div class="scroll"><table><tr><th></th><th>When and where</th><th>Wait</th><th>Own doctor</th><th>Distance</th><th>Points</th></tr>${c.options.map((o, i) => `<tr><td>${i + 1 === c.taken ? tag("Chosen", "ok") : ""}</td><td>${E(day(o.date))}, ${E(o.office)}, ${E(o.name)}</td><td>${o.parts.wait}</td><td>${o.parts["own doctor"]}</td><td>${o.parts.distance}</td><td><b>${o.points}</b></td></tr>`).join("")}</table></div>`)).join("") || box("", "<p>None yet.</p>"))],
+  value: ["Value", valuePage],
+  rules: ["Rules", () => head("The practice’s rules", "Who takes which plans and new patients, and which offices the AI front desk answers for. They count from the next patient on.") + plansBox(S.d.setup.rules) + rulesFor(S.d.setup.rules) + ruleLog(S.d.setup.rules)],
+  setup: ["Setup", setupPage, () => (S.d.setup.finished ? 0 : S.d.setup.steps.filter((s) => !s.ok).length)],
   promises,
 };
 // --- the records clerk: faxes and mail ---
@@ -206,6 +237,7 @@ const office = {
     `<div class="cols"><div class="stack">${S.d.clinicians.map((c) => box(E(c.name), c.today.map((v) => row(`${E(time(v.start))} ${E(v.name)}`, E(v.status))).join("") || "<p class=\"sub\">Nobody booked through this system today.</p>")).join("")}</div><div class="stack">` +
     box("The week", S.d.week.map((w) => row(E(day(w.date)), `${w.taken} of ${w.of} times taken`, `<meter min="0" max="${w.of}" value="${w.taken}"></meter>`)).join("") || "<p>The records system isn’t answering.</p>") +
     box("Running late", S.d.late.map((l) => row(`${E(l.about)} ${tag(l.stuck ? "Stuck" : "Late", "red")}`, `${E(l.title)}. ${E(ROLE[l.owner] || l.owner)} has it.`)).join("") || "<p>Nothing is late.</p>") + `</div></div>`, () => S.d.late.length],
+  rules: ["Rules", () => head(`${S.d.office}’s rules`, "Who takes which plans and new patients here, and whether the AI front desk answers. Practice-wide plans are the manager’s.") + rulesFor(S.d.rules, S.d.office) + ruleLog(S.d.rules)],
   promises,
 };
 
@@ -278,6 +310,10 @@ const A = {
   patient: async (id, tab) => { S.q.patient = id; if (tab) S.tab = tab; await load(); }, office: async (o) => { S.q.office = o; await load(); }, date: async (d) => { S.q.date = d; await load(); },
   claim: async (id) => { S.q.claim = id; S.q.patient = S.d.claims.find((c) => c.id === id).patient; S.tab = "claim"; await load(); },
   do: async (act, b) => { await did(act, b, lang() === "es" ? "Listo." : "Done."); if (act === "file_as") { S.q.paper = ""; S.hits = null; } },
+  period: async (k) => { S.q.period = k; await load(); },
+  check: async (act) => { const r = await did(act); toast(r.said); },
+  addpeople: async () => { const r = await did("add_clinicians", { text: take("csv") }); S.draft.csv = ""; toast(r.said); },
+  rates: async () => { await did("set_rates", { rates: Object.fromEntries(Object.keys(S.d.value.rates).map((k) => [k, take("r-" + k)])) }, "Saved. Every hour follows your numbers."); },
   paper: (id) => { S.q.paper = id; S.hits = null; scrollTo(0, 0); },
   search: async () => { S.hits = (await api("/do", { do: "find_patient", q: take("q") })).patients; },
   find: async (soon) => { S.options = (await api("/do", { do: "find_times", soon })).options; S.opt = 0; },

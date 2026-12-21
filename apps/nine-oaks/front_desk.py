@@ -6,6 +6,7 @@ from aiapp import ModelError, app
 
 import care
 import practice
+import rules
 from care import No, event, say, talk, tr
 from records import RecordsDown
 
@@ -86,6 +87,8 @@ async def answer(p, text) -> dict:
         return {"answer": None, "person": True}
     if await care.frozen("front-desk"):
         return await to_person(p, "the AI at the front desk is paused")
+    if not await rules.live(p["home"]):
+        return await to_person(p, f"the AI front desk isn't answering for {p['home']}")
     did, alarm, ask = [], [], []
 
     async def find_times(soon: bool, clinician: str = "") -> dict:
