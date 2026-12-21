@@ -9,7 +9,7 @@
 
 This is the one place that lists everything AI App Server offers, as of **v4.5.0 (2026-12-20)**. Each feature has a short description in plain words and the release that added it. Where a feature is a preview, or has a known limit, the last section says so.
 
-Sources: the changelog (v0.1 to v4.5.0), the docs site, our own rating of a 75-feature list of AI platform capabilities, and the public repository (README, `apps/`, and the [project status](https://sandaal.github.io/ai-app-server/status/) page, which says how each area was tested). Checked against the public repository on 2026-12-21.
+Sources: the changelog (v0.1 to v4.5.0), the docs site, and the public repository (README, `apps/`, and the [project status](https://sandaal.github.io/ai-app-server/status/) page, which says how each area was tested). Checked against the public repository on 2026-12-21.
 
 ## The key point: one server instead of many cloud services
 
@@ -68,7 +68,7 @@ On a cloud, an AI app is usually built from one managed service per job: hosting
 13. [Where it runs: install and hardware](#13-where-it-runs-install-and-hardware)
 14. [Integrations and open standards](#14-integrations-and-open-standards)
 15. [Adoption resources](#15-adoption-resources)
-16. [Previews, limits and what isn't offered](#16-previews-limits-and-what-isnt-offered)
+16. [Previews and limits](#16-previews-and-limits)
 
 ---
 
@@ -405,7 +405,7 @@ Run it from a browser, know what it costs, and keep it up.
 | Use-case form and Discussions | Tell us your workflow; the best fits become pilots |
 | Project status page | What is tested for real, against fakes, or on emulated hardware |
 
-## 16. Previews, limits and what isn't offered
+## 16. Previews and limits
 
 **Previews** (built and tested here, not yet production-proven):
 - The agent mesh, including A2A and agent identity.
@@ -430,4 +430,3 @@ Run it from a browser, know what it costs, and keep it up.
 - App code isn't sandboxed.
 - Handwriting needs Azure Document Intelligence.
 
-**Not offered** (from the 75-feature list): computer and OS control by agents, sandboxed code execution, scale-to-zero for local models, splitting inference between edge and cloud, sharing a GPU between models, payments between agents, zero-knowledge proofs of inference, latent-space reasoning, and model distillation.
