@@ -19,7 +19,7 @@ Vector search, memory, jobs, a model gateway, guardrails, sign-in and audit are 
 ---
 
 <p align="center"><img src="docs/assets/demo.gif" alt="From aiapp new to a chat that answers from your documents with sources, in three commands" width="820"></p>
-<p align="center"><sub>A real run: a local model on CPU via Ollama, with waits shortened. · <a href="https://sandaal.github.io/ai-app-server/videos/">Eight walkthrough videos</a> (3 to 7 minutes each) · <a href="https://sandaal.github.io/ai-app-server/executive/">Executive briefing</a> (9 minutes)</sub></p>
+<p align="center"><sub>A real run: a local model on CPU via Ollama, with waits shortened. · <a href="https://sandaal.github.io/ai-app-server/videos/">Nine walkthrough videos</a> (3 to 7 minutes each) · <a href="https://sandaal.github.io/ai-app-server/executive/">Executive briefing</a> (9 minutes) · <a href="https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ">YouTube channel</a></sub></p>
 
 ```bash
 aiapp new knowledge-chat hr-bot --provider openai   # a complete app, ready to run
@@ -229,4 +229,4 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 | [`schema/`](schema/) | JSON Schema for `ai-app.yaml`, for editor checks |
 | [`docs/`](docs/) | Source of the [documentation site](https://sandaal.github.io/ai-app-server/) |
 
-The server itself is distributed as binaries and a Docker image, and is free to use. The SDKs, example apps and templates here are licensed under the [Apache License 2.0](LICENSE). Questions and ideas are welcome in [Discussions](https://github.com/Sandaal/ai-app-server/discussions), and bug reports as [issues](https://github.com/Sandaal/ai-app-server/issues); for security issues see [SECURITY.md](SECURITY.md).
+The server itself is distributed as binaries and a Docker image, and is free to use. The SDKs, example apps and templates here are licensed under the [Apache License 2.0](LICENSE). Films are on the official [YouTube channel](https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ). Questions and ideas are welcome in [Discussions](https://github.com/Sandaal/ai-app-server/discussions), and bug reports as [issues](https://github.com/Sandaal/ai-app-server/issues); for security issues see [SECURITY.md](SECURITY.md).

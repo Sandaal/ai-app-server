@@ -37,6 +37,15 @@ theme:
     logo: material/robot-happy-outline
   favicon: assets/favicon.svg
 
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Sandaal/ai-app-server
+      name: GitHub
+    - icon: fontawesome/brands/youtube
+      link: https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ
+      name: AI App Server on YouTube
+
 extra_css:
   - stylesheets/extra.css
 

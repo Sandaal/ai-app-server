@@ -31,7 +31,7 @@ aiapp deploy                                         # live at /apps/hr-bot/: ch
 
 <figure class="demo" markdown>
 ![From aiapp new to a chat that answers from your documents with sources, in three commands](assets/demo.gif)
-<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the nine walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
+<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the nine walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company. All of them are on our <a href="https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ">YouTube channel</a>.</figcaption>
 </figure>
 
 ## New in v4.5: agents that learn, remember and show their work

@@ -77,6 +77,7 @@ Published advisories are listed on the [advisories page](https://github.com/Sand
 | Channel | For | Response |
 |---|---|---|
 | [GitHub Discussions](https://github.com/Sandaal/ai-app-server/discussions) | questions, ideas, sharing how you use it | best effort |
+| [YouTube channel](https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ) | walkthrough videos and release films | new films with releases |
 | [GitHub issues](https://github.com/Sandaal/ai-app-server/issues) | bugs you can reproduce | best effort; data loss and outages first |
 | Private vulnerability report | security issues | the targets above |
 

@@ -4,6 +4,8 @@ title: Walkthrough videos
 
 # Walkthrough videos
 
+All of these films are also on the official [AI App Server YouTube channel](https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ). Subscribe there to hear about new ones.
+
 For executives: [The AI-run company](executive.md), a 9-minute briefing on Prime Health as the organization of the future, with chapters, CEO and CTO tracks and the benchmark.
 
 Nine short walkthroughs: one for each part of the feature tour, one on AI governance, and one on what's new in v4.5. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM; in part 7, a real server with a stand-in model and judge, so the run is repeatable; in part 8, screens of a real v4.3 server with example apps, people and a stand-in model; in part 9, the example apps run live on Azure OpenAI (gpt-5.4-mini), with excerpts of the real output.
