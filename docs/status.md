@@ -50,7 +50,7 @@ Every push runs the full test suite with the race detector on Linux. Release tag
 | Web pages and components | Browser tests (Playwright) |
 | The agent mesh (v4.0.0) | End-to-end tests with real workers: permissions, limits and approvals, untrusted input, the kill switch, events and A2A |
 | The Prime Health showcase (v4.0.0): nine agents, five scenarios, the attacks | End to end with a scripted model, and with Azure OpenAI `gpt-5.4-mini`, including free-form chat |
-| The agent mesh against the usual stack (v4.0.0) | [Benchmark](build/mesh-benchmark.md) on an Azure D8s_v6 VM: the same 36 checks and a load test on both builds |
+| The agent mesh against a typical stack (v4.0.0) | [Benchmark](build/mesh-benchmark.md) on an Azure D8s_v6 VM: the same 36 checks and a load test on both builds |
 | A2A (v4.0.0) | The official A2A Python SDK (`a2a-sdk` 1.3.1) as the client |
 | Azure services (v4.1.0): Blob Storage for app files and as a document source, AI Search as the vector store, Document Intelligence OCR, AI Content Safety with Prompt Shields, Key Vault, Entra ID sign-in | Live, on 2026-12-07, against services created for the run and deleted afterwards. 7 tests call each service directly, and 16 checks run one app through the server that uses them all: files in Blob with the key read from Key Vault, app and user tokens from Entra ID with roles and step-up, and the Content Safety guardrail. Content Safety was checked with the resource key and with an Entra ID token |
 

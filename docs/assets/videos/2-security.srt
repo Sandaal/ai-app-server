@@ -1,188 +1,188 @@
 1
-00:00:00,900 --> 00:00:03,844
-Every AI app eventually meets the security review.
+00:00:00,900 --> 00:00:03,204
+Every AI app goes through a security review.
 
 2
-00:00:04,224 --> 00:00:11,669
-And every team answers the same questions: who can call it, where the data is stored, what reaches the model, and who did what.
+00:00:03,584 --> 00:00:10,475
+The questions are the same each time: who can call it, where the data is stored, what reaches the model, and who did what.
 
 3
-00:00:12,049 --> 00:00:16,615
+00:00:10,855 --> 00:00:15,420
 AI App Server answers them once, in the platform, for every app that runs on it.
 
 4
-00:00:17,695 --> 00:00:23,156
+00:00:16,500 --> 00:00:21,961
 We'll walk through five areas: sign-in, encryption, the audit log, guardrails, and secrets.
 
 5
-00:00:23,536 --> 00:00:26,459
+00:00:22,341 --> 00:00:25,264
 But first, what happens before you configure anything.
 
 6
-00:00:27,539 --> 00:00:28,989
+00:00:26,344 --> 00:00:27,795
 The server starts safe.
 
 7
-00:00:29,369 --> 00:00:33,039
+00:00:28,175 --> 00:00:31,844
 It listens only on the local machine until you choose otherwise.
 
 8
-00:00:33,419 --> 00:00:38,027
+00:00:32,224 --> 00:00:36,832
 The command line talks to it through a socket in the data folder, not over the network.
 
 9
-00:00:38,407 --> 00:00:43,207
+00:00:37,212 --> 00:00:42,012
 A new version of an app must start and pass a health check before it serves any traffic.
 
 10
-00:00:43,587 --> 00:00:47,917
+00:00:42,392 --> 00:00:46,723
 And each app runs in its own processes, and can't read another app's data.
 
 11
-00:00:48,997 --> 00:00:50,725
+00:00:47,803 --> 00:00:49,531
 Access control comes next.
 
 12
-00:00:51,105 --> 00:00:56,972
+00:00:49,911 --> 00:00:55,777
 Create an API key for an app, and from that moment every caller needs a key or a sign-in token.
 
 13
-00:00:57,352 --> 00:00:59,528
+00:00:56,157 --> 00:00:58,333
 Without one, the request is refused.
 
 14
-00:00:59,908 --> 00:01:04,516
+00:00:58,713 --> 00:01:03,321
 Keys carry roles, and routes can require a role, such as refunds or approver.
 
 15
-00:01:04,896 --> 00:01:09,077
+00:01:03,701 --> 00:01:07,883
 Keys are stored hashed: a lost key can't be shown again, only replaced.
 
 16
-00:01:10,157 --> 00:01:19,843
+00:01:08,963 --> 00:01:18,648
 For people, apps accept sign-in from Microsoft Entra ID, or any OpenID Connect provider, such as Okta, Auth0, Keycloak or Google.
 
 17
-00:01:20,223 --> 00:01:27,924
+00:01:19,028 --> 00:01:26,729
 The server checks each token's signature, issuer, audience and expiry, and fetches and rotates the signing keys itself.
 
 18
-00:01:28,304 --> 00:01:32,613
+00:01:27,109 --> 00:01:31,419
 Groups or app roles from your identity provider map onto the app's roles.
 
 19
-00:01:32,993 --> 00:01:34,785
+00:01:31,799 --> 00:01:33,591
 And routes require those roles.
 
 20
-00:01:35,165 --> 00:01:41,800
+00:01:33,971 --> 00:01:40,605
 Built-in pages can sign people in themselves, with PKCE and sealed cookies, and CSRF protection.
 
 21
-00:01:42,180 --> 00:01:49,327
-One honest note: sign-in is tested against the real Entra ID, but its Conditional Access rules aren't yet.
+00:01:40,985 --> 00:01:47,321
+One note: sign-in is tested against the real Entra ID, but its Conditional Access rules aren't yet.
 
 22
-00:01:50,407 --> 00:01:51,708
+00:01:48,401 --> 00:01:49,703
 Second: encryption.
 
 23
-00:01:52,088 --> 00:01:59,939
+00:01:50,083 --> 00:01:57,933
 Everything the server stores is encrypted: documents, vectors, memory, jobs, events, secrets, and the audit log itself.
 
 24
-00:02:00,319 --> 00:02:06,164
+00:01:58,313 --> 00:02:04,159
 It uses AES-256-GCM, with keys derived from one master key.
 
 25
-00:02:06,544 --> 00:02:12,709
+00:02:04,539 --> 00:02:10,704
 Logs and traces never contain prompts or answers, only names, ids, sizes and timings.
 
 26
-00:02:13,089 --> 00:02:18,252
+00:02:11,084 --> 00:02:16,247
 Back up the master key separately from the data, and on Kubernetes, keep it in a Secret.
 
 27
-00:02:19,332 --> 00:02:20,804
+00:02:17,327 --> 00:02:18,799
 Third: the audit log.
 
 28
-00:02:21,184 --> 00:02:26,261
+00:02:19,179 --> 00:02:24,256
 Every model call is recorded with the app, model, tokens, cost and duration.
 
 29
-00:02:26,641 --> 00:02:33,788
+00:02:24,636 --> 00:02:31,783
 Guardrail decisions are recorded too, with the reason. The newest record shows a prompt-injection attempt being blocked.
 
 30
-00:02:34,168 --> 00:02:39,971
+00:02:32,163 --> 00:02:37,965
 Records can be exported to your SIEM, and Admin, the server's web interface, shows them to auditors.
 
 31
-00:02:41,051 --> 00:02:42,416
+00:02:39,045 --> 00:02:40,411
 Fourth: guardrails.
 
 32
-00:02:42,796 --> 00:02:51,244
+00:02:40,791 --> 00:02:49,239
 pii-redaction removes emails, phone numbers, card numbers and other personal data before anything is sent to a model provider.
 
 33
-00:02:51,624 --> 00:02:59,539
+00:02:49,619 --> 00:02:57,533
 Others redact personal data in answers, block topics, limit input size, or withhold answers that cite no document.
 
 34
-00:02:59,919 --> 00:03:05,316
+00:02:57,913 --> 00:03:03,311
 prompt-injection refuses messages that try to override the instructions, like this one.
 
 35
-00:03:05,696 --> 00:03:10,816
+00:03:03,691 --> 00:03:08,811
 For more, guardrails can call Microsoft Presidio, or Azure AI Content Safety.
 
 36
-00:03:11,896 --> 00:03:13,112
+00:03:09,891 --> 00:03:11,107
 Fifth: secrets.
 
 37
-00:03:13,492 --> 00:03:19,572
+00:03:11,487 --> 00:03:17,567
 Provider keys never belong in app files. aiapp secret set stores them encrypted on the server.
 
 38
-00:03:19,952 --> 00:03:21,467
+00:03:17,947 --> 00:03:19,461
 Apps refer to them by name.
 
 39
-00:03:21,847 --> 00:03:27,777
+00:03:19,841 --> 00:03:25,772
 Or keep them in Azure Key Vault or HashiCorp Vault, where your security team already manages them.
 
 40
-00:03:28,157 --> 00:03:33,299
+00:03:26,152 --> 00:03:31,293
 Both are tested against the real thing: a HashiCorp Vault server, and Azure Key Vault.
 
 41
-00:03:34,379 --> 00:03:38,155
+00:03:32,373 --> 00:03:36,149
 The docs include a short checklist for opening a server to the network.
 
 42
-00:03:38,535 --> 00:03:44,209
+00:03:36,529 --> 00:03:42,204
 Require credentials on every app, put HTTPS in front, and back up the master key.
 
 43
-00:03:44,589 --> 00:03:48,792
+00:03:42,584 --> 00:03:46,787
 Then choose guardrails and quotas for each app, and export the audit log.
 
 44
-00:03:49,172 --> 00:03:53,588
+00:03:47,167 --> 00:03:51,583
 That's the security model: one review of the platform, instead of one per app.
 
 45
-00:03:54,668 --> 00:04:00,129
+00:03:52,663 --> 00:03:58,124
 Next in this series: hardware support, from a laptop CPU to GPU servers.
 
 46
-00:04:00,509 --> 00:04:07,464
+00:03:58,504 --> 00:04:05,459
 AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
 
 47
-00:04:07,844 --> 00:04:14,372
+00:04:05,839 --> 00:04:12,367
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
 

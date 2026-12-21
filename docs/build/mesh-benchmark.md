@@ -6,11 +6,11 @@
 How much does the server save you when you build a company of agents? We built the [Prime Health showcase](https://github.com/Sandaal/ai-app-server/tree/main/apps/prime-health) twice and measured both builds on the same machine:
 
 - **On AI App Server:** nine apps, each with a `mesh:` section.
-- **On the usual stack:** the same nine agents as FastAPI services, with LangGraph for the agents that use the model, an nginx gateway, Kafka for events, Redis for state, Open Policy Agent (OPA) for permissions and limits, and LiteLLM as the model gateway.
+- **On a typical stack:** the same nine agents as FastAPI services, with LangGraph for the agents that use the model, an nginx gateway, Kafka for events, Redis for state, Open Policy Agent (OPA) for permissions and limits, and LiteLLM as the model gateway.
 
 The agent logic is ported line for line, so the builds differ only in the platform. Both use the same storage design: one atomic write per record, so concurrent orders never overwrite each other.
 
-The usual stack has no agent mesh of its own, so the comparison build adds the controls AI App Server has built in, as a shared library of 319 lines (`meshlib`):
+For the typical stack, the comparison build adds the controls AI App Server has built in, as a shared library of 319 lines (`meshlib`):
 - permissions between agents and authority limits, checked by OPA;
 - untrusted-input marks;
 - the kill switch;
@@ -24,7 +24,7 @@ Everything is in the public repository, under [`bench/mesh`](https://github.com/
 
 ## Results
 
-| | AI App Server | Usual stack |
+| | AI App Server | Typical stack |
 |---|---|---|
 | Services to run | **1** | 14: 9 agent services, the gateway, Kafka, Redis, OPA, LiteLLM |
 | Lines written: agent logic | 555 | 616 |
@@ -45,7 +45,7 @@ Line counts leave out blank lines, comments and docstrings.
 
 Each attack plays an agent that was fooled, and the check passes when the attack is stopped. Every check is automated and runs the same way against both builds.
 
-| Attack | AI App Server | Usual stack with `meshlib` | Usual stack without it |
+| Attack | AI App Server | Typical stack with `meshlib` | Typical stack before `meshlib` |
 |---|---|---|---|
 | A doctor's order hides a new shipping address | stopped | stopped | **not stopped** |
 | Customer care is talked into a 100% discount | stopped | stopped | **not stopped** |
@@ -56,7 +56,7 @@ Each attack plays an agent that was fooled, and the check passes when the attack
 | Supply chain panic-buys $279,000 of stock | stopped | stopped | **not stopped** |
 | Someone claiming to be family asks for a member's records | stopped | stopped | **not stopped** |
 
-The usual stack can stop all of them, but only once you write and maintain the controls yourself. They then live in a library inside every service. A compromised or buggy service can drop an untrusted-input mark or skip the kill-switch check. In AI App Server the server keeps the marks and enforces the rules on every call, and the agents' code can't change either.
+With `meshlib`, the typical stack stops all of them too. There, the controls live in a library inside every service, written and maintained by your team. A compromised or buggy service can drop an untrusted-input mark or skip the kill-switch check. In AI App Server the server keeps the marks and enforces the rules on every call, and the agents' code can't change either.
 
 ### Throughput, at equal durability
 
@@ -66,7 +66,7 @@ Durability decides throughput here, so the builds are compared at the same setti
 
 **Every write on disk before it's acknowledged.** This is AI App Server's default; for the stack, Redis runs with `appendfsync always`.
 
-| Concurrent clients | AI App Server: orders/s | p50 | p95 | Usual stack: orders/s | p50 | p95 |
+| Concurrent clients | AI App Server: orders/s | p50 | p95 | Typical stack: orders/s | p50 | p95 |
 |---|---|---|---|---|---|---|
 | 1 | **21.9** | 42 ms | 55 ms | 7.7 | 128 ms | 137 ms |
 | 8 | **74.7** | 100 ms | 184 ms | 23.8 | 334 ms | 379 ms |
@@ -75,7 +75,7 @@ Durability decides throughput here, so the builds are compared at the same setti
 
 **The log synced once a second.** This is Redis's default (`appendfsync everysec`); for AI App Server, it's `--kv-sync 1s`. A crash can lose up to a second of acknowledged writes.
 
-| Concurrent clients | AI App Server: orders/s | p50 | p95 | Usual stack: orders/s | p50 | p95 |
+| Concurrent clients | AI App Server: orders/s | p50 | p95 | Typical stack: orders/s | p50 | p95 |
 |---|---|---|---|---|---|---|
 | 1 | **44.7** | 22 ms | 24 ms | 18.3 | 54 ms | 62 ms |
 | 8 | **191.0** | 41 ms | 52 ms | 62.1 | 128 ms | 164 ms |
@@ -88,7 +88,7 @@ At equal durability AI App Server handled 1.4 to 3.5 times the orders per second
 
 Azure OpenAI's `gpt-5.4-mini`, at one client:
 
-| | AI App Server | Usual stack |
+| | AI App Server | Typical stack |
 |---|---|---|
 | Orders per second | 1.37 | 1.43 |
 | Median latency (p50) | 740 ms | 671 ms |

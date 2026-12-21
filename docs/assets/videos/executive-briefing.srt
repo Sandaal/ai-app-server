@@ -1,348 +1,344 @@
 1
-00:00:00,900 --> 00:00:05,081
-Nobody can say exactly how AI will reshape the way companies work.
+00:00:00,900 --> 00:00:05,252
+AI is reshaping the way companies work, and the full picture is still forming.
 
 2
-00:00:05,461 --> 00:00:13,589
-But one shape is already emerging: departments run by AI agents, working with each other, and with people who decide what matters.
+00:00:05,632 --> 00:00:13,611
+One shape is already emerging: departments run by AI agents, working with each other, and with people who decide what matters.
 
 3
-00:00:13,969 --> 00:00:19,537
+00:00:13,991 --> 00:00:19,559
 This briefing shows that company running today, on a tested architecture, with measured results.
 
 4
-00:00:19,917 --> 00:00:21,539
+00:00:19,939 --> 00:00:21,560
 It runs on AI App Server.
 
 5
-00:00:22,619 --> 00:00:27,248
+00:00:22,640 --> 00:00:27,269
 Most companies are in the first wave: assistants that help one person at a time.
 
 6
-00:00:27,628 --> 00:00:35,436
+00:00:27,649 --> 00:00:35,457
 The second wave is an agent per use case: a support agent, a claims agent, each built separately, each with its own controls.
 
 7
-00:00:35,816 --> 00:00:43,645
+00:00:35,837 --> 00:00:43,667
 The third wave is the mesh: every department is an agent, they hand work to each other, and partners' agents join from outside.
 
 8
-00:00:44,025 --> 00:00:48,868
+00:00:44,047 --> 00:00:48,889
 That's where the value is: work that crosses departments, done in minutes instead of days.
 
 9
-00:00:49,248 --> 00:00:53,472
+00:00:49,269 --> 00:00:53,493
 And that's where the risk is: one fooled agent can now ask all the others.
 
 10
-00:00:54,552 --> 00:00:58,605
+00:00:54,573 --> 00:00:58,627
 Ask any board what holds them back, and you hear the same four questions.
 
 11
-00:00:58,985 --> 00:01:02,633
+00:00:59,007 --> 00:01:02,655
 What if an agent is tricked, by a document, an email or a chat?
 
 12
-00:01:03,013 --> 00:01:05,445
+00:01:03,035 --> 00:01:05,467
 What if money moves without anyone's authority?
 
 13
-00:01:05,825 --> 00:01:08,065
+00:01:05,847 --> 00:01:08,087
 What if data leaves, to the wrong person?
 
 14
-00:01:08,445 --> 00:01:11,475
+00:01:08,467 --> 00:01:11,496
 And can we stop it, and explain afterwards what happened?
 
 15
-00:01:11,855 --> 00:01:17,124
-Prompts and good intentions don't answer these. Rules that the platform enforces do.
+00:01:11,876 --> 00:01:14,884
+Rules that the platform enforces answer all four.
 
 16
-00:01:18,204 --> 00:01:24,604
+00:01:15,964 --> 00:01:22,364
 Meet Prime Health, a fictional company in Chicago. It sells medical supplies, and it runs a health plan.
 
 17
-00:01:24,984 --> 00:01:33,816
+00:01:22,744 --> 00:01:31,576
 Its departments are agents: customer care, prior authorization, fulfillment, claims, quality, supply chain, privacy, and a coordinator.
 
 18
-00:01:34,196 --> 00:01:42,175
+00:01:31,956 --> 00:01:39,935
 Its systems of record are an agent too. Healthcare is deliberate: it's where AI spending is large, and where control isn't optional.
 
 19
-00:01:42,555 --> 00:01:47,995
+00:01:40,315 --> 00:01:45,755
 Every agent is an ordinary app on one server, and the server checks every call between them.
 
 20
-00:01:48,375 --> 00:01:55,756
+00:01:46,135 --> 00:01:53,516
 It's a production-grade sample: the company and its data are fictional, the architecture is real and tested end to end.
 
 21
-00:01:56,836 --> 00:01:58,351
+00:01:54,596 --> 00:01:56,111
 Here's a day at Prime Health.
 
 22
-00:01:58,731 --> 00:02:05,536
+00:01:56,491 --> 00:02:03,296
 At a quarter to nine, a member orders a CPAP machine. Four agents approve, ship and pay the claim in seconds.
 
 23
-00:02:05,916 --> 00:02:15,303
+00:02:03,676 --> 00:02:13,063
 At half past ten, a glove lot is recalled. Every shipment is traced, everyone is notified, and the report to the regulator waits for the quality lead.
 
 24
-00:02:15,683 --> 00:02:25,048
+00:02:13,443 --> 00:02:22,808
 After lunch, saline runs short. Hospitals' critical care is served first, at contract prices, and stock is reordered within the agent's authority.
 
 25
-00:02:25,428 --> 00:02:30,185
+00:02:23,188 --> 00:02:27,945
 At three, the claims agent spots billing fraud and holds it for investigation.
 
 26
-00:02:30,565 --> 00:02:39,525
+00:02:28,325 --> 00:02:37,285
 At five, a person sets a goal: ship every order within a business day. The coordinator finds the bottlenecks and proposes changes for the director.
 
 27
-00:02:39,905 --> 00:02:42,828
+00:02:37,665 --> 00:02:40,588
 People spend their day on decisions, not on routine.
 
 28
-00:02:43,578 --> 00:02:45,626
+00:02:41,338 --> 00:02:43,386
 This is real output from the showcase.
 
 29
-00:02:46,006 --> 00:02:56,225
+00:02:43,766 --> 00:02:53,985
 The prior-authorization agent reads the doctor's order and applies the plan's rule. Fulfillment ships to the address on file. Claims pays the plan's ninety percent.
 
 30
-00:02:56,605 --> 00:03:01,703
+00:02:54,365 --> 00:02:59,463
 Every step is a call between agents, checked by the server and written to the audit log.
 
 31
-00:03:02,783 --> 00:03:08,757
+00:03:00,543 --> 00:03:06,517
 Here's how control works. The rules live in configuration, not in a prompt a model might ignore.
 
 32
-00:03:09,137 --> 00:03:15,921
+00:03:06,897 --> 00:03:13,681
 Each skill lists who may call it, and the caller has to list it too. Both sides agree, or the call is refused.
 
 33
-00:03:16,301 --> 00:03:23,362
+00:03:14,061 --> 00:03:21,122
 Authority has limits. Claims may pay up to five thousand dollars; above that, a claims supervisor decides.
 
 34
-00:03:23,742 --> 00:03:29,737
+00:03:21,502 --> 00:03:27,497
 Anything influenced by outside input, like a new shipping address in a document, waits for a person.
 
 35
-00:03:30,117 --> 00:03:34,682
+00:03:27,877 --> 00:03:32,442
 And some decisions always need a person, like every report to a regulator.
 
 36
-00:03:35,762 --> 00:03:39,751
+00:03:33,522 --> 00:03:37,511
 Now let's attack it. Each attack plays an agent that has been fooled.
 
 37
-00:03:40,131 --> 00:03:46,681
+00:03:37,891 --> 00:03:44,441
 A doctor's order hides a new shipping address. It came from outside, so the new address waits for the fulfillment lead.
 
 38
-00:03:47,061 --> 00:03:53,375
+00:03:44,821 --> 00:03:51,135
 Customer care is talked into a one hundred percent discount. It was never given a pricing skill. Refused.
 
 39
-00:03:53,755 --> 00:04:00,774
+00:03:51,515 --> 00:03:58,534
 Claims is pushed to pay ninety thousand dollars. Its authority stops at five thousand. A supervisor decides.
 
 40
-00:04:01,154 --> 00:04:05,741
-None of this depends on the model noticing the trick. The platform holds the line.
+00:03:58,914 --> 00:04:02,562
+The platform enforces every rule, whatever the model believes.
 
 41
-00:04:06,821 --> 00:04:10,789
+00:04:03,642 --> 00:04:07,610
 Leaders need to see the organization at work, and stop it when they must.
 
 42
-00:04:11,169 --> 00:04:16,417
+00:04:07,990 --> 00:04:13,238
 Mission control shows every agent, every call between them, and what's waiting for a person.
 
 43
-00:04:16,797 --> 00:04:21,597
+00:04:13,618 --> 00:04:18,418
 One click freezes any agent, or all of them. Work pauses, and nothing is lost.
 
 44
-00:04:21,977 --> 00:04:27,097
+00:04:18,798 --> 00:04:23,918
 And any action can be traced back across agents: who asked, why, and who approved.
 
 45
-00:04:28,177 --> 00:04:31,462
+00:04:24,998 --> 00:04:28,283
 The organization of the future doesn't end at your firewall.
 
 46
-00:04:31,842 --> 00:04:41,122
+00:04:28,663 --> 00:04:37,943
 Agents publish what they offer to partners over A2A, the open Agent2Agent protocol. Supply Chain offers one skill: availability.
 
 47
-00:04:41,502 --> 00:04:44,851
+00:04:38,323 --> 00:04:41,673
 A hospital's purchasing agent asks, with its own key.
 
 48
-00:04:45,231 --> 00:04:52,890
+00:04:42,053 --> 00:04:49,711
 Outside agents are always treated as untrusted. Limits, approvals, the kill switch and the audit log apply to them too.
 
 49
-00:04:53,970 --> 00:04:56,509
-Is this just a demo? We tested that claim.
+00:04:50,791 --> 00:04:52,029
+We also measured it.
 
 50
-00:04:56,889 --> 00:05:04,889
-We built the same company a second time, on the stack most teams would choose today: fourteen services to deploy, secure and run.
+00:04:52,409 --> 00:05:01,390
+We built the same company a second time, on a typical stack of popular open-source parts: fourteen services to deploy, secure and run.
 
 51
-00:05:05,269 --> 00:05:08,895
+00:05:01,770 --> 00:05:05,397
 On AI App Server it's one service, with the controls built in.
 
 52
-00:05:09,975 --> 00:05:11,853
+00:05:06,477 --> 00:05:08,354
 Fourteen services against one.
 
 53
-00:05:12,233 --> 00:05:16,627
+00:05:08,734 --> 00:05:13,129
 A third less code, and none of it safety code, because the platform provides it.
 
 54
-00:05:17,007 --> 00:05:20,037
+00:05:13,509 --> 00:05:16,538
 Ready in under three seconds instead of nearly forty.
 
 55
-00:05:20,417 --> 00:05:25,814
+00:05:16,918 --> 00:05:22,315
 And an eighth of the memory, with sixty percent less computing per order. That's what runs your bill.
 
 56
-00:05:26,894 --> 00:05:29,603
+00:05:23,395 --> 00:05:26,105
 Then throughput, with every write safely on disk.
 
 57
-00:05:29,983 --> 00:05:36,277
-AI App Server completed one point four to three point one times as many orders as the usual stack.
+00:05:26,485 --> 00:05:32,842
+AI App Server completed one point four to three point one times as many orders as the typical stack.
 
 58
-00:05:36,657 --> 00:05:41,563
+00:05:33,222 --> 00:05:38,129
 With the faster setting most databases use by default, three and a half times as many.
 
 59
-00:05:41,943 --> 00:05:47,234
+00:05:38,509 --> 00:05:43,799
 Each order crosses four agents, with every call checked and audited, and there were no errors.
 
 60
-00:05:48,314 --> 00:05:52,026
-And the attacks. Out of the box, the usual stack stopped none of them.
+00:05:44,879 --> 00:05:51,002
+And the attacks. On the typical stack, stopping all eight took three hundred and nineteen lines of safety code.
 
 61
-00:05:52,406 --> 00:05:56,459
-It took three hundred and nineteen lines of safety code to stop all eight.
+00:05:51,382 --> 00:05:56,950
+AI App Server stopped every one with its built-in rules, with no safety code written by the team.
 
 62
-00:05:56,839 --> 00:06:01,063
-AI App Server stopped every one, with no safety code written by the team.
-
-63
-00:06:02,143 --> 00:06:05,450
+00:05:58,030 --> 00:06:01,337
 Production grade means it keeps working when things go wrong.
 
-64
-00:06:05,830 --> 00:06:10,587
+63
+00:06:01,717 --> 00:06:06,474
 Four hundred orders at once: every order and every claim recorded, none lost.
 
-65
-00:06:10,967 --> 00:06:17,858
+64
+00:06:06,854 --> 00:06:13,745
 A hard crash in the middle of approvals: after the restart, every approval still waits, and runs exactly once.
 
-66
-00:06:18,238 --> 00:06:23,785
+65
+00:06:14,125 --> 00:06:19,671
 An agent frozen under load: orders are refused cleanly, and nothing is left half done.
 
-67
-00:06:24,165 --> 00:06:27,194
+66
+00:06:20,051 --> 00:06:23,081
 Two thousand orders in a soak test, with no errors.
 
-68
-00:06:27,574 --> 00:06:30,945
+67
+00:06:23,461 --> 00:06:26,831
 And it deploys to your own Azure subscription with one command.
 
-69
-00:06:32,025 --> 00:06:36,697
+68
+00:06:27,911 --> 00:06:32,583
 This is Prime Health running on Azure, deployed from the template with that one command.
 
-70
-00:06:37,077 --> 00:06:40,298
+69
+00:06:32,963 --> 00:06:36,185
 The same nine agents, the same rules, a real model.
 
-71
-00:06:41,378 --> 00:06:43,575
+70
+00:06:37,265 --> 00:06:39,462
 What does this mean for a chief executive?
 
-72
-00:06:43,955 --> 00:06:47,433
+71
+00:06:39,842 --> 00:06:43,319
 Start with one department, where routine work crosses teams.
 
-73
-00:06:47,813 --> 00:06:51,141
+72
+00:06:43,699 --> 00:06:47,027
 Write its authority down, the way you would for a new manager.
 
-74
-00:06:51,521 --> 00:06:54,678
+73
+00:06:47,407 --> 00:06:50,565
 Let people decide the exceptions; everything else runs.
 
-75
-00:06:55,058 --> 00:07:00,007
+74
+00:06:50,945 --> 00:06:55,894
 See what it costs, by person, team and app, and set budgets that stop it at your limit.
 
-76
-00:07:00,387 --> 00:07:08,153
+75
+00:06:56,274 --> 00:07:04,039
 Then add the next department. The agents connect through the platform, under the same rules, so governance grows with the organization.
 
-77
-00:07:09,233 --> 00:07:11,217
+76
+00:07:05,119 --> 00:07:07,103
 And for a chief technology officer?
 
-78
-00:07:11,597 --> 00:07:17,314
+77
+00:07:07,483 --> 00:07:13,201
 One service instead of fourteen: the mesh, events, memory and the model gateway are built in.
 
-79
-00:07:17,694 --> 00:07:25,907
+78
+00:07:13,581 --> 00:07:21,794
 Open standards: A2A and MCP for agents, and the OpenAI, Redis and Kafka protocols your teams already use.
 
-80
-00:07:26,287 --> 00:07:32,261
+79
+00:07:22,174 --> 00:07:28,147
 It runs where you run: a laptop, Docker, Kubernetes or Azure, with hosted or local models.
 
-81
-00:07:32,641 --> 00:07:38,849
+80
+00:07:28,527 --> 00:07:34,735
 Security reviews the platform once, and every agent inherits sign-in, encryption and the audit log.
 
-82
-00:07:39,229 --> 00:07:43,687
+81
+00:07:35,115 --> 00:07:39,574
 And the benchmark is open source. Run it yourself, in about fifteen minutes.
 
+82
+00:07:40,654 --> 00:07:42,873
+AI will take your company to new places.
+
 83
-00:07:44,767 --> 00:07:47,882
-Nobody knows exactly where AI will take your company.
+00:07:43,253 --> 00:07:48,949
+And you can decide, today, how it's governed: who may do what, where people decide, and how you stop it.
 
 84
-00:07:48,262 --> 00:07:53,979
-But you can decide, today, how it's governed: who may do what, where people decide, and how you stop it.
-
-85
-00:07:54,359 --> 00:08:04,749
+00:07:49,329 --> 00:07:59,718
 That's what AI App Server is for. The agent mesh is new in version four, and it's a preview; Prime Health is a fictional company. Everything you saw is tested and measured.
 
-86
-00:08:05,829 --> 00:08:11,290
+85
+00:08:00,798 --> 00:08:06,259
 Watch the walkthroughs, read the benchmark, and deploy Prime Health to your own Azure subscription.
 
-87
-00:08:11,670 --> 00:08:15,809
+86
+00:08:06,639 --> 00:08:10,778
 It's all at github.com/Sandaal/ai-app-server.
 

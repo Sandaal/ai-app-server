@@ -370,7 +370,7 @@ A skill that runs and fails raises `AgentSkillError`.
 aiapp audit --type mesh_call
 ```
 
-## Compared with the usual stack
+## Compared with a typical stack
 
 The [agent mesh benchmark](mesh-benchmark.md) builds Prime Health twice, on AI App Server and on FastAPI, LangGraph, Kafka, Redis, OPA and LiteLLM, and measures both on the same machine: services, lines of code, attacks stopped, throughput, memory and model use.
 

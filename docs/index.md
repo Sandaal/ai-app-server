@@ -174,7 +174,7 @@ On a cloud, an AI app is usually built from one managed service per job: hosting
 
 **About 20 managed services on each cloud** (21 on Azure, 23 on AWS, 22 on Google Cloud, as named below) are replaced, or needed much less. Few apps use all of them, but most AI apps use several.
 
-**Measured:** we built the same agent-run company twice, on one Azure VM. The usual stack needed **14 services**; AI App Server is **1**. It used **an eighth of the memory**, **60% less CPU per order** and **762 lines of code instead of 1,153**, with no safety code to write, and it stopped **every attack** where the usual stack stopped none. ([Agent mesh benchmark](build/mesh-benchmark.md))
+**Measured:** we built the same agent-run company twice, on one Azure VM. A typical stack used **14 services**; AI App Server runs as **1**. It used **an eighth of the memory**, **60% less CPU per order** and **762 lines of code instead of 1,153**, with the safety controls built in, and those controls stopped **all 8 attacks**. ([Agent mesh benchmark](build/mesh-benchmark.md))
 
 **Replaces** means you no longer need that service for your AI apps. **Reduces** means you still need part of it, as the row says.
 

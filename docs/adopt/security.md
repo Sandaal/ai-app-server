@@ -131,7 +131,7 @@ See [Untrusted input](../build/mesh.md#untrusted-input).
 
 - **Backups** run while the server runs; restores are verified file by file against checksums. See [Backups](../operate/backups.md).
 - **Clusters** of three or more servers keep serving when one fails. In testing, a leader was killed under load with about 2,600 writes in flight, and none were lost. See [Clusters](../operate/cluster.md).
-- **Durability is your choice:** `--kv-sync always` makes every write durable before it's acknowledged. The benchmark compares both settings with the usual stack at equal durability.
+- **Durability is your choice:** `--kv-sync always` makes every write durable before it's acknowledged. The benchmark compares both settings with a typical stack at equal durability.
 
 ## Supply chain
 
@@ -188,7 +188,7 @@ That gives your risk and audit functions something concrete to review, version a
   - supply chain panic-buys $279,000 of stock;
   - someone claiming to be family asks for a member's records.
 
-    The server stops all eight. The same company on the usual stack (FastAPI, LangGraph, Kafka, Redis, OPA, LiteLLM) stops none out of the box. See the [benchmark](../build/mesh-benchmark.md).
+    The server stops all eight with its built-in controls. On a typical stack (FastAPI, LangGraph, Kafka, Redis, OPA, LiteLLM), the same result took 319 lines of safety code. See the [benchmark](../build/mesh-benchmark.md).
 - **Resilience:** 16 checks: identity bound to credentials, no lost writes under concurrency, no overselling, a freeze under load, a crash with approvals waiting, and a soak run.
 - **Live:** Prime Health runs on Azure Container Apps with Azure OpenAI and Key Vault, deployed with `azd up` from the template you can use yourself.
 - **Every push** runs the full test suite with the race detector. [Project status](../status.md) lists what was tested for real, against fakes, or on emulated hardware.

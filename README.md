@@ -79,12 +79,12 @@ Nobody can say exactly how AI will reshape the way companies work. One shape is 
 - mission control;
 - A2A for partners' agents.
 
-Measured against the same company on the usual stack, on one Azure VM:
+Measured against the same company on a typical stack, on one Azure VM:
 - **1 service instead of 14**;
-- **762 lines instead of 1,153**, with no safety code to write;
+- **762 lines instead of 1,153**, with the safety controls built in;
 - **an eighth of the memory**;
 - **1.4 to 3.5 times the orders per second** at equal durability;
-- **every attack stopped**, where the stack out of the box stopped none.
+- **all 8 attacks stopped** by the built-in controls.
 
 **[Watch the executive briefing](https://sandaal.github.io/ai-app-server/executive/)** (9 minutes, for CEOs and CTOs) · [Read the benchmark](https://sandaal.github.io/ai-app-server/build/mesh-benchmark/) · [Deploy Prime Health to your Azure](apps/prime-health#deploy-to-azure)
 
@@ -132,7 +132,7 @@ On a cloud, an AI app is usually built from one managed service per job: hosting
 
 **About 20 managed services on each cloud** (21 on Azure, 23 on AWS, 22 on Google Cloud, as named below) are replaced, or needed much less. Few apps use all of them, but most AI apps use several.
 
-**Measured:** we built the same agent-run company twice, on one Azure VM. The usual stack needed **14 services**; AI App Server is **1**. It used **an eighth of the memory**, **60% less CPU per order** and **762 lines of code instead of 1,153**, with no safety code to write, and it stopped **every attack** where the usual stack stopped none. ([Agent mesh benchmark](https://sandaal.github.io/ai-app-server/build/mesh-benchmark/))
+**Measured:** we built the same agent-run company twice, on one Azure VM. A typical stack used **14 services**; AI App Server runs as **1**. It used **an eighth of the memory**, **60% less CPU per order** and **762 lines of code instead of 1,153**, with the safety controls built in, and those controls stopped **all 8 attacks**. ([Agent mesh benchmark](https://sandaal.github.io/ai-app-server/build/mesh-benchmark/))
 
 **Replaces** means you no longer need that service for your AI apps. **Reduces** means you still need part of it, as the row says.
 
@@ -233,7 +233,7 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 | [`apps/`](apps/) | Complete, tested apps for ten use cases, and examples of every extension point |
 | [`sdk/`](sdk/) | Source of the Python SDK (including how each blueprint works) and the JavaScript client and web components |
 | [`deploy/`](deploy/) | Helm chart, Azure (`azd`) templates and a systemd unit |
-| [`bench/`](bench/) | The agent mesh benchmark: Prime Health on the usual stack, the driver, and the published results |
+| [`bench/`](bench/) | The agent mesh benchmark: Prime Health on a typical stack, the driver, and the published results |
 | [`schema/`](schema/) | JSON Schema for `ai-app.yaml`, for editor checks |
 | [`docs/`](docs/) | Source of the [documentation site](https://sandaal.github.io/ai-app-server/) |
 | [`Features.md`](Features.md) | Every feature, by category, updated with each release |

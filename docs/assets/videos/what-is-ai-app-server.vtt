@@ -1,0 +1,377 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:01.668
+Welcome.
+
+2
+00:00:02.048 --> 00:00:10.901
+In the next few minutes, I'll explain what AI App Server is, the idea behind it, and how it helps you build AI solutions that a business can rely on.
+
+3
+00:00:11.281 --> 00:00:13.756
+We'll start with the basics and build up from there.
+
+4
+00:00:14.836 --> 00:00:16.436
+Think about how websites work.
+
+5
+00:00:16.816 --> 00:00:21.317
+A team writes the pages, and a web server takes care of everything underneath.
+
+6
+00:00:21.697 --> 00:00:27.671
+AI App Server brings the same idea to AI. It's the server your AI apps and agents run on.
+
+7
+00:00:28.051 --> 00:00:38.867
+You decide what each app does and the rules it follows, and the server provides the rest: access to models, your documents, security, cost control, and a record of every step.
+
+8
+00:00:39.947 --> 00:00:42.336
+Getting an AI prototype working is quick.
+
+9
+00:00:42.716 --> 00:00:52.700
+Taking it into daily use in a business means adding many more pieces around the model: search, memory, background work, safety checks, sign-in, monitoring and more.
+
+10
+00:00:53.080 --> 00:00:59.693
+AI App Server brings those pieces together, ready to use, so teams can spend their time on the solution itself.
+
+11
+00:01:00.073 --> 00:01:08.543
+It also gives you firm control. The AI understands requests and suggests what to do, and the server applies your business rules every time.
+
+12
+00:01:08.923 --> 00:01:13.424
+For example, a refund over a hundred dollars waits for a person's approval.
+
+13
+00:01:14.504 --> 00:01:15.741
+Here's the heart of it.
+
+14
+00:01:16.121 --> 00:01:26.916
+In the cloud, an AI app is usually assembled from one managed service per job: hosting, models, search, caching, queues, agents, safety, secrets, logging and more.
+
+15
+00:01:27.296 --> 00:01:32.245
+On Azure, AWS or Google Cloud, that comes to about twenty services.
+
+16
+00:01:32.625 --> 00:01:35.527
+AI App Server handles these jobs in one server.
+
+17
+00:01:35.907 --> 00:01:43.928
+That means fewer services to set up, secure, monitor and pay for. And the same app runs on any cloud, or on your own machines.
+
+18
+00:01:45.008 --> 00:01:55.184
+For most jobs, such as the model gateway, search, caching, background jobs, agents, guardrails and secrets, AI App Server takes the place of the cloud service.
+
+19
+00:01:55.564 --> 00:02:01.239
+For a few, it reduces what you need: you still run a machine or container for the server itself.
+
+20
+00:02:01.619 --> 00:02:07.955
+We measured this by building the same multi-agent business application in two ways, on the same Azure machine.
+
+21
+00:02:08.335 --> 00:02:16.185
+A typical setup used fourteen services. On AI App Server, it ran as one service, using about an eighth of the memory.
+
+22
+00:02:17.265 --> 00:02:19.548
+Let's look inside, starting with building.
+
+23
+00:02:19.928 --> 00:02:26.797
+An app is a folder with one settings file, and you add code in Python or JavaScript where your solution needs it.
+
+24
+00:02:27.177 --> 00:02:34.025
+You can test it with simulated model answers, deploy it with one command, and work on it directly from VS Code.
+
+25
+00:02:34.405 --> 00:02:37.392
+Your team focuses on what makes the app valuable.
+
+26
+00:02:38.472 --> 00:02:39.539
+Next, models.
+
+27
+00:02:39.919 --> 00:02:45.465
+You can use any major AI provider, or run models on your own machines, even on a laptop.
+
+28
+00:02:45.845 --> 00:02:52.117
+Apps can switch models through configuration, and if one provider is unavailable, another takes over.
+
+29
+00:02:52.497 --> 00:03:01.543
+Simple questions go to a lower-cost model, repeated questions are answered from a cache, and large jobs can run at the providers' batch prices.
+
+30
+00:03:01.923 --> 00:03:05.144
+You keep your choice of models, and your costs stay predictable.
+
+31
+00:03:06.224 --> 00:03:10.213
+Then knowledge, because the most useful AI works with your own information.
+
+32
+00:03:10.593 --> 00:03:17.249
+The server reads PDFs, Office files, emails, scanned pages, and even pictures, charts and recordings.
+
+33
+00:03:17.629 --> 00:03:24.797
+It searches by meaning and by exact words, ranks the best matches first, and connects related facts across documents.
+
+34
+00:03:25.177 --> 00:03:28.761
+When a document changes, answers reflect it within seconds.
+
+35
+00:03:29.141 --> 00:03:35.776
+Each answer shows its source, and invoices and forms become structured data, with the evidence for every field.
+
+36
+00:03:36.856 --> 00:03:41.485
+Next, agents: AI that carries out tasks as well as answering questions.
+
+37
+00:03:41.865 --> 00:03:45.492
+Agents use your tools, with each role given the tools it needs.
+
+38
+00:03:45.872 --> 00:03:48.709
+Important actions wait for a person's approval.
+
+39
+00:03:49.089 --> 00:03:53.399
+Long tasks save every step, so they continue smoothly after a restart.
+
+40
+00:03:53.779 --> 00:04:00.584
+Agents can start work when something unusual happens in your data, and they stay within set limits on steps and spending.
+
+41
+00:04:00.964 --> 00:04:09.753
+And when someone promises a referral or a call back, it gets an owner, a deadline and proof of completion, so every commitment is followed through.
+
+42
+00:04:10.833 --> 00:04:12.817
+Agents also improve over time.
+
+43
+00:04:13.197 --> 00:04:19.149
+A task the AI handled well can become a skill that runs on its own, quickly and at no model cost.
+
+44
+00:04:19.529 --> 00:04:24.116
+Staff can correct answers, and the app proposes better instructions for itself.
+
+45
+00:04:24.496 --> 00:04:29.488
+It remembers what matters to each person, and people can view and delete what's remembered.
+
+46
+00:04:29.868 --> 00:04:32.193
+A person approves each of these changes.
+
+47
+00:04:32.573 --> 00:04:41.981
+Quality is measured throughout: every app has tests, each new version is checked before release, and live answers are graded so your team sees trends early.
+
+48
+00:04:43.061 --> 00:04:46.176
+For larger solutions, agents can work as a team.
+
+49
+00:04:46.556 --> 00:04:53.980
+Each department can have its own agent, and the server decides which agent may ask which for what, and how far each one may go.
+
+50
+00:04:54.360 --> 00:04:58.691
+Leaders see all the agents in one view and can pause any of them with one click.
+
+51
+00:04:59.071 --> 00:05:05.833
+Agents can also work with partners' agents through the open A2A standard. This capability is in preview.
+
+52
+00:05:06.913 --> 00:05:10.071
+AI App Server also supports richer experiences.
+
+53
+00:05:10.451 --> 00:05:16.701
+People can talk with your apps by voice, in real time, or show them something through a camera or a shared screen.
+
+54
+00:05:17.081 --> 00:05:21.988
+The AI can create pages, like a plan or a report, that your team edits together.
+
+55
+00:05:22.368 --> 00:05:27.275
+Each app can speak in your brand's voice, and each person can choose the style that suits them.
+
+56
+00:05:28.355 --> 00:05:29.912
+Running it is straightforward.
+
+57
+00:05:30.292 --> 00:05:34.196
+You manage everything from your browser, and every change can be undone.
+
+58
+00:05:34.576 --> 00:05:39.099
+You see what AI costs by person and team, and set budgets to match your plans.
+
+59
+00:05:39.479 --> 00:05:44.193
+New versions roll out gradually and step back automatically if results dip.
+
+60
+00:05:44.573 --> 00:05:49.864
+Apps scale with demand, servers form clusters, and many offices can run as one fleet.
+
+61
+00:05:50.244 --> 00:05:55.705
+Sensitive data stays on your own machines, while routine work can use the cloud at busy times.
+
+62
+00:05:56.785 --> 00:05:59.708
+It also fits into the systems you already use.
+
+63
+00:06:00.088 --> 00:06:09.091
+Your apps can become tools for AI assistants like Claude or Copilot through MCP, and your agents can use MCP tools in return.
+
+64
+00:06:09.471 --> 00:06:14.911
+It speaks the OpenAI API, Redis and Kafka, so existing code keeps working.
+
+65
+00:06:15.291 --> 00:06:19.920
+Secrets stay in your vault, and records flow into your security and monitoring tools.
+
+66
+00:06:21.000 --> 00:06:28.061
+Security is built into the server, so every app shares the same protections, and your security team reviews them once.
+
+67
+00:06:28.441 --> 00:06:31.385
+People sign in with their existing company accounts.
+
+68
+00:06:31.765 --> 00:06:35.456
+All data is encrypted, and each customer can have its own key.
+
+69
+00:06:35.836 --> 00:06:42.364
+Personal data is protected before it reaches a model, and every action is recorded in a tamper-evident log.
+
+70
+00:06:42.744 --> 00:06:48.355
+We also tested these controls with eight common attacks on an agent-run business application.
+
+71
+00:06:48.735 --> 00:06:51.828
+AI App Server blocked all eight with its built-in controls.
+
+72
+00:06:52.908 --> 00:07:00.673
+For compliance, AI App Server helps you meet ISO/IEC 42001, the international standard for managing AI.
+
+73
+00:07:01.053 --> 00:07:04.531
+Each app records its owner and its risks before it goes live.
+
+74
+00:07:04.911 --> 00:07:07.705
+People affected by an app can report a concern.
+
+75
+00:07:08.085 --> 00:07:11.712
+One command produces a signed evidence pack for your auditor.
+
+76
+00:07:12.092 --> 00:07:15.889
+Content the AI creates carries a verifiable made-with-AI mark.
+
+77
+00:07:16.269 --> 00:07:19.875
+And the server can check that your rules are consistent with each other.
+
+78
+00:07:20.955 --> 00:07:30.939
+For performance, one server handled ninety-four answers a second in our load tests, with zero errors, which leaves plenty of headroom for your AI providers' limits.
+
+79
+00:07:31.319 --> 00:07:33.537
+The download is about twenty megabytes.
+
+80
+00:07:33.917 --> 00:07:38.568
+And in a cluster, when we stopped a server in the middle of a test, all data was kept.
+
+81
+00:07:39.648 --> 00:07:44.555
+The best way to understand AI App Server is to try it, and that's what blueprints are for.
+
+82
+00:07:44.935 --> 00:07:49.521
+A blueprint is a ready-made AI app that you can run in minutes and then adapt.
+
+83
+00:07:49.901 --> 00:07:59.331
+There are ten, covering the solutions businesses ask for most: chat over your documents, customer support, reading invoices, summaries, meeting notes and more.
+
+84
+00:08:00.081 --> 00:08:04.241
+Three commands give you a working app, even on a laptop with a local model.
+
+85
+00:08:04.621 --> 00:08:07.714
+Ask a question, and the answer comes back with its source.
+
+86
+00:08:08.794 --> 00:08:11.525
+There are also complete examples of a whole business.
+
+87
+00:08:11.905 --> 00:08:15.638
+Nine Oaks is a fictional family practice with seven offices.
+
+88
+00:08:16.018 --> 00:08:21.266
+Its AI front desk books patients in English or Spanish, by message, text or phone.
+
+89
+00:08:21.646 --> 00:08:29.497
+In a simulated week, it booked the clinician each patient agreed to sixteen times out of eighteen, and asked again the other two times.
+
+90
+00:08:29.877 --> 00:08:37.450
+Every warning sign reached a nurse, and every claim was billed correctly. Prime Health shows a company run by a team of agents.
+
+91
+00:08:38.530 --> 00:08:45.058
+That's AI App Server: one server for the many jobs behind an AI solution, running on your own infrastructure.
+
+92
+00:08:45.438 --> 00:08:46.569
+It's free to use.
+
+93
+00:08:46.949 --> 00:08:55.909
+Start with the ten-minute quickstart at github.com/Sandaal/ai-app-server, choose a blueprint, and see it working for yourself.
+
+94
+00:08:56.289 --> 00:09:02.198
+The full feature list is there too, and the other videos on this channel explore each area in more depth.

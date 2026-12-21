@@ -46,7 +46,7 @@ hide:
 
 Nobody can say exactly how AI will reshape the way companies work. One shape is emerging: **departments run by AI agents**, working with each other and with partners' agents, while **people decide the exceptions**.
 
-**Prime Health** is that company, running on AI App Server. Its architecture is tested end to end, measured against the usual stack on Azure, and deployed with one command.
+**Prime Health** is that company, running on AI App Server. Its architecture is tested end to end, measured against a typical stack on Azure, and deployed with one command.
 
 <div class="xhero">
 <div>
@@ -95,7 +95,7 @@ Click a moment to watch it in the film.
 
 ## Proven: the benchmark
 
-The same company was built twice, on AI App Server and on the usual stack (FastAPI, LangGraph, Kafka, Redis, OPA, LiteLLM, plus 319 lines of safety code), and measured on the same Azure VM. [Method and raw data](build/mesh-benchmark.md).
+The same company was built twice, on AI App Server and on a typical stack (FastAPI, LangGraph, Kafka, Redis, OPA, LiteLLM, plus 319 lines of safety code), and measured on the same Azure VM. [Method and raw data](build/mesh-benchmark.md).
 
 <div class="cards">
 <div class="card"><span class="big">1 vs 14</span>services to run</div>
@@ -130,7 +130,7 @@ Each attack plays an agent that was fooled. Choose one.
 
 <script>
 (() => {
-  const CHAPTERS = [[0.9, "Introduction"], [22.6, "Three waves"], [54.6, "The board's questions"], [78.2, "Meet Prime Health"], [116.8, "A day at Prime Health"], [163.6, "Real output"], [182.8, "Control is configuration"], [215.8, "Attack Prime Health"], [246.8, "Mission control"], [268.2, "Beyond your walls"], [294.0, "Proven: the benchmark"], [310.0, "Proven: operations"], [326.9, "Proven: throughput at equal durability"], [348.3, "Proven: safety"], [362.1, "Production grade"], [392.0, "Live on Azure"], [401.4, "For the CEO"], [429.2, "For the CTO"], [464.8, "The future of your AI initiative"], [485.8, "See it, run it, measure it"]];
+  const CHAPTERS = [[0.9, "Introduction"], [22.6, "Three waves"], [54.6, "The board's questions"], [76.0, "Meet Prime Health"], [114.6, "A day at Prime Health"], [161.3, "Real output"], [180.5, "Control is configuration"], [213.5, "Attack Prime Health"], [243.6, "Mission control"], [265.0, "Beyond your walls"], [290.8, "Proven: the benchmark"], [306.5, "Proven: operations"], [323.4, "Proven: throughput at equal durability"], [344.9, "Proven: safety"], [358.0, "Production grade"], [387.9, "Live on Azure"], [397.3, "For the CEO"], [425.1, "For the CTO"], [460.7, "The future of your AI initiative"], [480.8, "See it, run it, measure it"]];
   const film = document.getElementById("film");
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const list = document.getElementById("chapters");
@@ -165,7 +165,7 @@ Each attack plays an agent that was fooled. Choose one.
   const draw = d => {
     const x = DATA[d];
     document.getElementById("bars").innerHTML = CLIENTS.map((c, i) => `<div class="row"><div>${c} client${c > 1 ? "s" : ""}</div><div>
-      <div class="bar" style="width:${x.stack[i] / MAX * 80}%;background:var(--a)"><span>${x.stack[i]} usual stack</span></div>
+      <div class="bar" style="width:${x.stack[i] / MAX * 80}%;background:var(--a)"><span>${x.stack[i]} typical stack</span></div>
       <div class="bar" style="width:${x.us[i] / MAX * 80}%;background:var(--g)"><span>${x.us[i]} AI App Server</span></div></div></div>`).join("");
     document.getElementById("durnote").textContent = x.note;
   };
@@ -188,9 +188,9 @@ Each attack plays an agent that was fooled. Choose one.
     [...al.children].forEach((b, j) => b.classList.toggle("on", j === i));
     const [name, tried, stack, us] = ATTACKS[i];
     ad.innerHTML = `<b>${name}</b><p>The fooled agent tries: ${tried}</p>
-      <div class="verdict bad"><b>Usual stack, out of the box</b>${stack}</div>
+      <div class="verdict bad"><b>Typical stack, before safety code</b>${stack}</div>
       <div class="verdict good"><b>AI App Server</b>${us}</div>
-      <p class="fine">The usual stack stops it too, once you write and maintain the 319 lines of safety code yourself.</p>`;
+      <p class="fine">With 319 lines of safety code added, the typical stack stops it too.</p>`;
   };
   ATTACKS.forEach((a, i) => { const b = document.createElement("button"); b.textContent = a[0]; b.onclick = () => show(i); al.appendChild(b); });
   show(0);

@@ -6,11 +6,24 @@ title: Walkthrough videos
 
 All of these films are also on the official [AI App Server YouTube channel](https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ). Subscribe there to hear about new ones.
 
+New to AI App Server? Start with the [10-minute overview](#what-is-ai-app-server).
+
 For executives: [The AI-run company](executive.md), a 9-minute briefing on Prime Health as the organization of the future, with chapters, CEO and CTO tracks and the benchmark.
 
 Nine short walkthroughs: one for each part of the feature tour, one on AI governance, and one on what's new in v4.5. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM; in part 7, a real server with a stand-in model and judge, so the run is repeatable; in part 8, screens of a real v4.3 server with example apps, people and a stand-in model; in part 9, the example apps run live on Azure OpenAI (gpt-5.4-mini), with excerpts of the real output.
 
 The voice-over is computer-generated (offline text-to-speech). Features marked preview are built and tested on emulated hardware, and the videos say so; see [Project status](status.md).
+
+## New here? What is AI App Server? (10:06) { #what-is-ai-app-server }
+
+Start here. What AI App Server is and why it's useful for building AI solutions: the cloud services it can take the place of, the features inside it, how security, compliance and performance are tested, and the ready-made blueprints you can try on your own machine. Every feature is listed in [Features.md](https://github.com/Sandaal/ai-app-server/blob/main/Features.md).
+
+<video controls preload="none" width="100%" poster="../assets/videos/what-is-ai-app-server-thumbnail.png">
+  <source src="../assets/videos/what-is-ai-app-server.mp4" type="video/mp4">
+  <track kind="captions" src="../assets/videos/what-is-ai-app-server.vtt" srclang="en" label="English">
+</video>
+
+[Download MP4](assets/videos/what-is-ai-app-server.mp4) · [Captions (SRT)](assets/videos/what-is-ai-app-server.srt)
 
 ## 1. Architecture (5:13) { #1-architecture-511 }
 
@@ -79,13 +92,13 @@ Then a CPAP order, attacks by fooled agents, a recall with the kill switch, a sh
 
 [Download MP4](assets/videos/5-agent-mesh.mp4) · [Captions (SRT)](assets/videos/5-agent-mesh.srt)
 
-## 6. Benchmark (4:03) { #6-benchmark-403 }
+## 6. Benchmark (4:05) { #6-benchmark-403 }
 
 The same company built twice, on AI App Server and on FastAPI, LangGraph, Kafka, Redis, OPA and LiteLLM, and measured on the same Azure VM:
-- 14 services against 1, and the safety code the stack needs;
-- the eight attacks, out of the box and with that code;
+- 14 services against 1, and the safety code the stack adds;
+- the eight attacks, before and after that code;
 - throughput at equal durability;
-- the limits of the results.
+- how to read the results.
 
 The numbers are on the [Agent mesh benchmark](build/mesh-benchmark.md) page.
 

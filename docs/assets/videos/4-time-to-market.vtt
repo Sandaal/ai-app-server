@@ -1,150 +1,149 @@
 WEBVTT
 
 1
-00:00:00.900 --> 00:00:03.780
-Most AI projects start from an empty repository.
-
-2
-00:00:04.160 --> 00:00:06.784
+00:00:00.900 --> 00:00:03.524
 With AI App Server, you start from a working app.
 
+2
+00:00:03.904 --> 00:00:05.419
+Then you shape it to your needs.
+
 3
-00:00:07.164 --> 00:00:14.417
+00:00:05.799 --> 00:00:13.052
 In this video: the ten built-in apps, the three commands that deploy one, and the tests that let you change it with confidence.
 
 4
-00:00:15.497 --> 00:00:17.097
+00:00:14.132 --> 00:00:15.732
 Here's what ships in the box.
 
 5
-00:00:18.177 --> 00:00:21.143
+00:00:16.812 --> 00:00:19.777
 There are ten blueprints, each a complete, tested app.
 
 6
-00:00:21.523 --> 00:00:29.672
+00:00:20.157 --> 00:00:28.307
 Knowledge chat answers from your documents, with citations. Customer support calls your tools, and asks a person before refunds.
 
 7
-00:00:30.052 --> 00:00:41.145
+00:00:28.687 --> 00:00:39.780
 Document extraction turns invoices and forms into JSON, with the page and quote for every field. Summarization and classification handle long documents and routing.
 
 8
-00:00:41.525 --> 00:00:52.619
+00:00:40.160 --> 00:00:51.253
 Meeting notes, content review with human approval, data insights over SQL and CSV, a code assistant, and a workflow agent with tools and MCP complete the set.
 
 9
-00:00:53.699 --> 00:00:54.787
+00:00:52.333 --> 00:00:53.421
 Let's build one.
 
 10
-00:00:55.167 --> 00:00:58.111
+00:00:53.801 --> 00:00:56.745
 aiapp new creates the app, and prints the next steps.
 
 11
-00:00:58.491 --> 00:01:09.477
+00:00:57.125 --> 00:01:08.112
 Inside: the config file, sample documents, tests, golden evaluations, and instructions that teach coding assistants such as GitHub Copilot how the SDK works.
 
 12
-00:01:09.857 --> 00:01:15.212
+00:01:08.492 --> 00:01:13.847
 Add your documents, deploy, and the app is live, with a chat page and a streaming API.
 
 13
-00:01:16.292 --> 00:01:21.049
+00:01:14.927 --> 00:01:19.684
 This is the built-in chat page, answering from the employee handbook, with its source.
 
 14
-00:01:21.429 --> 00:01:25.632
+00:01:20.064 --> 00:01:24.267
 It ran on a local model on a CPU, so no data left the machine.
 
 15
-00:01:26.712 --> 00:01:28.696
+00:01:25.347 --> 00:01:27.331
 Customizing is mostly settings.
 
 16
-00:01:29.076 --> 00:01:33.343
+00:01:27.711 --> 00:01:31.977
 This workflow agent's instructions are plain text in its config file.
 
 17
-00:01:33.723 --> 00:01:38.096
+00:01:32.357 --> 00:01:36.731
 Its step limit, and the tools that wait for a person's approval, are settings too.
 
 18
-00:01:38.476 --> 00:01:41.825
+00:01:37.111 --> 00:01:40.460
 And tools from MCP servers plug in with one line.
 
 19
-00:01:42.905 --> 00:01:48.815
+00:01:41.540 --> 00:01:47.449
 When you need code, add a handler in Python or JavaScript, for just that route, job or event.
 
 20
-00:01:49.195 --> 00:01:52.736
+00:01:47.829 --> 00:01:51.371
 The server starts, watches and restarts the workers that run it.
 
 21
-00:01:53.816 --> 00:01:55.523
+00:01:52.451 --> 00:01:54.157
 Every blueprint ships with tests.
 
 22
-00:01:55.903 --> 00:02:02.900
+00:01:54.537 --> 00:02:01.535
 aiapp test starts a throwaway server and replaces the models with scripts, so tests are fast, free and repeatable.
 
 23
-00:02:03.280 --> 00:02:08.443
+00:02:01.915 --> 00:02:07.077
 Everything else is real: routes, workers, storage, search, jobs and guardrails.
 
 24
-00:02:08.823 --> 00:02:17.164
+00:02:07.457 --> 00:02:15.799
 aiapp eval runs golden questions against your real models, checking content, citations, latency, and a model's judgement.
 
 25
-00:02:17.544 --> 00:02:21.512
+00:02:16.179 --> 00:02:20.147
 Put both in CI, and you catch regressions before your users do.
 
 26
-00:02:22.592 --> 00:02:27.477
+00:02:21.227 --> 00:02:26.112
 Every deploy is a new, immutable version, and switches over with zero downtime.
 
 27
-00:02:27.857 --> 00:02:29.649
+00:02:26.492 --> 00:02:28.284
 Here, version two goes live.
 
 28
-00:02:30.029 --> 00:02:31.864
+00:02:28.664 --> 00:02:30.499
 aiapp versions lists them all.
 
 29
-00:02:32.244 --> 00:02:34.911
+00:02:30.879 --> 00:02:33.545
 And if something's wrong, rollback is one command.
 
 30
-00:02:35.991 --> 00:02:37.655
+00:02:34.625 --> 00:02:36.289
 And it runs where your data is.
 
 31
-00:02:38.035 --> 00:02:45.843
+00:02:36.669 --> 00:02:44.477
 There are installers for Windows, macOS and Linux, a Docker image, a Helm chart for Kubernetes, and templates for Azure.
 
 32
-00:02:46.223 --> 00:02:53.945
+00:02:44.857 --> 00:02:52.580
 The VS Code extension creates apps from blueprints, runs tests, deploys and rolls back, and checks your config as you type.
 
 33
-00:02:54.325 --> 00:02:59.381
+00:02:52.960 --> 00:02:58.016
 And once it's live, Admin changes its settings in a browser, with one click to undo.
 
 34
-00:02:59.761 --> 00:03:03.580
-From idea to production in minutes, on infrastructure you control.
+00:02:58.396 --> 00:03:02.428
+From idea to a working app in minutes, on infrastructure you control.
 
 35
-00:03:04.660 --> 00:03:09.673
+00:03:03.508 --> 00:03:08.521
 Next in this series: the agent mesh: a company run by agents, under your rules.
 
 36
-00:03:10.053 --> 00:03:17.008
+00:03:08.901 --> 00:03:15.856
 AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
 
 37
-00:03:17.388 --> 00:03:23.916
+00:03:16.236 --> 00:03:22.764
 Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
-
