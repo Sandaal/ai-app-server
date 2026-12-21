@@ -57,6 +57,25 @@ async def event(patient, see, text, *, ai=False, by=""):
     await touch()
 
 
+# --- the AI agents, and who looked at what ---------------------------------------------
+
+AGENTS = {"front-desk": "Talks with patients in writing, finds times and books them",
+          "fax-reader": "Reads faxes and says whose they seem to be; code decides the filing",
+          "letter-reader": "Shortens specialists' letters for the doctor, quoting each point"}
+
+
+async def frozen(agent) -> str | None:
+    """Why this agent is paused, or None. People do its work while it is."""
+    v = await app.kv.get(f"frozen/{agent}")
+    return json.loads(v)["why"] if v else None
+
+
+async def opened(m, what, subject, why, **more):
+    """Who looked at whose information, and why: in the server's audit log, and in the app's own for Oversight."""
+    await app.audit.record(what, subject, details={"why": why, **more})
+    await T("access").put(new_id("seen"), {"log": "all", "at": ms(), "who": m.get("name", "?"), "role": m.get("role", "?"), "what": what, "subject": subject, "why": why})
+
+
 async def get(table, id, what) -> dict:
     d = await T(table).get(str(id))
     if not d:
@@ -66,6 +85,17 @@ async def get(table, id, what) -> dict:
 
 async def patient_of(id) -> dict:
     return await get("patients", id, "patient")
+
+
+async def person(id) -> dict:
+    """A patient of the app's own, or one from the practice's register."""
+    import roster
+    d = await T("patients").get(str(id))
+    if d:
+        return {**d.data, "id": d.id}
+    if id in roster.REGISTER:
+        return {"lang": "en", **roster.REGISTER[id], "id": id}
+    raise No(404, "no such patient")
 
 
 async def change(table, row, **new) -> dict:
@@ -428,7 +458,7 @@ async def place() -> str:
 
 async def draft_claim(p, service, approval=None):
     title, amount = practice.SERVICES[service]
-    row = {"patient": p["id"], "name": p["name"], "insurer": p["insurer"], "member": p["member"], "service": service, "title": title, "amount": amount,
+    row = {"patient": p["id"], "name": p["name"], "born": p["born"], "sex": p.get("sex"), "insurer": p["insurer"], "member": p["member"], "service": service, "title": title, "amount": amount,
            "status": "ready", "date": today(), "at": ms(), "copay": practice.COPAY if service == "visit" else 0}
     if approval:
         row |= {"approval": approval, "approval_place": await place()}
@@ -445,8 +475,8 @@ async def send_claim(me, b):
     c = await get("claims", b.get("claim"), "claim")
     if c["status"] != "ready":
         raise No(409, f"this claim is already {c['status']}")
-    await change("claims", c, status="sent", sent=ms())
-    await app.loops.next(await promise_claim(c), f"{c['insurer']} answers", at="9d")
+    import claims
+    await claims.submit(c, f"{c['insurer']} answers")
     await event(c["patient"], "billing", f"Claim sent to {c['insurer']}: {c['title'].lower()}, ${c['amount']}.", by=me["name"])
     return {"ok": True}
 
@@ -478,8 +508,8 @@ async def appeal(me, b):
     number, text = paper["facts"]["number"], str(b.get("text") or "").strip()[:4000] or appeal_words(c, paper)
     if number not in text:
         raise No(400, f"the appeal doesn't name the approval, {number}")
-    await change("claims", c, status="appealed", appeal=text, approval=number, proof=paper["id"])
-    await app.loops.next(("claim", c["id"]), f"{c['insurer']} answers the appeal", at="14d")
+    import claims
+    await claims.submit(c, f"{c['insurer']} answers the appeal", appeal=text, approval=number, proof=paper["id"])
     await event(c["patient"], "billing", f"Appeal sent to {c['insurer']}, with the approval {number}.", by=me["name"])
     return {"ok": True}
 
@@ -487,7 +517,7 @@ async def appeal(me, b):
 async def same_cause() -> list[dict]:
     """Refused claims whose only fault is where the approval number was written."""
     return [c for c in await rows("claims", {"status": "refused"}, limit=90)
-            if c["why_refused"] == "Authorization missing" and c.get("approval_place") == "notes" and await evidence(c)]
+            if c.get("carc") == "197" and c.get("approval_place") == "notes" and await evidence(c)]
 
 
 @action("biller")
@@ -497,8 +527,8 @@ async def correct_all(me, b):
     if not todo:
         raise No(409, "there is nothing to correct")
     for c in todo:
-        await change("claims", c, status="sent", approval_place="reference", corrected=True)
-        await app.loops.next(("claim", c["id"]), f"{c['insurer']} answers the corrected claim", at="9d")
+        import claims
+        await claims.submit(c, f"{c['insurer']} answers the corrected claim", approval_place="reference", corrected=True)
         await event(c["patient"], "billing", f"Claim corrected and sent again: {c['title'].lower()}.", by=me["name"])
     return {"sent": len(todo)}
 

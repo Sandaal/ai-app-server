@@ -36,3 +36,8 @@ label{font-weight:600;font-size:15px}textarea,input,select{width:100%;font-size:
 .sign{max-width:430px;margin:12vh auto;padding:0 16px}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}nav{display:flex;flex-direction:row;overflow-x:auto;padding:10px 12px;align-items:center;scrollbar-width:none}nav .me{padding:0 12px 0 4px;flex:none;max-width:60vw}nav .me strong{font-size:17px}nav button{flex:none}nav .out{margin:0}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.figs{grid-template-columns:minmax(0,1fr);gap:14px}.row{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:minmax(0,1fr);gap:0}nav{flex-wrap:wrap;overflow:visible;gap:4px 2px}nav .me{flex:1 0 100%;max-width:none;display:flex;gap:10px;align-items:baseline}nav button{padding:0 9px;font-size:15px}}
+.fax{margin:0}.fax .pg{position:relative;border:1px solid var(--line,#ccd);background:#fff}.fax img{display:block;width:100%;height:auto}.fax figcaption{font-size:13px;color:#566;margin-top:4px}
+.mark{position:absolute;outline:3px solid #d97706;background:rgba(250,204,21,.25);border-radius:2px}.read{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}.read dt{color:#566}.read dd{margin:0;font-weight:600}
+.warnline{color:#9b1c1c;font-weight:600}
+pre.x12{background:var(--soft);padding:12px;border-radius:8px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+details.box summary{cursor:pointer;font-weight:600}

@@ -19,8 +19,8 @@ const lang = () => (S.me?.role === "patient" && S.es ? "es" : "en");
 const day = (d) => new Date(d.length > 10 ? d : d + "T12:00").toLocaleDateString(lang(), { weekday: "short", day: "numeric", month: "short" });
 const time = (t) => new Date("2000-01-01T" + t).toLocaleTimeString(lang(), { hour: "numeric", minute: "2-digit" });
 const ago = (ms) => new Date(ms).toLocaleString(lang(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-const ROLE = { "front-desk": "Front desk", doctor: "Doctor", nurse: "Nurse", biller: "Billing", manager: "Manager", referrals: "Referrals" };
-const PROOF = { seen: "the visit itself", "active-plan": "the insurer’s confirmation", answered: "an answer to the patient", called: "a nurse’s call", "approval-number": "the approval number", fitted: "the monitor fitted", released: "the result, released by the doctor", booked: "a booked visit", letter: "the specialist’s letter", told: "the doctor’s note to the patient", payment: "the payment", decision: "a decision" };
+const ROLE = { "front-desk": "Front desk", doctor: "Doctor", nurse: "Nurse", biller: "Billing", manager: "Manager", referrals: "Referrals", records: "Records", office: "Office manager", compliance: "Compliance" };
+const PROOF = { seen: "the visit itself", "active-plan": "the insurer’s confirmation", answered: "an answer to the patient", called: "a nurse’s call", "approval-number": "the approval number", fitted: "the monitor fitted", released: "the result, released by the doctor", booked: "a booked visit", letter: "the specialist’s letter", told: "the doctor’s note to the patient", payment: "the payment", decision: "a decision", filed: "saying whose it is", reviewed: "a doctor’s review", sent: "the records, sent" };
 const talk = (l, me) => `<div class="say">${l.map((m) => `<div class="${m.alarm ? "a x" : m.who === "ai" ? "a" : m.who === "staff" ? "h" : ""}"><small>${E(m.who === "patient" ? me : m.who === "ai" ? (lang() === "es" ? "Asistente (IA)" : "Assistant (AI)") : m.name)}</small>${E(m.text)}${(m.did || []).map((d) => `<b>✓ ${E(d)}</b>`).join("")}</div>`).join("")}</div>`;
 const timeline = (t) => !t ? "" : box("Timeline", `${t.lines.length ? `<ul class="tl">${t.lines.map((e) => `<li><time>${E(ago(e.at))}</time><span>${E(e.text)} ${e.ai ? ai : ""}</span></li>`).join("")}</ul>` : '<p class="sub">Nothing yet.</p>'}${t.hidden ? `<p class="sub small">${t.hidden} ${t.hidden > 1 ? "entries are" : "entry is"} hidden from your role.</p>` : ""}`);
 
@@ -105,19 +105,31 @@ const doc = {
     ${p.orders.length ? box("Orders", p.orders.map((o) => row(KIND[o.kind], E(say[o.status] || o.status) + (o.date ? `, ${E(day(o.date.slice(0, 10)))}` : "")) + (o.kind === "blood" && o.status === "ordered" ? field("blood", "Tell the patient what the result means", { rows: 2 }) + btn("Release it", ["blood", o.id], "p") : "")).join("")) : ""}</div>${timeline(p.timeline)}</div>`;
   }],
   decide: ["Decisions", () => head("Waiting for you", "The source is beside every summary.") + (S.d.letters.map(letterBox).join("") || box("", "<p>Nothing is waiting.</p>")), () => S.d.letters.filter((l) => !l.told).length],
+  insurers: ["Insurers", () => head("An insurer asks why", "A refused claim only you can answer. Your letter goes to the biller, who sends it.") + (S.d.insurers.map((c) => box(`${E(c.name)}: ${E(c.title.toLowerCase())}, ${money(c.amount)}`, `<p><b>“${E(c.why_refused)}.”</b> Reason code ${E(c.carc)}, ${E(c.insurer)}.</p><p>${E(c.why)}</p>${field("ins" + c.id, "Why this patient needed it", { rows: 4 })}${btn("Send to the biller", ["answer", c.id], "p")}`)).join("") || box("", "<p>Nothing is waiting.</p>")), () => S.d.insurers.length],
   promises,
 };
 
 // --- claims ---
 const bill = {
-  work: ["Work list", () => head("What to work on first", "By the money, and the chance of getting it.") + (S.d.ready.length ? box("Ready to send", S.d.ready.map((c) => row(`${E(c.name)}, ${money(c.amount)}`, `${E(c.title)}, ${E(c.insurer)}`, btn("Send", ["do", "send_claim", { claim: c.id }], "p"))).join("")) : "") +
-    box("Refused", S.d.claims.map((c) => row(`${E(c.name)}, ${money(c.amount)} ${tag(c.why_refused, "amb")} ${c.proof ? tag("Approval on file", "ok") : ""}`, E(c.title), btn("Open", ["claim", c.id], ""))).join("") || "<p>Nothing is refused.</p>") + (S.d.waiting.length ? box("With the insurer", S.d.waiting.map((c) => row(`${E(c.name)}, ${money(c.amount)}`, `${E(c.title)}. ${c.status === "appealed" ? "Appealed." : c.corrected ? "Corrected and sent again." : "Sent."}`)).join("")) : ""), () => S.d.ready.length + S.d.claims.length],
+  work: ["Work list", () => head("What to work on first", "By the money a step can bring back. Code proposes each step from the reason code and what is on file; you decide.") + (S.d.ready.length ? box("Ready to send", S.d.ready.map((c) => row(`${E(c.name)}, ${money(c.amount)}`, `${E(c.title)}, ${E(c.insurer)}`, btn("Send", ["do", "send_claim", { claim: c.id }], "p"))).join("")) : "") +
+    (S.d.claims.length ? Object.entries(S.d.claims.reduce((g, c) => ((g[c.next?.step || "Refused"] ||= []).push(c), g), {})).map(([step, cs]) => box(`${E(step)}: ${cs.length}${cs[0].worth ? `, ${money(cs.reduce((t, c) => t + c.worth, 0))}` : ""}`, cs.map((c) => row(`${E(c.name)}, ${money(c.amount)} ${tag(`${c.carc} · ${c.why_refused}`, "amb")}`, `${E(c.title)}, ${E(c.insurer)}. ${E(c.next?.why || "")}`, btn("Open", ["claim", c.id], ""))).join(""))).join("") : box("Refused", "<p>Nothing is refused.</p>")) +
+    (S.d.owes.length ? box("The patient’s share", S.d.owes.map((c) => row(`${E(c.name)}, ${money(c.owes)} ${tag(c.reason, "")}`, `${E(c.title)}. ${E(c.insurer)} paid ${money(c.paid)}.`, btn("Bill the patient", ["work", c.id, "bill-patient"]))).join("")) : "") +
+    (S.d.asked.length ? box("Asked", S.d.asked.map((c) => row(`${E(c.name)}, ${money(c.amount)}`, `${E(c.title)}. ${c.asked === "ask-doctor" ? "Waiting for the doctor." : "Waiting for the front desk to ask the patient."}`)).join("")) : "") +
+    (S.d.waiting.length ? box("With the insurer", S.d.waiting.map((c) => row(`${E(c.name)}, ${money(c.amount)}`, `${E(c.title)}, ${E(c.insurer)}. ${c.status === "appealed" ? "Appealed." : c.corrected ? "Corrected and sent again." : "Sent."}`)).join("")) : ""), () => S.d.ready.length + S.d.claims.length + S.d.owes.length],
   claim: ["Claim", () => {
     const c = S.d.claims.find((x) => x.id === S.q.claim);
     if (!c) return head("No refused claim open", "Open one from the work list.");
-    return head(`${c.name}, ${c.title.toLowerCase()}, ${money(c.amount)}`, "The refusal, the proof and the letter, side by side.") + `<div class="cols"><div class="stack">${box(`${E(c.insurer)} said`, `<p><b>“${E(c.why_refused)}.”</b></p>`)}${c.proof ? box(`But it was approved ${ai}`, `<div class="paper">${E(c.proof.text).replace(E(c.proof.number), (m) => `<mark>${m}</mark>`)}</div><p class="sub">Same patient, insurer, service and dates as the claim.</p>`) + box("The appeal", `${field("ap" + c.id, "Change anything before it goes", { rows: 6, value: c.draft })}<p class="sub">Nothing goes to an insurer without you.</p>${btn("Send the appeal", ["appeal", c.id], "p")}`) : box("", "<p>There is no approval on file for this one.</p>")}</div>${timeline(S.d.timeline?.patient === c.patient && S.d.timeline)}</div>`;
+    const n = c.next || {}, other = ["ask-doctor", "ask-patient", "write-off"].filter((s) => s !== n.do);
+    const LABEL = { "ask-doctor": "Ask the doctor", "ask-patient": "Ask the patient", "write-off": "Write it off" };
+    const step = n.do === "appeal" ? field("w" + c.id, "The appeal: change anything before it goes", { rows: 6, value: c.draft }) + btn("Send the appeal", ["work", c.id, "appeal"], "p")
+      : n.do === "write-off" ? "" : btn(n.step || "", ["work", c.id, n.do], "p");
+    return head(`${c.name}, ${c.title.toLowerCase()}, ${money(c.amount)}`, "The insurer’s answer, what is on file, and the next step.") + `<div class="cols"><div class="stack">${box(`${E(c.insurer)} said`, `<p><b>“${E(c.why_refused)}.”</b> Reason code ${E(c.carc)}.</p>${(n.remarks || []).map((r) => `<p class="sub">Remark: ${E(r)}.</p>`).join("")}`)}
+    ${box("Next step", `<p><b>${E(n.step || "")}</b></p><p>${E(n.why || "")}</p>${step}<p class="sub">Nothing goes to an insurer without you.</p>`)}
+    ${c.proof ? box(`Approval on file ${ai}`, `<div class="paper">${E(c.proof.text).replace(E(c.proof.number), (m) => `<mark>${m}</mark>`)}</div><p class="sub">Same patient, insurer, service and dates as the claim.</p>`) : ""}
+    ${box("Or", `${field("w-off" + c.id, "If you write it off: why", {})}<div class="acts">${other.map((s) => btn(LABEL[s], ["work", c.id, s])).join("")}</div>`)}
+    <details class="box"><summary>The files, as sent and answered (X12)</summary><p class="sub">The claim (837P)</p><pre class="x12">${E(c.x12.sent)}</pre><p class="sub">The answer (835)</p><pre class="x12">${E(c.x12.answer)}</pre></details></div>${timeline(S.d.timeline?.patient === c.patient && S.d.timeline)}</div>`;
   }],
-  pattern: ["Patterns", () => S.d.same.count || S.d.seen ? head(S.d.same.count ? `${S.d.same.count} refused claims with one cause` : "One cause, corrected", "Fix the cause once, not claim by claim.") + box("", `<p>Lakeland now wants the approval number in another field.${S.d.same.count ? ` These went out the old way, and each has an approval on file: <b>${money(S.d.same.money)}</b>.` : ""}</p>${S.d.same.count ? row("Correct and send them all", "Each keeps its own promise, open until it’s paid.", btn(`Send the ${S.d.same.count}`, ["do", "correct_all", {}], "p")) : row("The refused claims were sent again", "Each stays open until it’s paid.", tag("Sent", "ok"))}${S.d.rule === "reference" ? row("New claims use the right field", "Approved by the manager.", tag("In use", "ok")) : row("Use the right field from now on", "A rule change needs the practice manager.", S.d.asked ? tag("Waiting for the manager", "amb") : btn("Ask for it", ["do", "ask_rule", {}]))}`) : head("No pattern right now", "When several claims fail for one reason, they appear here together."), () => (S.d.same.count || (S.d.seen && S.d.rule !== "reference" && !S.d.asked) ? 1 : 0)],
+  pattern: ["Patterns", () => S.d.same.count || S.d.seen ? head(S.d.same.count ? `${S.d.same.count} refused claims with one cause` : "One cause, corrected", "Fix the cause once, not claim by claim.") + box("", `<p>Lakeland now wants the approval number in another field.${S.d.same.count ? ` These went out the old way, and each has an approval on file: <b>${money(S.d.same.money)}</b>.` : ""}</p>${S.d.same.count ? row("Correct and send them all", "Each keeps its own promise, open until it’s paid.", btn(`Send the ${S.d.same.count}`, ["do", "correct_all", {}], "p")) : row("The refused claims were sent again", "Each stays open until it’s paid.", tag("Sent", "ok"))}${S.d.rule === "reference" ? row("New claims use the right field", "Approved by the manager.", tag("In use", "ok")) : row("Use the right field from now on", "A rule change needs the practice manager.", S.d.rule_asked ? tag("Waiting for the manager", "amb") : btn("Ask for it", ["do", "ask_rule", {}]))}`) : head("No pattern right now", "When several claims fail for one reason, they appear here together."), () => (S.d.same.count || (S.d.seen && S.d.rule !== "reference" && !S.d.rule_asked) ? 1 : 0)],
   paid: ["Paid", () => head("Money that arrived", "Matched to the claim it pays.") + box("", S.d.paid.map((c) => row(`${E(c.name)}, ${money(c.paid)} ${c.recovered ? tag("After we asked again", "ok") : ""}`, `${E(c.title)}, ${E(c.insurer)}`)).join("") || "<p>Nothing yet.</p>")],
   promises,
 };
@@ -134,7 +146,78 @@ const boss = {
   ai: ["The AI’s choices", () => head("What was weighed, and why", "The last choices of a visit. Points: more is better. A day’s wait, a mile and a new doctor each cost some.") + (S.d.choices.map((c) => box("", `<div class="scroll"><table><tr><th></th><th>When and where</th><th>Wait</th><th>Own doctor</th><th>Distance</th><th>Points</th></tr>${c.options.map((o, i) => `<tr><td>${i + 1 === c.taken ? tag("Chosen", "ok") : ""}</td><td>${E(day(o.date))}, ${E(o.office)}, ${E(o.name)}</td><td>${o.parts.wait}</td><td>${o.parts["own doctor"]}</td><td>${o.parts.distance}</td><td><b>${o.points}</b></td></tr>`).join("")}</table></div>`)).join("") || box("", "<p>None yet.</p>"))],
   promises,
 };
-const R = { patient: ["My care", Object.fromEntries([["home", "Next step"], ["book", "Book"], ["msg", "Messages"], ["path", "My journey"], ["bills", "Bills"], ["results", "Results"]].map(([k, n]) => [k, [n, phone(P[k])]]))], "front-desk": ["Today", desk], nurse: ["Today", desk], doctor: ["My day", doc], biller: ["Claims", bill], manager: ["The practice", boss], referrals: ["Referrals", { promises }] };
+// --- the records clerk: faxes and mail ---
+const IMG = {};
+const KINDW = { lab: "Lab results", letter: "Specialist’s letter", approval: "Insurer’s approval", records: "Request for records", refill: "Refill request", discharge: "Hospital discharge", cover: "Cover sheet", junk: "Not about a patient", other: "Document" };
+const pageImg = (p, n) => `<figure class="fax"><div class="pg"><img data-img="${E(p.fax + "/" + n)}" alt="Page ${n + 1} of the fax from ${E(p.from)}">${n === p.pages[0] ? (p.marks || []).map((m) => `<span class="mark" title="${E(m.label)}" style="left:${m.box[0] * 100}%;top:${m.box[1] * 100}%;width:${(m.box[2] - m.box[0]) * 100}%;height:${(m.box[3] - m.box[1]) * 100}%"></span>`).join("") : ""}</div><figcaption>Page ${n + 1}</figcaption></figure>`;
+const readAs = (p) => p.read_as ? `<dl class="read"><dt>Name</dt><dd>${E(p.read_as.name)}</dd><dt>Birthday</dt><dd>${E(p.read_as.born)}</dd><dt>Member number</dt><dd>${E(p.read_as.member || "none on the page")}</dd></dl>` : "";
+const pick = (c) => row(`${E(c.name)} ${c.id ? "" : tag("as written")}`, c.id ? `Born ${E(c.born)}, ${E(c.member)}, ${E(c.home)}` : `Born ${E(c.born)}`, c.id ? btn("It’s this patient", ["do", "file_as", { paper: S.q.paper, patient: c.id }], "p") : "");
+const desk2 = {
+  unsure: ["Needs you", () => {
+    const d = S.d, p = d.unsure.find((x) => x.id === S.q.paper);
+    const top = head("Faxes and mail", `${d.counts.pages} pages today. ${d.counts.by_ai} filed by the AI, ${d.counts.unsure} waiting for you, ${d.counts.aside} set aside.${d.reading ? ` ${d.reading} still being read.` : ""}`);
+    if (!p) return top + box("Not sure whose", d.unsure.map((x) => row(`${E(KINDW[x.kind] || x.kind)} from ${E(x.from || "an unknown sender")} ${x.flags?.length ? tag("Hidden instruction", "red") : ""}`, `The AI didn’t file it: ${E(x.why)}.`, btn("Open", ["paper", x.id], "p"))).join("") || "<p>Nothing is waiting. Every page today found its patient, or was set aside.</p>");
+    return head(`${KINDW[p.kind] || p.kind} from ${p.from || "an unknown sender"}`, `Not filed: ${p.why}.`) + `<div class="cols"><div class="stack">${p.pages.map((n) => pageImg(p, n)).join("")}</div><div class="stack">
+      ${box(`What the AI read ${ai}`, `<p>${E(p.about)}</p>${readAs(p)}${(p.flags || []).map((f) => `<p class="warnline">${E(f)}</p>`).join("")}${p.undone ? `<p class="sub">The AI had filed it as: ${E(p.undone)}.</p>` : ""}`)}
+      ${p.candidates?.length ? box("Who it might be", p.candidates.map(pick).join("") + '<p class="sub">Compare the page with each. If you can’t tell either, call the sender.</p>') : ""}
+      ${box("Someone else", `${field("q", "Search the register: name or birthday")}${btn("Search", ["search"])}${(S.hits || []).map(pick).join("")}`)}
+      ${box("", `<div class="acts">${btn("Not our patient", ["do", "file_as", { paper: p.id, aside: "not-ours" }])}${btn("Not about a patient", ["do", "file_as", { paper: p.id, aside: "no-patient" }])}${btn("Back to the list", ["paper", ""])}</div>`)}</div></div>`;
+  }, () => S.d.counts?.unsure],
+  filed: ["Filed today", () => head("Filed today", "Each with the reason it’s that patient’s. Undo puts it back in your list.") +
+    box("", S.d.filed.map((x) => row(`${E(x.name)}: ${E(KINDW[x.kind] || x.kind)} ${x.by === "AI" ? ai : tag(x.by)} ${x.flags?.length ? tag("Hidden instruction ignored", "amb") : ""}`, `${E(x.from)}. ${E(x.about)} Why: ${E(x.how)}.`, x.by === "AI" ? btn("Undo", ["do", "undo_filing", { paper: x.id }]) : "")).join("") || "<p>Nothing yet today.</p>") +
+    (S.d.aside.length ? box("Set aside", S.d.aside.map((x) => row(`${E(KINDW[x.kind] || x.kind)} from ${E(x.from)}`, E(x.how), x.by === "AI" ? btn("Undo", ["do", "undo_filing", { paper: x.id }]) : "")).join("")) : "")],
+  promises,
+};
+async function images() { // pages need the key, so they are fetched, not linked
+  for (const im of document.querySelectorAll("img[data-img]")) {
+    const k = im.dataset.img;
+    if (!IMG[k]) {
+      const [fax, n] = k.split("/");
+      IMG[k] = fetch(new URL(`./page?fax=${fax}&n=${n}`, location.href), { headers: { Authorization: "Bearer " + S.key } }).then((r) => (r.ok ? r.blob() : null)).then((b) => b && URL.createObjectURL(b));
+    }
+    IMG[k].then((u) => { if (u) im.src = u; });
+  }
+}
+// --- the care team ---
+const nurse = {
+  now: ["Calls now", () => head("Calls to make now", "Warning words stop the AI before any model reads them. People just home from hospital are called within two working days.") +
+    box("Warning signs", S.d.calls.map((l) => row(`${E(l.about)} ${l.late ? tag("Late", "red") : ""}`, E(l.next?.text || l.title), btn("I called", ["prove", l.id, "called"], "p"))).join("") || "<p>Nobody needs a call now.</p>") +
+    box("Home from hospital", S.d.after.map((l) => row(`${E(l.about)}`, `From ${E(l.paper.from || "the hospital")}`) + field("home" + l.key, "What the patient said", { rows: 2 }) + btn("Called", ["home", l.key], "p")).join("") || "<p>Nobody is waiting for a call.</p>"),
+    () => S.d.calls.length + S.d.after.length],
+  refills: ["Refills", () => head("Pharmacies waiting", "Each request was read from a fax and filed by name, birthday and member number. Your answer goes back to the pharmacy.") +
+    (S.d.refills.map((l) => box(E(l.about), `<p class="sub">From ${E(l.paper.from || "")}</p>${field("rf" + l.key, "Note to the pharmacy (needed to say no)", {})}<div class="acts">${btn("Approve", ["refill", l.key, true], "p")}${btn("Don’t refill", ["refill", l.key, false])}</div>`)).join("") || box("", "<p>No pharmacy is waiting.</p>")), () => S.d.refills.length],
+  reviews: ["Doctors’ reviews", () => head("Outside results the doctors review", "You can see them; a doctor signs each one.") + box("", S.d.reviews.map((l) => row(E(l.about), E(l.next?.text || l.title))).join("") || "<p>None waiting.</p>")],
+  queue: desk.queue,
+  promises,
+};
+
+// --- the referral desk ---
+const refs = {
+  list: ["Referrals", () => head(`Referrals to ${S.d.to}`, "Longest waiting first. A private link shows the specialist this referral only, for 7 days, with no account to make.") +
+    (S.d.referrals.map((r) => box(`${E(r.name)}, ${E(r.number || "")} ${r.late ? tag("Late", "red") : ""}`, `<p>${E(r.why || "")}</p><p class="sub">Waiting ${r.waiting} day${r.waiting === 1 ? "" : "s"}. ${E({ sent: "No dates yet.", offered: "Dates offered to the patient.", dated: "Booked: " + (r.date || ""), letter: "Letter here." }[r.status] || r.status)}${r.specialist ? ` The specialist ${r.specialist.answer === "accept" ? "accepted" : "can’t take the patient"}.` : ""}</p>` +
+      (r.share ? `<p>Shared until ${E(r.share.until)} by ${E(r.share.by)}: <a href="${E(r.share.url)}" target="_blank" rel="noopener">the specialist’s link</a></p>` : "") +
+      `<div class="acts">${btn("Ask again now", ["do", "chase_now", { order: r.order }])}${r.share ? btn("End the link", ["do", "stop_sharing", { order: r.order }]) : btn("Share with the specialist", ["do", "share_referral", { order: r.order }], "p")}</div>`)).join("") || box("", "<p>No referral is open.</p>")), () => S.d.referrals.filter((r) => r.late).length],
+  promises,
+};
+
+// --- an office ---
+const office = {
+  day: ["Today", () => head(`${S.d.office} today`, "Who is booked with whom, how full the week is, and promises running late for this office’s patients.") +
+    `<div class="cols"><div class="stack">${S.d.clinicians.map((c) => box(E(c.name), c.today.map((v) => row(`${E(time(v.start))} ${E(v.name)}`, E(v.status))).join("") || "<p class=\"sub\">Nobody booked through this system today.</p>")).join("")}</div><div class="stack">` +
+    box("The week", S.d.week.map((w) => row(E(day(w.date)), `${w.taken} of ${w.of} times taken`, `<meter min="0" max="${w.of}" value="${w.taken}"></meter>`)).join("") || "<p>The records system isn’t answering.</p>") +
+    box("Running late", S.d.late.map((l) => row(`${E(l.about)} ${tag(l.stuck ? "Stuck" : "Late", "red")}`, `${E(l.title)}. ${E(ROLE[l.owner] || l.owner)} has it.`)).join("") || "<p>Nothing is late.</p>") + `</div></div>`, () => S.d.late.length],
+  promises,
+};
+
+// --- oversight ---
+const watch = {
+  agents: ["AI agents", () => head("The AI agents", "What each may do, what it did, and a switch to pause it. While one is paused, people do its work.") +
+    S.d.agents.map((a) => box(`${E({ "front-desk": "The front desk AI", "fax-reader": "The fax reader", "letter-reader": "The letter reader" }[a.id] || a.id)} ${a.frozen ? tag("Paused", "red") : tag("Working", "ok")}`, `<p>${E(a.about)}</p>${a.frozen ? `<p>Paused by ${E(a.frozen.by)}: “${E(a.frozen.why)}”</p>${btn("Start it again", ["do", "unfreeze", { agent: a.id }], "p")}` : `${field("fz" + a.id, "Why pause it (everyone it stops sees this)", {})}${btn("Pause it now", ["freeze", a.id])}`}`)).join("") +
+    box("What the safeguards did", Object.entries(S.d.counts).map(([k, v]) => row(`<b>${v}</b> ${E(k)}`, "")).join("") + S.d.caught.map((c) => `<p class="sub">Ignored a hidden instruction in a paper from ${E(c.from || "an unknown sender")}.</p>`).join(""))],
+  log: ["Who looked", () => head("Who looked at whose information", "Each time, with the reason. The server’s audit log keeps the same, signed.") + box("", S.d.seen.map((x) => row(`${E(x.who)} ${tag(ROLE[x.role] || x.role)}`, `${E(x.what)} · ${E(x.subject)} · ${E(x.why)} · ${E(new Date(x.at).toLocaleString())}`)).join("") || "<p>Nothing yet.</p>")],
+};
+
+const R = { patient: ["My care", Object.fromEntries([["home", "Next step"], ["book", "Book"], ["msg", "Messages"], ["path", "My journey"], ["bills", "Bills"], ["results", "Results"]].map(([k, n]) => [k, [n, phone(P[k])]]))], "front-desk": ["Today", desk], nurse: ["Care team", nurse], doctor: ["My day", doc], biller: ["Claims", bill], manager: ["The practice", boss], referrals: ["Referrals", refs], records: ["Inbox", desk2], office: ["My office", office], compliance: ["Oversight", watch] };
 
 // --- draw, keeping what someone is typing ---
 function draw(focus) {
@@ -148,6 +231,7 @@ function draw(focus) {
   const again = id && document.querySelector(`[data-f="${CSS.escape(id)}"]`);
   if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(...sel); } catch { /* not a text field */ } }
   else if (focus) $("#main").focus({ preventScroll: true });
+  images();
 }
 let timer;
 const toast = (t) => { clearTimeout(timer); $("#toast").textContent = t; timer = setTimeout(() => ($("#toast").textContent = ""), 6000); };
@@ -160,7 +244,7 @@ async function api(path, body) {
   return j;
 }
 async function load() {
-  const q = new URLSearchParams(Object.entries(S.q).filter(([k, v]) => v && k !== "claim"));
+  const q = new URLSearchParams(Object.entries(S.q).filter(([k, v]) => v && k !== "claim" && k !== "paper"));
   S.d = await api("/view" + (q.size ? "?" + q : ""));
 }
 async function follow() { // what others do shows up here within two seconds
@@ -193,7 +277,9 @@ const A = {
   out: () => { stop.abort(); S.key = ""; S.me = null; S.loops = []; S.draft = {}; S.options = null; sessionStorage.removeItem("nine-key"); },
   patient: async (id, tab) => { S.q.patient = id; if (tab) S.tab = tab; await load(); }, office: async (o) => { S.q.office = o; await load(); }, date: async (d) => { S.q.date = d; await load(); },
   claim: async (id) => { S.q.claim = id; S.q.patient = S.d.claims.find((c) => c.id === id).patient; S.tab = "claim"; await load(); },
-  do: (act, b) => did(act, b, lang() === "es" ? "Listo." : "Done."),
+  do: async (act, b) => { await did(act, b, lang() === "es" ? "Listo." : "Done."); if (act === "file_as") { S.q.paper = ""; S.hits = null; } },
+  paper: (id) => { S.q.paper = id; S.hits = null; scrollTo(0, 0); },
+  search: async () => { S.hits = (await api("/do", { do: "find_patient", q: take("q") })).patients; },
   find: async (soon) => { S.options = (await api("/do", { do: "find_times", soon })).options; S.opt = 0; },
   book: async () => { const r = await did("book", { option: S.opt + 1, reason: take("reason") }); S.options = null; S.draft.reason = ""; S.tab = "home"; toast(r.tell); },
   write: async () => { const text = take("text"); if (!text) return; S.draft.text = ""; S.d.talk.push({ who: "patient", text }); draw(); await did("write", { text }); },
@@ -202,6 +288,11 @@ const A = {
   finish: async (v) => { await did("finish_visit", { visit: v, orders: ["monitor", "blood", "referral"].filter((k) => S.draft["o-" + k]), note: take("visitnote") }, "Signed. Each order now has someone who owns it."); S.draft = {}; },
   blood: async (o) => { await did("blood_result", { order: o, text: take("blood") }, "Released."); S.draft.blood = ""; },
   tell: async (id) => { await did("tell_patient", { paper: id, text: take("note" + id), followup: S.draft["fu" + id] !== false }, "Released. The patient sees it now."); },
+  refill: async (paper, yes) => { await did("answer_refill", { paper, approve: yes, note: take("rf" + paper) }, "The answer goes back to the pharmacy."); },
+  home: async (paper) => { await did("called_home", { paper, note: take("home" + paper) }, "Kept with the call."); },
+  freeze: async (agent) => { await did("freeze", { agent, why: take("fz" + agent) }, "Paused. People do its work now."); },
+  work: async (id, step) => { await did("work", { claim: id, step, text: take((step === "write-off" ? "w-off" : "w") + id) }, step === "bill-patient" ? "The bill goes to the patient." : "Done. The promise stays open until it’s settled."); S.tab = "work"; },
+  answer: async (id) => { await did("answer_insurer", { claim: id, text: take("ins" + id) }, "Your letter is with the biller."); },
   appeal: async (id) => { await did("appeal", { claim: id, text: take("ap" + id) }, "Appeal sent. The promise stays open until it’s paid."); S.tab = "work"; },
   say: async (id, re) => { const t = take("l" + id); if (!t) return; await client.loops.say(id, t, re ? { re } : S.draft["t" + id] ? { to: S.draft["t" + id] } : {}); S.draft["l" + id] = ""; },
   hand: (id, to) => client.loops.hand(id, to), take: (id) => client.loops.take(id), prove: (id, p) => client.loops.prove(id, p, "called by " + S.me.name),

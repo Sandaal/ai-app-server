@@ -161,7 +161,7 @@ class ZRosa(NineOaks):
 
         # The referral goes quiet. The server chases it, and the specialist offers dates.
         self.assertEqual(self.world("letter", ok=409)["error"][:10], "no patient")
-        ref = next(l for l in self.loops("luis") if l["kind"] == "referral")
+        ref = next(l for l in self.loops("luis") if l["kind"] == "referral" and l["about"] == "Rosa Delgado")
         self.chased(ref)
         o = next(o for o in self.view("rosa")["orders"] if o["kind"] == "referral")
         self.do("rosa", "pick_date", ok=409, order=o["id"], date="2027-01-01T09:00")
@@ -178,7 +178,7 @@ class ZRosa(NineOaks):
         m.json({"points": [{"says": "Brief irregular rhythm.", "quote": "brief episodes of irregular rhythm"}, {"says": "She needs surgery.", "quote": "surgery is needed at once"}],
                 "note_en": "Your letter is here.", "note_es": "Llegó su carta."})
         self.assertTrue(self.world("letter")["filed"])
-        self.assertFalse([l for l in self.loops("luis") if l["kind"] == "referral"])
+        self.assertFalse([l for l in self.loops("luis") if l["kind"] == "referral" and l["about"] == "Rosa Delgado"])
         letter = self.view("osei")["letters"][0]
         self.assertEqual((len(letter["points"]), letter["left_out"], letter["draft"]), (1, 1, "Llegó su carta."))  # the point it made up is gone
         self.assertFalse(self.view("rosa")["letters"])  # nothing shows before the doctor releases it
@@ -192,7 +192,7 @@ class ZRosa(NineOaks):
             self.do("grace", "send_claim", claim=c["id"])
         self.world("insurers")
         mine = next(c for c in self.view("grace")["claims"] if c["patient"] == "rosa")
-        self.assertEqual(mine["why_refused"], "Authorization missing")
+        self.assertEqual((mine["why_refused"], mine["carc"], mine["next"]["do"]), ("Authorization was missing", "197", "resend"))
         self.assertIn("APPROVED", mine["proof"]["text"])
         self.do("grace", "appeal", ok=400, claim=mine["id"], text="Please pay.")
         self.do("grace", "appeal", claim=mine["id"])
@@ -202,7 +202,7 @@ class ZRosa(NineOaks):
         self.do("dana", "decide_rule", approve=True)
         self.world("insurers")
         d = self.view("dana")
-        self.assertEqual((sum(x["paid"] for x in d["recovered"]), len(d["recovered"]), d["refused"], d["rule_now"]), (4500, 10, 0, "reference"))
+        self.assertEqual((sum(x["paid"] for x in d["recovered"]), len(d["recovered"]), d["refused"], d["rule_now"]), (3825, 10, 0, "reference"))
         self.assertFalse([l for l in self.loops("grace") if l["kind"] == "claim"])
         self.do("rosa", "pay")
         self.assertEqual(self.view("rosa")["owes"], 0)

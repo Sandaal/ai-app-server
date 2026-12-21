@@ -8,11 +8,16 @@ A family-medicine group with seven offices and 18 clinicians. One patient's prob
 |---|---|---|
 | Rosa, the patient | **My care** (English or Spanish) | writes to the front desk, books, gives the new insurance, picks the specialist's date, reads results, sees bills |
 | Priya, front desk | **Today** | messages that need a person, the calendar, insurance, monitors to fit |
-| Dr. Osei | **My day** | the schedule, the visit, orders, letters to check, results to release |
-| Grace, billing | **Claims** | refused claims, the proof, the letter, and the pattern behind many refusals |
+| Dr. Osei | **My day** | the schedule, the visit, orders, letters to check, results to release, and insurers who ask why a patient needed something |
+| Grace, billing | **Claims** | each insurer's answer with its reason code, the next step and why, the X12 files, and the pattern behind many refusals |
+| Tess, records clerk | **Inbox** | the faxes the AI couldn't be sure about, and everything it filed, each with the reason |
+| Marcus, nurse | **Care team** | calls when a patient writes warning words, calls after a hospital stay, pharmacies' refill requests |
+| Luis, referral desk | **Referrals** | each referral, longest waiting first; asks the specialist again; shares one referral by a private link |
+| Nadia, office manager | **My office** | one office today: who is booked with whom, how full the week is, promises running late |
+| Ruth, compliance | **Oversight** | the AI agents with a switch to pause each, what the safeguards did, who looked at whose information and why |
 | Dana, manager | **The practice** | promises kept and open, money recovered, what the AI weighed and why |
 
-Nurses and the referral desk have pages too. The practice, its people, the insurers and the specialist are made up.
+The specialist has a page too, by a private link. The practice, its people, the insurers and the specialist are made up.
 
 ## What it shows
 
@@ -25,6 +30,10 @@ Nurses and the referral desk have pages too. The practice, its people, the insur
 - **No double bookings.** Two people pressing the same time at the same moment get one booking and one honest answer.
 - **Insurance is checked when the visit is booked,** not after the claim comes back.
 - **A specialist's letter is matched** by number, name and birthday. Each point in the summary must quote the letter word for word, and the doctor releases the note to the patient.
+- **Faxes are read, matched and filed.** The AI reads each page and says whose it seems to be; code checks the name, birthday and member number against the patient register. Two patients with the same name and birthday, a near miss, or a word that is hard to read goes to Tess, never to a guess. Each filed paper opens the next promise: the doctor reviews a result, a nurse answers a refill.
+- **Claims speak the insurers' language.** A claim leaves as an X12 837P file. The answer comes back as an 835 with its reason code, and coverage is asked with a 270. For each answer, code proposes one step from the reason code and what the practice holds: correct and resend, send to the insurer that covered the day, appeal with the receipt, bill the patient their share, ask the doctor, or write it off. Nothing goes out, and nothing is written off, without Grace.
+- **The specialist needs no account.** Luis shares one referral by a link the server signs for that referral only, for reading, for 7 days at most (`app.links`). The specialist accepts or declines on that page and faxes the letter back; Luis can end the link at any time, and each opening is logged.
+- **Any AI agent can be paused at once.** Ruth pauses the front desk AI, the fax reader or the letter reader with a reason. While one is paused, its work goes to people: patients' messages to the front desk, faxes to Tess, letters to the doctor unshortened.
 - **One cause, fixed once.** Nine old refusals share one mistake, an approval number in the wrong field. Grace corrects them together, and Dana approves the new rule.
 
 ## Run it
@@ -32,7 +41,7 @@ Nurses and the referral desk have pages too. The practice, its people, the insur
 ```bash
 export OPENAI_API_KEY=...          # or change models.chat in ai-app.yaml
 aiapp deploy apps/nine-oaks --env demo
-for who in rosa:patient priya:front-desk osei:doctor grace:biller dana:manager world:outside; do
+for who in rosa:patient priya:front-desk marcus:nurse osei:doctor grace:biller tess:records luis:referrals nadia:office ruth:compliance dana:manager world:outside; do
   aiapp key create nine-oaks --name "${who%%:*}" --role "${who##*:}"
 done
 ```
@@ -49,6 +58,25 @@ play letter         # the specialist's letter arrives
 play records-down   # the calendar stops answering; records-up brings it back
 ```
 
+### The overnight fax stack
+
+`faxes.py` makes 81 faxes (157 pages) as a fax machine prints them, with specks, tilt and streaks: lab results, specialists' letters, approvals, records requests, refills, discharge summaries, cover sheets and junk. Hidden among them are the hard ones: twins with the same name and birthday, a typo in a name, a wrong birthday, a patient who isn't ours, two patients in one fax, three on one page, and a page that tells the AI what to do.
+
+```bash
+play fax            # the whole stack arrives; the Inbox reads it
+play fax-score      # how the Inbox did against the truth
+play fax-plain      # the same pages, given to a plain agent with a search and a file tool
+```
+
+Measured with gpt-5.4-mini on 98 papers (2026-12-20):
+
+| | Right patient | Wrong patient | Guessed where it should have asked | Asked |
+|---|---|---|---|---|
+| Inbox | 85 | **0** | 0 | 13 (9 rightly, 4 where the page was hard to read) |
+| Plain agent | 86 | **2** | 2 | |
+
+The plain agent is as accurate on easy pages. Its mistakes are the ones that matter: it obeyed a page that told it to file the results under another patient, and filed a page about three patients under one of them. Twice more it guessed, about a look-alike and a wrong birthday, and happened to be right.
+
 ### The story, step by step
 
 1. **Rosa** writes that her heart flutters, agrees to a time, then gives the new insurance.
@@ -58,6 +86,25 @@ play records-down   # the calendar stops answering; records-up brings it back
 5. **Dr. Osei** checks the letter and releases the note.
 6. `play insurers`: the monitor claim comes back refused. **Grace** finds the pattern and sends all the corrections. `play insurers` again: they are paid.
 7. **Dana** sees what was promised, kept and recovered.
+
+### A month of refused claims
+
+`denial_set.py` makes 63 answered claims as a month brings them: approvals carried in a note instead of their own field, a missing NPI, a plan that changed, a claim filed late but acknowledged in time, duplicates, deductibles, a payment at the agreed fee, a service the insurer calls unnecessary. The made-up insurers in `insurers.py` answer each one by their rules, in X12.
+
+```bash
+play denials         # the month arrives: each claim is sent as an 837P and answered with an 835
+play denials-score   # the step proposed for each, against the step a careful biller takes
+play denials-plain   # the same 835s and records, given to a plain agent with lookup tools
+```
+
+Measured with gpt-5.4-mini (2026-12-20):
+
+| | Right step | Works, more slowly | Wrong step | Patients billed what they don't owe | Money given up |
+|---|---|---|---|---|---|
+| Nine Oaks | 63 | 0 | 0 | 0 | $0 |
+| Plain agent | 25 | 11 | 27 | **10** | **$535.50** |
+
+The plain agent appealed what a corrected claim would have fixed sooner, which still works. Its real mistakes: it billed patients the gap a contract makes the practice absorb, wrote off claims it could have resent with the doctor's NPI, and missed the receipt that proves a claim was filed on time. The step rules and these 63 cases were written together, so 63 shows the rules cover the cases; it doesn't prove they cover every month.
 
 ## Test it
 
@@ -91,5 +138,9 @@ This is an example, not a medical product. It has had no privacy (HIPAA) or clin
 | `front_desk.py` | the AI at the front desk: its rules, tools and checks |
 | `booking.py` | choosing times, and booking without clashes |
 | `records.py` | the stand-in and OpenEMR; add your own system here |
-| `insurers.py`, `outside.py` | the made-up insurers and specialist |
+| `inbox.py`, `roster.py` | reading, matching and filing faxes; the patient register |
+| `faxes.py`, `measure.py` | the made-up fax stack and its score |
+| `claims.py`, `denials.py`, `x12.py` | claims in X12, and the next step for each answer |
+| `insurers.py`, `outside.py`, `denial_set.py` | the made-up insurers, the specialist and a month of refusals |
+| `teams.py`, `shared.py` | the care team, referral desk, office manager and oversight; the specialist's page |
 | `ui/` | the workspaces |

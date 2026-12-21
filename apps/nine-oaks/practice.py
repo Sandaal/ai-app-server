@@ -26,7 +26,9 @@ FULL = {"Oak Street"}                      # booked solid for the first days, so
 STAFF = {  # sign-in name: name shown, role, office (None: all), clinician id
     "priya": ("Priya Nair", "front-desk", None, None), "osei": ("Dr. Amara Osei", "doctor", "Riverside", "osei"),
     "grace": ("Grace Lin", "biller", None, None), "dana": ("Dana Whitlock", "manager", None, None),
-    "luis": ("Luis Ortega", "referrals", None, None), "marcus": ("Marcus Bell", "nurse", None, None)}
+    "luis": ("Luis Ortega", "referrals", None, None), "marcus": ("Marcus Bell", "nurse", None, None),
+    "tess": ("Tess Moreau", "records", None, None), "nadia": ("Nadia Brooks", "office", "Riverside", None),
+    "ruth": ("Ruth Abara", "compliance", None, None)}
 PATIENTS = {
     "rosa": {"name": "Rosa Delgado", "born": "1972-03-06", "sex": "Female", "lang": "es", "home": "Oak Street", "doctor": "lind",
              "insurer": "Prairie Choice HMO", "member": "PC-270018", "street": "18 Pine Road",

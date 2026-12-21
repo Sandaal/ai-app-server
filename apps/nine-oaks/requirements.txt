@@ -1,0 +1,1 @@
+pillow>=11,<13   # the made-up fax machine prints its pages

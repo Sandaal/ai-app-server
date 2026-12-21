@@ -83,6 +83,8 @@ async def answer(p, text) -> dict:
         return await warn(p, text)
     if await app.kv.get(f"person/{p['id']}"):
         return {"answer": None, "person": True}
+    if await care.frozen("front-desk"):
+        return await to_person(p, "the AI at the front desk is paused")
     did, alarm, ask = [], [], []
 
     async def find_times(soon: bool, clinician: str = "") -> dict:

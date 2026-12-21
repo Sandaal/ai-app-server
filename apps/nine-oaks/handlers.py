@@ -5,6 +5,11 @@ from aiapp import Response, TableConflict, app
 
 import booking
 import care
+import claims
+import inbox
+import shared as sharing
+import teams
+import measure
 import outside as world
 import practice
 import records
@@ -13,7 +18,7 @@ from care import ACTIONS, No, T, event, get, ms, patient_of, rows, say, talk, tr
 from records import RecordsDown, RecordsRefused
 
 SEES = {"front-desk": {"contact", "admin"}, "nurse": {"contact", "admin", "clinical"}, "doctor": {"contact", "clinical"},
-        "referrals": {"contact", "admin", "clinical"}, "biller": {"admin", "billing"}}
+        "referrals": {"contact", "admin", "clinical"}, "biller": {"admin", "billing"}, "records": {"admin"}, "office": {"contact", "admin"}, "compliance": {"admin"}}
 
 
 def who(req) -> dict:
@@ -73,7 +78,18 @@ async def do(req):
 async def outside(req):
     b = req.json() or {}
     await seed()
+    if str(b.get("what", "")).startswith(("fax", "denials")):
+        return await measure.play(b["what"], b)
     return await world.play(b.get("what"), b)
+
+
+@route
+async def page(req):
+    """One fax page as it arrived: an image, for the people whose work it is."""
+    m = who(req)
+    if m["role"] not in ("records", "doctor", "nurse", "referrals", "biller"):
+        raise No(403, "pages aren't part of your job here")
+    return Response(await inbox.page_png(m, req.query), content_type="image/png", headers={"Cache-Control": "private, max-age=300"})
 
 
 # --- what each workspace shows -----------------------------------------------------
@@ -87,11 +103,25 @@ async def timeline(m, patient) -> dict:
 async def view(req):
     m = who(req)
     await seed()
-    one = {"patient": care_view, "front-desk": today_view, "nurse": today_view, "doctor": doctor_view, "biller": claims_view, "manager": practice_view}.get(m["role"])
+    one = {"patient": care_view, "front-desk": today_view, "nurse": nurse_view, "doctor": doctor_view, "biller": claims_view, "manager": practice_view, "records": inbox.inbox_view,
+           "referrals": teams.referral_desk, "office": teams.my_office, "compliance": teams.oversight}.get(m["role"])
     out = await one(m, req.query) if one else {}
     if m["role"] != "patient":
         out["offline"] = bool(await app.kv.get("records-down"))
     return out
+
+
+async def nurse_view(m, q):
+    return await today_view(m, q) | await teams.care_team(m, q)
+
+
+@route
+async def shared(req):
+    """The referral, for the specialist who opens the private link (or the desk, to see what they see)."""
+    m = who(req)
+    if m["role"] != "referrals":
+        raise No(403, "only the referral desk shares referrals")
+    return await sharing.page(req, m)
 
 
 async def care_view(m, q):
@@ -138,6 +168,8 @@ async def doctor_view(m, q):
     visits = [v for v in await rows("visits", {"clinician": m["clinician"]}, "date", desc=False, limit=90) if v["status"] in ("booked", "arrived", "seen")]
     out = {"visits": [{k: v.get(k) for k in ("id", "patient", "name", "date", "start", "status", "reason", "why")} for v in visits], "letters": []}
     mine = {v["patient"] for v in visits}
+    out["insurers"] = [{k: c.get(k) for k in ("id", "name", "title", "amount", "insurer", "carc", "why_refused")} | {"why": (c.get("next") or {}).get("why", "")}
+                       for c in await rows("claims", {"status": "asked"}, limit=90) if c.get("asked") == "ask-doctor"]
     for id in mine:
         for d in await rows("papers", {"patient": id}):
             if d["kind"] == "letter":
@@ -147,7 +179,7 @@ async def doctor_view(m, q):
         if q["patient"] not in mine:
             raise No(403, "this patient isn't on your schedule")
         p = await patient_of(q["patient"])
-        await app.audit.record("patient.open", p["id"], details={"why": "on their schedule"})
+        await care.opened(m, "patient.open", p["id"], "on their schedule")
         out["patient"] = {"id": p["id"], "name": p["name"], "born": p["born"], "lang": p["lang"], "about": p["about"], "from": p["from"],
                           "orders": [{k: o.get(k) for k in ("id", "kind", "status", "approval", "date", "told", "visit")} for o in await rows("orders", {"patient": p["id"]}, desc=False)],
                           "timeline": await timeline(m, p["id"])}
@@ -157,18 +189,22 @@ async def doctor_view(m, q):
 async def claims_view(m, q):
     out = {"claims": [], "ready": await rows("claims", {"status": "ready"}, limit=90), "rule": await care.place()}
     for c in await rows("claims", {"status": "refused"}, limit=90):
-        paper = await care.evidence(c)
-        # What to do first: the money, times the chance to win it.
-        out["claims"].append({**c, "chance": 0.9 if paper else 0.2, "worth": round(c["amount"] * (0.9 if paper else 0.2)),
-                              "proof": paper and {"text": paper["text"], "number": paper["facts"]["number"], "id": paper["id"]}, "draft": care.appeal_words(c, paper) if paper else ""})
+        paper, plan = await care.evidence(c), await claims.plan(c)
+        # What to do first: the money a step can bring back.
+        out["claims"].append({**c, "next": plan, "worth": plan.get("worth", 0), "x12": claims.x12_view(c),
+                              "proof": paper and {"text": paper["text"], "number": paper["facts"]["number"], "id": paper["id"]},
+                              "draft": care.appeal_words(c, paper) if paper and plan.get("category") == "authorization" else claims.appeal_words(c, plan) if plan.get("do") == "appeal" else ""})
     out["claims"].sort(key=lambda c: (-c["worth"], -c["at"]))
     out["waiting"] = await rows("claims", {"status": "sent"}, limit=90) + await rows("claims", {"status": "appealed"}, limit=90)
-    out["paid"] = await rows("claims", {"status": "paid"}, limit=18)
+    out["asked"] = await rows("claims", {"status": "asked"}, limit=90)
+    paid = await rows("claims", {"status": "paid"}, limit=90)
+    out["owes"] = [c for c in paid if c.get("owes")]
+    out["paid"] = [{**c, "x12": claims.x12_view(c)} for c in paid[:18]]
     same = await care.same_cause()
     out["same"] = {"count": len(same), "money": sum(c["amount"] for c in same)}
     out["seen"] = any(c.get("corrected") for c in out["waiting"] + out["paid"])
     loop = await app.loops.get(("rule", "approval_place"))
-    out["asked"] = bool(loop)
+    out["rule_asked"] = bool(loop)
     if q.get("patient"):
         out["timeline"] = {"patient": q["patient"], **await timeline(m, q["patient"])}
     return out
@@ -254,7 +290,7 @@ async def book_held(p, id) -> int:
 async def seed():
     """The made-up starting point, once."""
     if await app.kv.get("seeded"):
-        return
+        return await upgrade()
     async with app.kv.lease("seed", 90):
         if await app.kv.get("seeded"):
             return
@@ -271,13 +307,25 @@ async def seed():
                     if ops:
                         await app.tables.transaction(ops)
         t = practice.now().date()
-        day, to = (t - datetime.timedelta(days=18)).isoformat(), (t + datetime.timedelta(days=72)).isoformat()
-        for n, name in enumerate(practice.OTHERS):  # refused for the same reason Rosa's will be
-            pid, number = f"other-{n}", f"NK-{4410 + n}"
-            await T("papers").put(f"{pid}/approval", world.approval_paper(pid, name, "on file", "Lakeland PPO", number, day, to))
-            c = {"patient": pid, "name": name, "insurer": "Lakeland PPO", "member": f"LK-{440010 + n}", "service": "monitor", "title": practice.SERVICES["monitor"][0],
-                 "amount": practice.SERVICES["monitor"][1], "status": "refused", "why_refused": "Authorization missing", "approval": number, "approval_place": "notes",
-                 "date": (t - datetime.timedelta(days=9)).isoformat(), "at": ms() - 864000 * (n + 1), "copay": 0}
-            await T("claims").put(f"claim-o{n}", c)
-            await app.loops.next(await care.promise_claim({**c, "id": f"claim-o{n}"}), "Answer the refusal")
+        await claims.seed_others(t)
+        await teams.seed_referrals()
+        await app.kv.put("seeded-s4", "1")
         await app.kv.put("seeded", "1")
+
+
+async def upgrade():
+    """A practice seeded before S4 gets what S4 added, once: answers in X12 and referrals waiting."""
+    if await app.kv.get("seeded-s4"):
+        return
+    async with app.kv.lease("seed", 90):
+        if await app.kv.get("seeded-s4"):
+            return
+        for c in await rows("claims", {"status": "refused"}, limit=90):
+            if not c.get("carc"):  # refused before claims spoke X12: the insurer answers again, in X12
+                if c.get("approval"):  # the insurer's own record of the approval it gave
+                    await world.approved(c["approval"], c["member"], c["service"], "2024-01-01", "2099-12-31", since="2024-01-01")
+                c = await claims.submit({**c, "status": "ready"}, f"{c['insurer']} answers")
+                await world.insurer_answers(c)
+        if not await T("orders").get("seed-p012/referral"):
+            await teams.seed_referrals()
+        await app.kv.put("seeded-s4", "1")
