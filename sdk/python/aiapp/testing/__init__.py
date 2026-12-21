@@ -174,7 +174,7 @@ class Harness:
         lines = ["# written by aiapp test: every model answers from the test's script", "models:"]
         for name in self.model_names:
             lines.append(f"  {name}: {{use: '', provider: openai-compatible, endpoint: '{base}', model: {name}, "
-                         f"api_key_env: '', fallback: '', cache: false}}")
+                         f"api_key_env: '', api: '', fallback: '', cache: false}}")
         with open(os.path.join(self.dir, f"ai-app.{TEST_ENV}.yaml"), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
         self.cli("deploy", self.dir, "--env", TEST_ENV)

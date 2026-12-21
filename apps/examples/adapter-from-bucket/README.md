@@ -1,6 +1,6 @@
 # Your fine-tuned model, from your bucket
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 Your team fine-tuned a LoRA adapter so replies sound like yours, and keeps it, with the model it is for, in an S3 or Azure bucket. The server pulls both from the bucket and checks them against their checksums. It then runs the model with the adapter on its own CPU through llama.cpp, so no message leaves the machine. The app asks for `chat`, and `gateway.yaml` decides that `chat` is the local model with the adapter.
 
@@ -11,7 +11,7 @@ Your team fine-tuned a LoRA adapter so replies sound like yours, and keeps it, w
 | `gateway.yaml` | the server's side: the local model with the adapter, and the same model without it |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Local models → From a cloud bucket](https://sandaal.github.io/ai-app-server/install/local-models/#buckets) and [Versions and adapters](https://sandaal.github.io/ai-app-server/install/local-models/#adapters) (on the docs site from 4.4.0).
+Guide: [Local models → From a cloud bucket](https://sandaal.github.io/ai-app-server/install/local-models/#buckets) and [Versions and adapters](https://sandaal.github.io/ai-app-server/install/local-models/#adapters).
 
 ## Run it
 

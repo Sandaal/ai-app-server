@@ -1,4 +1,14 @@
 export { AIAppClient, AIAppError, sseEvents } from "./client.js";
-export type { Approval, ChatResult, Citation, ClientOptions, RequestOptions, StreamEvent } from "./client.js";
+export type { Approval, ChatResult, Citation, ClientOptions, Correction, DryRunResult, Loop, LoopEntry, LoopList, Page, PageEditResult, PageOp, PagePresence, PageSummary, ProvenanceCheck, RequestOptions, SavedPage, StreamEvent } from "./client.js";
+export { formatResult, renderPage, safeHref, safeRoute, UI_CONTENT_TYPE, VIEW_STYLE } from "./view.js";
+export { compileFormula, FORMULA_FUNCS } from "./expr.js";
+export type { Formula } from "./expr.js";
+export type { RenderOptions } from "./view.js";
+export { RealtimeConnection } from "./realtime.js";
+export { startMicrophone, VoicePlayer, VoiceSession } from "./voice.js";
+export type { VoiceHandlers, VoiceInfo, VoiceOptions, VoiceSummary, VoiceTranscript } from "./voice.js";
+export { startCamera, VideoSession } from "./video.js";
+export type { CameraOptions, VideoHandlers, VideoInfo, VideoOptions, VideoSummary } from "./video.js";
+export type { RealtimeCallOptions, RealtimeOptions, RealtimeState } from "./realtime.js";
 export { CONSOLE_ACTION_HEADER, ConsoleClient } from "./console.js";
-export type { AuditQuery, ConsoleMe, ConsoleOptions } from "./console.js";
+export type { AuditQuery, ConsoleMe, ConsoleOptions, ProofFinding, ProofReport } from "./console.js";

@@ -1,6 +1,6 @@
 # A cooking assistant that remembers you
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 The app keeps what happened with each person as episodes. Two memory settings do the rest, with no code:
 
@@ -15,7 +15,7 @@ People see and delete what the app keeps about them at `/apps/memory-coach/_memo
 | `handlers.py` | recalls what it knows about the caller, answers, and keeps the question as an episode |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Memory → Recall by meaning](https://sandaal.github.io/ai-app-server/build/memory/#meaning) and [Episodes into facts](https://sandaal.github.io/ai-app-server/build/memory/#summarize) (on the docs site from 4.4.0).
+Guide: [Memory → Recall by meaning](https://sandaal.github.io/ai-app-server/build/memory/#meaning) and [Episodes into facts](https://sandaal.github.io/ai-app-server/build/memory/#summarize).
 
 ## Run it
 

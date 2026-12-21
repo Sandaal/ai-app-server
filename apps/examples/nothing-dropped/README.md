@@ -1,6 +1,6 @@
 # Referrals that can't be forgotten
 
-> **Needs AI App Server 4.5.0** or later (not released yet).
+> **Needs AI App Server 4.5.0** or later.
 
 A doctor sends a patient to a specialist. Then nobody calls, the visit isn't booked, or the specialist's letter never comes back, and no one notices. In this app each referral is a **loop**: a promise with an owner, a deadline and the proof that closes it.
 

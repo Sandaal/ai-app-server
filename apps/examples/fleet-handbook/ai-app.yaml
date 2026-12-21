@@ -3,7 +3,7 @@
 # its own machine, uses its own model key, and keeps working when the link
 # to head office is down. A new handbook version reaches every store at
 # their next sync.
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: fleet-handbook
 version: "1.0"
 models:

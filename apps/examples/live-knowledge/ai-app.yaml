@@ -2,7 +2,7 @@
 # PostgreSQL table (a trigger notifies the server) and manuals from an
 # S3-compatible bucket (MinIO sends its events as webhooks). The schedule
 # still runs, and catches anything a notice missed.
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: live-knowledge
 version: "1"
 models:

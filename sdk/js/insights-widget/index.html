@@ -43,6 +43,14 @@
   .answer { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 10px; }
   .scroll { overflow-x: auto; }
   details { margin-top: 8px; }
+  .chart { margin: 4px 0 10px; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .chart .t { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .chart text { fill: var(--muted); font-size: 11px; }
+  .chart .axis { stroke: var(--border); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--ok); margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -87,6 +95,75 @@
     const wrap = el("div", "scroll"); wrap.append(t);
     return wrap;
   }
+  const COLORS = ["var(--accent)", "#e8833a", "#2a9d8f", "#9c6ade", "#d1495b", "#8d96a0"];
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+  const num = (v) => parseFloat(String(v).replace(/,/g, ""));
+  const short = (v) => { const a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(1) + "B" : a >= 1e6 ? (v / 1e6).toFixed(1) + "M" : a >= 1e4 ? (v / 1e3).toFixed(0) + "k" : String(Math.round(v * 100) / 100); };
+  // A bar, line or pie chart of one query's rows, drawn as SVG.
+  function chart(spec, q) {
+    const cols = q.columns || [], rows = (q.rows || []).slice(0, 180);
+    const xi = cols.indexOf(spec.x), yis = spec.y.map((y) => cols.indexOf(y)).filter((i) => i >= 0);
+    if (xi < 0 || !yis.length || !rows.length) return null;
+    const box = el("div", "chart");
+    if (spec.title) box.append(el("div", "t", spec.title));
+    const W = 640, H = 260, L = 48, B = 46, T = 8, R = 8;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": spec.title || spec.type + " chart" });
+    const labels = rows.map((r) => String(r[xi]));
+    if (spec.type === "pie") {
+      const vals = rows.map((r) => Math.max(0, num(r[yis[0]]) || 0)), total = vals.reduce((a, b) => a + b, 0) || 1;
+      let a0 = -Math.PI / 2; const cx = 130, cy = H / 2, rad = 110;
+      vals.forEach((v, i) => {
+        const a1 = a0 + (v / total) * 2 * Math.PI, big = a1 - a0 > Math.PI ? 1 : 0;
+        const p = v >= total ? svgEl("circle", { cx, cy, r: rad, fill: COLORS[i % COLORS.length] }) :
+          svgEl("path", { d: `M${cx},${cy} L${cx + rad * Math.cos(a0)},${cy + rad * Math.sin(a0)} A${rad},${rad} 0 ${big} 1 ${cx + rad * Math.cos(a1)},${cy + rad * Math.sin(a1)} Z`, fill: COLORS[i % COLORS.length] });
+        p.append(svgEl("title", {}, `${labels[i]}: ${rows[i][yis[0]]}`));
+        svg.append(p);
+        svg.append(svgEl("text", { x: 270, y: 20 + i * 18 }, `${labels[i]} · ${Math.round((v / total) * 1000) / 10}%`));
+        svg.append(svgEl("rect", { x: 256, y: 11 + i * 18, width: 10, height: 10, fill: COLORS[i % COLORS.length] }));
+        a0 = a1;
+      });
+      box.append(svg);
+      return box;
+    }
+    const series = yis.map((yi) => rows.map((r) => num(r[yi]) || 0));
+    const all = series.flat(), max = Math.max(0, ...all), min = Math.min(0, ...all), span = max - min || 1;
+    const y = (v) => T + (H - T - B) * (1 - (v - min) / span), pw = W - L - R, n = rows.length;
+    for (let k = 0; k <= 4; k++) {
+      const v = min + (span * k) / 4;
+      svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "axis" }));
+      svg.append(svgEl("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, short(v)));
+    }
+    const every = Math.ceil(n / 12);
+    labels.forEach((lab, i) => {
+      if (i % every) return;
+      const x = L + (pw * (i + 0.5)) / n;
+      svg.append(svgEl("text", { x, y: H - B + 16, "text-anchor": "middle" }, lab.length > 12 ? lab.slice(0, 11) + "…" : lab));
+    });
+    series.forEach((vals, s) => {
+      const color = COLORS[s % COLORS.length];
+      if (spec.type === "line") {
+        const pts = vals.map((v, i) => `${L + (pw * (i + 0.5)) / n},${y(v)}`).join(" ");
+        svg.append(svgEl("polyline", { points: pts, fill: "none", stroke: color, "stroke-width": 2 }));
+        vals.forEach((v, i) => { const c = svgEl("circle", { cx: L + (pw * (i + 0.5)) / n, cy: y(v), r: 3, fill: color }); c.append(svgEl("title", {}, `${labels[i]}: ${rows[i][yis[s]]}`)); svg.append(c); });
+      } else {
+        const gw = (pw / n) * 0.8, bw = gw / series.length;
+        vals.forEach((v, i) => {
+          const x = L + (pw * i) / n + (pw / n) * 0.1 + bw * s;
+          const r = svgEl("rect", { x, y: Math.min(y(v), y(0)), width: Math.max(1, bw - 1), height: Math.abs(y(v) - y(0)), fill: color, rx: 2 });
+          r.append(svgEl("title", {}, `${labels[i]}: ${rows[i][yis[s]]}`));
+          svg.append(r);
+        });
+      }
+    });
+    box.append(svg);
+    if (series.length > 1) {
+      const lg = el("div", "legend");
+      spec.y.forEach((name, s) => { const it = el("span"); const sw = el("i"); sw.style.background = COLORS[s % COLORS.length]; it.append(sw, name); lg.append(it); });
+      box.append(lg);
+    }
+    return box;
+  }
   async function run() {
     const question = $("q").value.trim();
     if (!question) return;
@@ -102,10 +179,13 @@
       if (r.error) body.append(el("div", "err", r.error));
       if (r.answer) body.append(el("div", "answer", r.answer));
       const qs = r.queries || [];
+      if (r.chart && qs[r.chart.query]) { const c = chart(r.chart, qs[r.chart.query]); if (c) body.append(c); }
       qs.forEach((q, i) => {
         const d = el("details");
-        if (i === qs.length - 1 && !q.error) d.open = true;
-        d.append(el("summary", "", (q.database || "") + (q.error ? " · failed" : " · " + (q.rows || []).length + " rows" + (q.truncated ? " (more not shown)" : ""))));
+        if (i === qs.length - 1 && !q.error && !r.chart) d.open = true;
+        const sum = el("summary", "", (q.metrics ? q.metrics.join(", ") + " · " : "") + (q.database || "") + (q.error ? " · failed" : " · " + (q.rows || []).length + " rows" + (q.truncated ? " (more not shown)" : "")));
+        if (q.metrics) sum.append(el("span", "tag", "approved metric"));
+        d.append(sum);
         d.append(el("pre", "", q.sql || ""));
         if (q.error) d.append(el("div", "err", q.error)); else d.append(table(q));
         body.append(d);

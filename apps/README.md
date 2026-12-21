@@ -27,7 +27,7 @@ Complete apps you can deploy as they are, then change and redeploy to your own s
 
 | App | What it does |
 |---|---|
-| [nine-oaks](nine-oaks/) | Nine Oaks, a fictional family practice with seven offices: one patient's path from a first message to a paid claim, in a workspace for each role. An AI front desk whose bookings code checks, promises that close only on proof, and a test connection to OpenEMR. Needs v4.5.0 (not released yet) |
+| [nine-oaks](nine-oaks/) | Nine Oaks, a fictional family practice with seven offices: one patient's path from a first message to a paid claim, in a workspace for each role. An AI front desk whose bookings code checks, promises that close only on proof, and a test connection to OpenEMR. Needs v4.5.0 |
 
 ## How to add…
 
@@ -42,9 +42,9 @@ Complete apps you can deploy as they are, then change and redeploy to your own s
 | [own-web-page](examples/own-web-page/) | your own page with the chat component and your own route |
 | [customized-blueprint](examples/customized-blueprint/) | a blueprint's code copied into the app and changed |
 
-### New in 4.4
+### New in 4.5
 
-These need AI App Server 4.4.0 or later.
+These need AI App Server 4.5.0 or later.
 
 | Example | Shows |
 |---|---|
@@ -64,11 +64,6 @@ These need AI App Server 4.4.0 or later.
 | [marked-reports](examples/marked-reports/) | streamed answers, generated pages and PDF reports, each marked as made by AI and checkable by anyone |
 | [self-tuning-desk](examples/self-tuning-desk/) | a help desk whose prompt is tuned when live quality drops, tried on live requests, then approved by a person |
 | [skill-desk](examples/skill-desk/) | an order desk that learns skills from solved work, with branches, and chooses one for free-text requests |
-
-These need AI App Server 4.5.0, which is not released yet.
-
-| Example | Shows |
-|---|---|
 | [nothing-dropped](examples/nothing-dropped/) | a clinic's referrals as promises: each has an owner and a deadline, is chased when nobody moves it, and closes only on proof |
 
 ## The usual loop

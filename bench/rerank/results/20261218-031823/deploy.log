@@ -1,0 +1,3 @@
+Deployed rerank-bench 1 as #1
+  API      POST http://127.0.0.1:8080/apps/rerank-bench/load  (JSON)
+  API      POST http://127.0.0.1:8080/apps/rerank-bench/search  (JSON)

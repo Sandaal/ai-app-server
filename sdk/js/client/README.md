@@ -71,6 +71,14 @@ try { await client.chat(q); } catch (e) {
 
 **Guardrail changes:** when a guardrail changes or withholds a streamed answer, the stream sends a `replace` event. `chat()` applies it for you.
 
+**Realtime:** for apps with `realtime:`, `const rt = await client.realtime()` opens one WebSocket (or `{transport: "webrtc"}`) for many calls at once. `rt.call()` and `rt.stream()` work as above; an `AbortSignal` cancels a call on the server, and a dropped connection resumes by itself without losing output.
+
+**Generated pages:** `<aiapp-view app="sales" route="/report">` shows a page a route returns (charts, tables, forms; data only, no script runs), and `renderPage(page, {call})` builds one yourself. For apps with `pages:`, `client.pages.list/get/create/update/delete/watch` saves and shares pages, and `<aiapp-view page="ID" live>` follows changes.
+
+**Loops:** for apps with `loops:`, `client.loops.list/watch/open/say/next/hand/take/prove/extend/cancel/retract` works on promises that close on proof. `can` on each says what the signed-in person may do.
+
+**Corrections:** for apps with `corrections:`, `<aiapp-chat corrections>` adds *Correct this answer* under each answer, and `client.corrections.propose/list/get/approve/reject/retire` works with them in code. An approved correction joins later answers; nobody approves their own.
+
 **OpenAI SDKs:** `client.openAIBaseURL()` gives the base URL to use with an OpenAI SDK.
 
 ## Development

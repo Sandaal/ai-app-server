@@ -1,5 +1,265 @@
 # Changelog
 
+## v4.5.0 (2026-12-20)
+
+Agents that learn, remember and show their work. Apps learn skills from solved work and choose them for free-text requests, keep memory by meaning, and propose better prompts. People approve new skills and prompts, and a prompt can be tried on live requests first. Answers carry checked citations and confidence, pictures and documents carry provenance, and each customer's data has its own key. New in the browser and the API: live voice and video, generated pages people change together, and approved metrics with charts. Operations gain safe rollouts that survive restarts, autoscaling workers, data residency with cloud bursting, and fleets of sites managed from a hub. Promises can't be forgotten: a referral, a refund or a call back gets an owner, a deadline and the proof that closes it. A complete example shows a family practice run on one platform. (4.4.0 was prepared but never released; everything in it is here.)
+
+### Promises, a family practice, and webhooks
+
+- **Loops: promises that can't be forgotten** (`loops:`, ADR 0140). A referral, a refund or a call back gets an owner, a deadline and the proof that closes it; nobody can mark one done. One nobody moves is chased by your handler, then shown as stuck; one past its deadline is late. People hand it over, ask and answer on the promise itself, and the person it was promised to sees where it stands. It lasts across restarts. `app.loops` in Python and JavaScript, `client.loops` in the browser, `/apps/APP/_loops`, `aiapp loops`, and Admin's **Promises (loops)** page. Example: `apps/examples/nothing-dropped`.
+- **Example: a family practice on one platform** ([nine-oaks](apps/nine-oaks/)). One patient's path from a first message to a paid claim, in a workspace for each role, with an AI front desk, loops and a test connection to OpenEMR. Its Inbox reads, matches and files faxes, and asks a person when a page could belong to more than one patient. Claims go out and come back in X12 (837P, 835, 270/271), with a proposed next step for each refusal. Every role has a workspace, including the nurse, the referral desk, an office manager and compliance, who can pause any of its AI agents; a specialist sees one referral by a signed private link. The manager sees what the system was worth, each figure traced to what it counts; sets the practice's rules for plans, clinicians and which offices the AI front desk answers for; and sets it up with five real checks. Patients can text or call the practice through a phone provider's webhooks, set up on the manager's Setup page or in the environment, and the same AI front desk answers with the same checks. `week.py` runs a simulated week through Nine Oaks and a plain agent and publishes the results.
+- **A key can arrive as an HTTP Basic password.** Phone, payment and other webhook senders put credentials in the URL (`https://any:KEY@host/...`) and can't send a bearer token; the server now accepts the key that way too. Nothing else about keys changes.
+- **Fixed: erasing a person now finds their documents in tables.** The guide says documents whose id starts with `SUBJECT/` are erased with the person, but tables refused ids containing `/`, so no document could be named that way. Ids may now contain `/`, though not start with it. If you keep personal data in `app.tables`, name those documents `SUBJECT/...` from this version on; documents with other ids are not found by an erasure.
+- **Fixed: `app.kv.lease()` now also keeps out other requests in the same worker.** Two requests in one worker process could both hold the same lease. Each `with` block is now its own owner. `app.kv.acquire()` is unchanged: its default owner is the worker process.
+
+**Upgrading from 4.3:** your apps, data and settings need no changes. What behaves differently:
+
+- Sign-in tokens can't set claims whose names start with `aiapp_`: the server drops them. Use other names for your own claims.
+- A provider's HTTP 429 is retried after its `Retry-After`, up to 20 seconds, and no longer opens the deployment's circuit breaker. Calls to a busy deployment take longer instead of failing.
+- The repeated-call check treats arguments that differ only in case or spacing, and results that differ only in times, UUIDs and request ids, as the same. An agent that polls a tool that way stops sooner; raise `agent_limits.repeated_calls` if it needs more.
+- The container image has numpy and Pillow (for picture watermarks), so it is larger.
+- Going back to 4.3: apps with `auth.oidc.tenant_keys` keep files and search entries written by 4.4 under each organization's key, which 4.3 can't read. Take a backup before upgrading such apps.
+
+**What's new:**
+
+- **VS Code extension 4.4.0:** the editor knows the new settings in `ai-app.yaml`.
+- **Tuned prompts tried on live requests, and tuning started by quality** (ADR 0139): `aiapp tune trial APP RUN --share N` has a proposal answer N% of real requests before anyone decides; the quality judge grades both sides and the trial ends by itself if the proposal does worse. `quality.tune: PROMPT` starts a tuning run when live quality drops.
+- **Watermarks in pictures that survive re-encoding** (ADR 0138): with `provenance: {watermark: true}`, JPEG, PNG and WebP pictures carry a keyed watermark. A copy resized or saved as JPEG still checks as made here, where the record and C2PA manifest are gone. Flat pictures such as charts are too smooth to keep one, and say so.
+- **Marks on streamed answers, generated pages and documents** (ADR 0137): with `provenance:`, a streamed answer's `end` event carries a signed record over its text, generated pages are marked like other answers, and PDF, Word, Excel and PowerPoint files carry a C2PA manifest.
+- **A customer organization's files and search entries under its own key** (ADR 0136): with `tenant_keys`, file contents and `app.vectors` collections are encrypted with the organization's key too, so erasing it makes them unreadable everywhere, cluster replication included.
+- **Skills branch, match changed values, and are chosen for free-text requests** (ADR 0135).
+  - **Branches:** a second run that went another way (a shipped order gets a return label) becomes a branch on one field of the results, tested on both paths.
+  - **Filters:** a value the model lower-cased or turned into text becomes `{{inputs.order|lower}}` and the like.
+  - **Choosing:** `app.skills.choose(request)` has a model pick the ready skill and its inputs from free text, or none; `app.skills.handle` chooses and runs it. Each choice is audited (`skill_chosen`).
+  - **Tried live** on Azure OpenAI.
+- **Memory recalled by meaning, and episodes summarized into facts** (ADR 0134).
+  - **Recall by meaning:** with `memory.recall: meaning`, items are kept with an embedding, so "how do we reach her" finds "Prefers email".
+  - **Summaries:** with `memory.summarize`, a model turns each person's new episodes into lasting facts. Facts keep the episodes' untrusted marks and record their source.
+  - **Summarize now:** `aiapp memory summarize`, Admin's *Summarize now*, or `POST /admin/apps/APP/memory/summarize`.
+  - **Tried live** on Azure OpenAI.
+- **Rollouts go on after a restart:** a single server keeps each rollout's version, plan and step. After a restart, the new version starts again beside the live one, at the step it had reached, and the audit log records `rollout_resumed`.
+- **The OpenAI Responses API** (ADR 0133): `api: responses` on an OpenAI, Azure OpenAI or OpenAI-compatible model sends its chat calls to the Responses API. Some OpenAI models use tools together with a reasoning effort only there. Apps change nothing: tools, JSON answers, images, effort, token counts and fallbacks work as before, and the provider keeps nothing (`store: false`). Tried live on Azure OpenAI.
+- **Change a generated page together** (ADR 0132): saved pages are now changed block by block with `PATCH /apps/APP/_pages/ID`.
+  - **No collisions:** changes to different blocks all land, even when people start from the same version. A change to a block someone changed in the meantime comes back with their version.
+  - **In the browser:** `<aiapp-view live editable>` gives each block Edit, Up, Down, Remove and Add below. It shows who else is on the page and which block they are changing, and keeps your text if someone changed the block first.
+  - **Elsewhere:** the browser client has `pages.edit`, `pages.here` and `pages.watch({onPresence})`. `aiapp pages show` lists a page's blocks, `aiapp pages edit` changes them from a file, and Admin and `aiapp pages` show who has each page open.
+  - **Clusters:** every request for one page goes to one node, so its changes are made one at a time.
+- **Calculators in generated pages:** the `calc` block is a small app inside a page, with inputs, results worked out by formulas in the browser, a table worked out row by row, and a button that calls an app route. Formulas are arithmetic over the inputs, never code. The server checks each one, and the browser and the server give the same results. Models can build them with `ui()`.
+- **Models from cloud buckets** (ADR 0131): `aiapp model pull NAME --url s3://BUCKET/KEY` or `azblob://ACCOUNT/CONTAINER/KEY --sha256 …` downloads a model from your own bucket.
+  - **Folders too:** a key ending in `/` brings a whole folder model, such as a vLLM model with its tokenizer. `aiapp model hash` gives the checksum to check it against.
+  - **Keys from secrets:** the bucket keys come from the server's secrets (`AWS_ACCESS_KEY_ID`, `AZURE_STORAGE_KEY`), and signed links stay out of logs.
+  - **In Admin:** **Local models** can download from a bucket, with progress.
+  - **Fleets:** a fleet's hub now sends folder models to its sites over the network as well.
+- **Adapters and versions for stored models:** `--base MODEL` makes a stored model a LoRA adapter for another, and `--version` labels it (`aiapp model label` changes both later). `adapters: [NAME]` in `gateway.yaml` loads adapters with a local model, in llama.cpp or vLLM. Labels travel across a fleet. Tried live from Azure Blob Storage: the same tiny model writes a different text with its adapter.
+- **Apps sent from the hub** (ADR 0130): `aiapp fleet app add APP [--sites a,b]` makes a fleet's hub send an app it runs to every site or to some.
+  - **Checked and deployed by each site:** each publish packs the app and signs its checksum. Each site checks it, deploys it under the fleet's model rules and takes every new version at its next sync.
+  - **What stays with each site:** `.env` files and other secrets, its data, and its own apps. A site's own app with the same name is never replaced.
+  - **One view:** `aiapp fleet apps`, Admin's **Sites** page and `GET /admin/fleet` show which sites run which version. Sites with no link get the apps in `aiapp fleet export`.
+  - **Tried live** with a hub and two stores (the `fleet-handbook` example): a new handbook version reached both stores within one sync, and a store kept answering with the hub down.
+- **A tone each person chooses** (ADR 0129): with `style.people`, an app offers tones such as brief, step by step or plain words, and each person chooses one at `/apps/APP/_tone`. The server adds it to every chat call after the role's tone. People choose a name, so their own words never reach the model. A call can choose with `tone=`; Admin, `aiapp style tones` and the JavaScript client show who chose what.
+- **Tiers learned from your own questions** (ADR 0128): with `tiers: {by: examples}`, a model with tiers compares each question with labelled examples, and the five most alike decide whether the easy or the hard model answers.
+  - **Labels from the easy model itself:** `aiapp model tier learn APP MODEL questions.yaml` asks the easy model questions with known answers. The ones it gets right become easy examples, the others hard. Admin's **Models** page has the same form.
+  - **Safe defaults:** long input and tools are still hard. A question unlike every example, or a failed comparison, goes to the rules, and the reason says so.
+  - **See why:** Admin, `aiapp model tier` and the JavaScript client's `tierPreview` show the nearest examples for a question.
+- **Which model file to choose** ([Local models](https://sandaal.github.io/ai-app-server/install/local-models/#fewer-bits)): fewer bits per weight measured on a CPU. 4-bit files lose nothing against 8-bit ones and are faster, 3-bit files are usable when memory is short, and 2-bit files and the 1.58-bit BitNet 2B are not. Scripts and results in `bench/lowbit`.
+- **Connector updates within seconds** (ADR 0127): with `changes:` on a connector source, an edit or deletion is searchable, or gone, within seconds instead of at the next sync.
+  - **Webhooks:** storage events (MinIO and other S3-compatible stores, Amazon EventBridge, Azure Event Grid), GitHub and GitLab pushes, and `{"changed": [...]}` at `/apps/APP/_changes/SOURCE`, with the source's secret.
+  - **Databases:** PostgreSQL notifications from a trigger (`listen:`), and SQL Server change tracking (`track:`).
+  - **The source decides:** a notice only names documents. Each is looked up at the source and indexed again or removed, so a forged notice can't delete anything.
+  - **Measured in CI:** 0.35 s for PostgreSQL, about 1 s for SQL Server polled every second, 1.8 to 3 s for MinIO webhooks.
+  - **Everywhere:** `aiapp sources` and Admin show where changes come from and how long they took. `aiapp source changed` and Admin's **Documents changed** name documents by hand. SharePoint still waits for its schedule.
+
+- **Names and addresses keep calls home** (data residency, ADR 0116): with `person` and `location` in `residency.detect`, Presidio finds people's names and addresses in what people and tools send, and those calls stay home.
+  - **Not your own prompt:** the app's own system prompt isn't checked, so naming the assistant doesn't keep every call home.
+  - **Fails closed:** when Presidio isn't installed or a check fails, the call stays home.
+  - **Speed:** about 40 ms a check.
+
+- **Live video** (ADR 0126): with `video:` in ai-app.yaml, people share a camera or screen on the app's realtime connection, and a model that reads pictures looks at it.
+  - **Video sessions:** people ask about what they show, and each question is answered with the newest picture. With `watch:`, the model looks every few seconds and raises an alert when what it watches for comes into view, once.
+  - **With voice:** in a voice session the person agreed to share video in, the newest picture goes to the speech model with each turn.
+  - **Checks:** questions and answers pass the app's guardrails, and the caller's sign-in and budget are checked on each question. Pictures are checked to be JPEG, PNG or WebP within `max_frame_kb`. Questions, answers and alerts, with the pictures alerts were raised on, are kept only with `keep: transcript`.
+  - **Measured** with Azure gpt-5.4-mini: a median of 789 ms from a question to its answer, and 738 ms from a picture to its alert.
+  - **Where:** `rt.watch()`, `startCamera` and `VoiceSession.frame` in the browser client; `aiapp video` and `aiapp voice --frame`; Admin's *Live voice and video* tab.
+
+- **Live voice** (ADR 0125): with `voice:` in ai-app.yaml, people talk with a speech model, and it talks back, on the app's realtime connection. The server stays in the middle.
+  - **Each turn:** the caller is checked again, and so is the budget. Their words pass the input guardrails before the answer starts (`check: before`), or while it starts (`check: during`, faster). The answer is checked one spoken sentence at a time, and its audio is held until the first sentence passes.
+  - **Interruptions:** when the person talks over the answer, it stops, and the model's copy is cut where they stopped hearing it. With `translate:`, the model acts as an interpreter. Tools are the app's own `@app.tool` functions.
+  - **Models:** Azure OpenAI and OpenAI realtime models, or any server with the Realtime API. Audio is priced on its own (`audio_input`, `audio_output`).
+  - **Consent and records:** the person agrees to a notice first, and the agreement is audited. Transcripts or recordings are kept only with `keep:`, and opening one needs a reason, which is recorded.
+  - **Measured** with Azure gpt-realtime-mini: a median delay of 672 ms when checking first, 242 ms when checking while answering.
+  - **Where:** `client.realtime().talk()`, `startMicrophone` and `VoicePlayer` in the browser client; Admin's *Live voice* tab; `aiapp voice`; `/admin/apps/APP/voice`.
+
+- **Dry runs** (ADR 0124): with `dry_run:` in ai-app.yaml, a call with `X-AIApp-Dry-Run: true` runs as usual but keeps nothing, and returns a plan of what it would do.
+  - **Changes:** every table row, key and file it would write, before and after. Inside the run, the app reads its own writes.
+  - **Actions:** jobs, events, approvals, memory, tool calls and calls to other agents, each marked done or not. Agents that also have `dry_run:` run in the same dry run; the rest are only recorded. A call above an authority limit creates no approval, and the plan says who would approve it.
+  - **Fails closed:** anything the server can't make dry is refused. Model calls are real and cost tokens. Apps with Redis keys and values can't turn it on.
+  - **Where:** Admin's *Dry run* tab (Operators), `aiapp dryrun APP ROUTE`, `POST /admin/apps/APP/dryrun`, `client.dryRun` in the browser client, and `req.dry_run` / `req.dryRun` in handlers. Each dry run is audited.
+- **Policy proofs** (ADR 0123): `aiapp proofs` asks the Z3 solver whether authority limits, agent permissions and model routing can conflict, and shows the request that breaks them when they can.
+  - It finds limits that every valid call exceeds or none does, limits that name a missing argument, grants to skills that don't exist, and requests (also sensitive ones) that no deployment may take.
+  - Each proof is an SMT-LIB script you can re-run with any solver (`--smt DIR`). The command exits with an error on a problem, for pipelines.
+  - Also in Admin (*Governance > Policy proofs*, Viewers too), `GET /admin/proofs` and `admin.proofs()`. The container image includes Z3; elsewhere, install `z3-solver`.
+- **Marked AI content** (ADR 0122): with `provenance:` in ai-app.yaml, what an app sends is marked as made by AI, and anyone can check where it came from.
+  - **Every answer** carries a signed record (ES256) over its exact bytes in the `X-AIApp-Provenance` header. The server keeps the record under the content's hash. Apps with zero retention get the header only.
+  - **Pictures, audio and video** (JPEG, PNG, WebP, GIF, TIFF, SVG, MP3, WAV, M4A, MP4, MOV) also carry a C2PA manifest (Content Credentials) inside the file, saying they were made by AI and by which app. Any C2PA tool reads it. The container image includes `c2pa-python`; elsewhere, install the `provenance` extra.
+  - **The certificate:** the server makes its own CA and signing certificate on first start, or uses yours (`--provenance-cert`, `--provenance-key`, or Admin's Settings). `/.well-known/aiapp-provenance` publishes the chain.
+  - **Checking:** anyone can check at `POST /provenance/verify`, with no key. You can also use Admin's *Content provenance* page (Viewers too), `aiapp provenance verify`, or `client.provenance.verify` in the browser client.
+  - **In code:** `app.provenance.mark` in Python and JavaScript marks content a handler keeps. Content already marked goes out unchanged. `required: true` refuses to send content that couldn't be marked.
+
+- **Test data from failures** (ADR 0121): with `failures:` in ai-app.yaml, answers that went wrong are kept, with personal data taken out, for a person to review. Approved ones become evaluation cases and training examples.
+  - **Where they come from:** live answers the quality check failed, answers people corrected (once approved), and `app.failures.report` in Python and JavaScript handlers.
+  - **Personal data:** e-mail addresses, card, phone and social security numbers and IP addresses are always taken out; with `names: true`, names and places too, with Presidio. Approval is refused while an edit still holds any. Apps with zero retention keep none.
+  - **Using them:** approved ones join evaluation runs on the server and prompt tuning, and export as an `evals/*.yaml` file or as chat fine-tuning JSONL.
+  - **Seeing it:** Admin's *Test data from failures* page (review, edit, approve, export), `aiapp failures`, `/admin/apps/APP/failures`, `ConsoleClient.failures` and the others in the browser client, and audit records.
+
+- **Prompt tuning** (ADR 0120): the server writes better versions of one of an app's prompts from the eval cases it fails, and proposes one only if it does better on cases it kept apart. A person approves, and the text becomes the prompt's next version.
+  - **How it checks:** about a third of the cases are kept apart, and the model that writes the versions never sees them. Versions are tried through the app's own handler, for the run's requests only; callers keep the active version. A version that drops a placeholder isn't tried, and none is proposed if a kept-apart case gets worse.
+  - **Seeing it:** Admin's *Prompt tuning* page (start, follow, compare, approve), `aiapp tune`, `/admin/apps/APP/tuning`, `ConsoleClient.startTuning` and the others in the browser client, and audit records.
+  - **Fixed:** Admin's *Prompts* page answered "not available in Admin"; it works now. Sign-in tokens can't set claims starting with `aiapp_`. `ConsoleClient.decideCorrection` sent its reason in the query string.
+
+- **Corrections** (ADR 0119): with `corrections: {approvers: [editor]}` in ai-app.yaml, people correct wrong answers, and approved corrections are used in later answers.
+  - **Proposing:** `<aiapp-chat corrections>` adds *Correct this answer* under each answer. It sends what is right with the question, the answer and its invocation id. The API is `/apps/APP/_corrections`; handlers use `app.corrections.propose`.
+  - **Approving:** someone else with an approver role approves or rejects it; nobody approves their own. A proposed correction is never used.
+  - **Using:** approved corrections are found by meaning (the app's embedding model) or by shared words. Knowledge chat adds them as cited passages that win over documents that disagree; other apps call `app.corrections.relevant(question)`.
+  - **Removing:** each use is counted with the answers it went into. Retiring a wrong correction takes it out of the next answer.
+  - **Tenants:** corrections are kept per tenant. Saved generated pages are now kept per tenant too.
+  - **Seeing it:** Admin's *Corrections* tab (approve, reject, retire with a reason), `aiapp corrections`, `/admin/apps/APP/corrections`, `client.corrections` in the browser client, and audit records.
+  - **Tests:** `scripts/e2e-corrections.sh` runs the knowledge-chat blueprint and a Node app against a model whose embeddings tell similar questions apart.
+  - The model's weights never change: a correction is a record that can be found and removed.
+- **Generated pages** (ADR 0118): a route can answer with a page that the model builds from data, with charts, tables, forms, stats, links and text.
+  - **Safe by construction.** A page is data from twelve components, never HTML. It is cleaned three times: by the host when the model answers, by the server on every `application/vnd.aiapp.ui+json` response (whoever built it), and by the browser, which builds it with DOM calls only. Links must be https, mailto or same-server. Forms and buttons call only the app's own routes, as the person viewing.
+  - **Asking for one:** `app.models.chat.ui(prompt, data=...)` in Python and `app.models.chat.ui(prompt, {data})` in JavaScript give the model the components, the data and the app's routes. Return the page with `ui_page()` or `uiPage()`. A block the model gets wrong is dropped, not the whole page.
+  - **Showing one:** `<aiapp-view app="sales" route="/report">` and `renderPage()` in the browser client. Charts have a text description and a data table, tables have headers, and fields have labels.
+  - **Saved and shared:** with `pages:` in ai-app.yaml (`editors`, `max`), people save pages at `/apps/APP/_pages` and share them. A change from an old version gets a 409 with the current page. `<aiapp-view page="ID" live>` follows changes. Creates, changes and deletes are audited.
+  - **Seeing it:** Admin's *Generated pages* tab, `aiapp pages APP` and `aiapp pages rm APP ID`, `/admin/apps/APP/pages`, and `client.pages` in the browser client.
+  - **Tests:** `scripts/e2e-genpages.sh` runs a Python and a Node app, a model answering with unsafe parts, and three people saving the same page.
+- **Realtime connections** (ADR 0117): an app with `realtime:` in ai-app.yaml takes one WebSocket, or a WebRTC data channel, that carries many calls at once.
+  - **The same rules as HTTP.** Each call runs the app's route through the normal path: the sign-in is checked again on every call, and rate limits, concurrent requests, budgets, roles, guardrails, traces and audit all apply. A key revoked during a session stops the next call and ends the session.
+  - **Live use:** calls run side by side and stream as they come; cancelling one stops its handler (barge-in).
+  - **Network drops:** calls keep running for `resume_for`, and the client resumes the session and gets every piece of output once.
+  - **WebRTC:** `realtime.webrtc: true` and `aiapp serve --realtime-udp PORT` (one UDP port for all connections; `--realtime-ip` behind NAT).
+  - **Clients and handlers:** `client.realtime()` in the browser client, with `call()`, `stream()` and resume; `req.transport` in Python and JavaScript handlers.
+  - **Seeing it:** Admin's *Realtime connections* page (an operator can close a session), `aiapp realtime`, `/admin/realtime`, audit records and Prometheus counters.
+- **Keep data home, burst the rest** (ADR 0116): with `residency:` in gateway.yaml, every model call is classified before it leaves, as sensitive, unsure or public.
+  - **Sensitive and unsure calls stay on your own machines.** Sensitive means personal data (emails, card numbers, SSNs, phone numbers, IPs, IBANs) or your own rules. Unsure means words that often come with regulated data, long numbers, images or audio. If nothing at home can answer, the call fails with `stays_home` instead of leaving.
+  - **Public calls burst.** A model's `burst:` deployments take public calls when its targets are at `max_in_flight`, or failing.
+  - **Where models run:** each deployment has a place (home, site or cloud): local models and `home_endpoints` are home, `site_endpoints` are site, the rest cloud. Embeddings, re-ranking, transcription and batches are checked too.
+  - **Keeping things home on purpose:** `data.residency: home` keeps an app's calls home. `residency="home"` and `aiapp.keep_home()` in Python, and `{residency: "home"}` in JavaScript, keep single calls home.
+  - **Seeing it:** `aiapp residency` and `aiapp residency check`, Admin's *Data residency* page, `/admin/residency`, the browser client and Prometheus counters.
+  - **Tests:** `scripts/e2e-residency.sh` runs a spike and an outage at home with Python and Node apps. The cloud model's log holds no sensitive prompt.
+- **Many sites, one view** (ADR 0115): servers and clusters in many places run as one fleet. One server is the hub; the others are sites.
+  - **Shared rules and models:** `aiapp fleet publish` on the hub signs (ed25519) the `governance:` block of its gateway.yaml and its model registry, each model with its SHA-256. Sites apply the rules, so a deploy that breaks them is refused there too. They also fetch the models they lack, checked against their checksums.
+  - **Joining:** `aiapp fleet site add NAME` issues a join token that carries the site's secret and the hub's key. `aiapp fleet join TOKEN --hub URL` makes a server a site. Sites pull from the hub; the hub never connects to them.
+  - **Cut off:** a site cut off keeps the last bundle it verified, across restarts too, and keeps serving. It catches up by itself when the hub is back. It never goes back to an older revision.
+  - **No link at all:** `aiapp fleet export DIR --models` on the hub, then `aiapp fleet import DIR` on the site. A changed bundle, or one from another hub, is refused.
+  - **One view:** `aiapp fleet`, Admin's *Sites* page, `/admin/fleet` and the browser client show every site and its servers, versions, apps, revision and missing models, as in step, behind, cut off or never seen. Changes are in the audit log.
+  - **Tests:** `scripts/e2e-fleet.sh` runs three real servers (hub, connected site and offline site) through joining, cutting off, a restart, catching up, an offline import and tampered bundles.
+- **Workers that follow demand** (ADR 0114): with `scale: {max: 8}` in ai-app.yaml, an app starts at `workers:` and grows when calls wait for a free worker, up to `max`. After `idle` with room to spare, it shrinks by one worker, which finishes its calls first.
+  - A worker takes `calls_per_worker` calls at once (default 9), so waiting shows up as a queue instead of slow workers. The pool grows when a call has waited longer than `target_wait` (default 450ms).
+  - `aiapp workers APP`, `/admin/apps/APP/workers`, Admin's *Details* page and the browser client show the workers, the calls answered and waiting, and the p95 wait.
+  - Prometheus has `aiapp_calls_waiting`, `aiapp_call_wait_p95_seconds`, `aiapp_capacity_used` and the worker counts, for alerts, HPA and KEDA. The quota check counts `scale.max`.
+  - `scripts/e2e-autoscale.sh` is a load test: in a spike of 162 calls, every call is answered in 5 s instead of 24 s. The pool grows from 1 to 6 workers and back, for Python and Node apps.
+- **Safe rollouts** (ADR 0113): `aiapp rollout ./app --shadow` runs a new version beside the live one instead of replacing it.
+  - **Steps:** it gets shadow copies of calls first; their answers are thrown away. Then it answers a growing share (9%, 27%, 54% by default) and is promoted after the last step. With `--manual`, it waits for a person.
+  - **Automatic withdrawal:** it is withdrawn by itself when it fails more, answers slower (p95) or, with `quality:` grading, grades lower than the live version over the same step. The live version then answers every call again.
+  - **Shadow copies change nothing:** writes are skipped (KV, vectors, events) or refused (tools, tables, jobs, files, mesh calls). `req.shadow` lets code skip its own side effects in Python and JavaScript.
+  - **Models:** the new version uses its own models, so a model change can be rolled out too.
+  - **Where:** `aiapp rollout status|promote|withdraw`, `--to N` to roll out a stored version, `/admin/apps/APP/rollout`, a card on Admin's *Versions* page with *Roll out* on each version, and the browser client. Each start, withdrawal and promotion is in the audit log.
+  - **Tests:** `scripts/e2e-rollout.sh` checks it with both SDKs: a failing version is withdrawn by itself, and shadow copies write nothing.
+- **Knowledge graph** (ADR 0112): with `graph:` in ai-app.yaml, the app's model reads its documents as they are indexed. It lists the people, organizations, products, places and other named things in them, and how they relate. Each relation keeps the passages it was read in.
+  - Knowledge chat adds the facts around a question as passages of their own, with their sources, for questions whose answer spans documents. Citations from the graph carry `graph: true`.
+  - Questions walk the graph best first, from what they name and what search found. Each relation is scored against the question with its names taken out, and a path scores the product of its steps. Entities that link everything aren't walked through.
+  - A metadata filter, the same as search's, hides relations read in other passages. A hidden relation is not walked through to others.
+  - A changed document replaces its relations, and a removed one takes them away. Reading counts in the app's use and budget.
+  - `app.graph` (find, lookup, search, neighbors, context, stats) in Python and JavaScript, `aiapp graph`, Admin's *Knowledge graph* page, the browser client and `/admin/apps/APP/graph`.
+  - `scripts/e2e-graph.sh` checks it, for both SDKs. `bench/graph` measures it with gpt-5.4-mini: on 27 questions needing one, two or three documents, 27, 26 and 26 right in three runs, against 12 each time with search alone.
+- **Approved metrics and charts in insights** (ADR 0111): business figures are defined once under `insights.metrics` (what they add up, from which rows, which rows they leave out, what they can be grouped by), and the server writes their SQL.
+  - The insights model gets a `query_metric` tool: it picks the metric, dimensions, a time grain (day to year), filters and dates. The same question always gets the same SQL. `only_metrics: true` takes `run_sql` away.
+  - Answers carry a chart (bar, line or pie) when the rows suit one: the model picks it, or the server does. The app's page draws it, and marks queries from approved metrics.
+  - `app.metrics.list/sql/query` in Python and JavaScript, `aiapp metrics`, Admin's *Approved metrics* page and `/admin/apps/APP/metrics`. Admin's runs are audited.
+  - `scripts/e2e-metrics.sh` checks it, with PostgreSQL in CI. `bench/insights` measures it with gpt-5.4-mini: 27 of 27 business questions right with metrics, in each of three runs, against 23 of 27 with the same rules as instructions. Every answer showed its SQL.
+- **Clean records** (ADR 0110): a table with `clean:` in ai-app.yaml tidies records before they're stored. Call `app.table("vendors").clean(record)` in place of `put`.
+  - Names, emails, phone numbers (E.164), dates (ISO), numbers, amounts with their currency, countries (ISO codes) and codes are normalized. Values that can't be read are reported, and `required` fields keep a record out.
+  - `lookup:` finds a field's value in a reference table, allowing spelling mistakes, and copies fields from the row found.
+  - Duplicates are found through block keys (a value, its sound, its first letters or its digits) and scored field by field with weights. Sure ones are merged into the stored record. Unsure ones wait for a person in Admin's *Clean records* page, which shows them side by side.
+  - `aiapp clean` lists, shows and decides reviews, tries records without storing them, and rebuilds the keys. `app.clean_review` (`app.cleanReview`) reads a review, and the browser client has the Admin calls.
+  - `scripts/e2e-clean.sh` and the conformance suite check it. `bench/clean` measures it on the Febrl test sets: precision 1.0 on both, and recall 0.954 and 0.974 after review with the default thresholds.
+- **Charts, pictures and recordings in search** (ADR 0109): with `media:` in ai-app.yaml, a model that reads images describes picture files, the charts and diagrams in PDFs, and the pictures in Word and PowerPoint files. A speech model writes down recordings in timed pieces.
+  - Charts in Word and PowerPoint files are read from the file itself, with their values and no model, with or without `media:`.
+  - PDF pages with a chart or diagram are drawn and described. Pages of text aren't. A picture used twice is described once, and icons are skipped.
+  - Every search hit carries `link`, which opens the original at its page (`#page=3`) or second (`#t=88`). Recordings' hits carry `at` too. Knowledge-chat and customer-support citations include both.
+  - `GET /apps/APP/_sources/HASH` serves the original to the app's callers, with ranges. The browser client's `source(link)` fetches it with the key.
+  - Admin's *Charts, pictures and recordings* page, `aiapp search` and Admin's search show it. `scripts/e2e-media.sh` checks it, and `bench/media` measures it: 26 of 27 questions answered right with gpt-5.4-mini and whisper, against 4 without `media:`.
+- **Skills learned from solved work** (ADR 0108): with `learned_skills:` in ai-app.yaml, `app.skills.propose` turns a run that worked into a proposed skill, and `app.skills.run` repeats its tool calls for other inputs without a model.
+  - Values that came from the inputs or from earlier results become placeholders. Failed calls are left out, and other values are listed for the reviewer.
+  - Nothing runs until a person approves a version and it passes its tests: the run it was made from, and every test a person adds. Tests are checked again at the start of each run.
+  - Versions are kept: approve, reject, roll back and retire. A version made from untrusted work needs an explicit yes.
+  - `aiapp skills`, Admin's *Learned skills* page, the browser client and the audit log cover it. `scripts/e2e-skills.sh` and the conformance suite check it.
+  - `model.run` keeps step results up to 64 KB (was 2 KB).
+- **Memory in three kinds** (ADR 0107): with `memory:` in ai-app.yaml, `app.memory.remember`, `recall` and `forget` keep episodes (what happened) and facts (what is true about a person), and the app's procedures (how it does a task).
+  - Each item records the route that wrote it. When that work was influenced by untrusted input, the item is marked, and the app can't clear the mark.
+  - Marked work can't write procedures, and recalling a marked item marks the work that recalls it.
+  - Facts with the same key replace each other, duplicates are one item, and the oldest go beyond `max`. Episodes expire.
+  - People see and delete theirs at `/apps/APP/_memory`. Erasure, tenant erasure and legal holds cover memory.
+  - `aiapp memory`, Admin's *Memory* page and the browser client show it. `scripts/e2e-memory.sh` and the conformance suite check it.
+- **Unusual values start jobs** (ADR 0106): `watch:` follows a topic's records (count, or the sum or mean of a field) or the app's requests, errors, latency, model calls, cost or tool errors.
+  - Each watch learns the usual level (median and spread of the last values) and starts its job when a value, or the last five together, moves too far from it.
+  - The job's payload explains why in a sentence, with the value and the usual range. Each trigger is audited as `anomaly`, and a cooldown stops repeats.
+  - `aiapp watch APP|test|check` and Admin's *Unusual values* page show the latest values, usual ranges and triggers. `check` replays past values to pick a sensitivity.
+  - `bench/anomaly` records how well it finds planted anomalies, and `scripts/e2e-watch.sh` checks the whole path.
+- **Agent identity** (ADR 0105): each mesh agent gets a certificate from the server's own agent CA.
+  - The certificate names the agent and its owner, lasts 24 hours and is renewed on time.
+  - Calls to agents on other servers are signed (`AIApp-Agent-Identity`).
+  - A server accepts another's agents after `aiapp agents trust add`. `mesh.a2a.require_identity` and `mesh.a2a.agents` decide which ones.
+  - Expired, revoked, replayed and forged identities are refused, and each refusal is audited.
+  - `aiapp agents identity|renew|revoke|ca|trust` and Admin's Mission control manage them. Agents without an owner are flagged.
+  - `scripts/e2e-agent-identity.sh` runs two servers.
+- **Tenants fully apart** (ADR 0104), for apps with `auth.oidc.tenant_isolation`:
+  - `tenant_keys: true` gives each tenant its own encryption key. Erasing the tenant destroys it, so no copy of what it covers can be read again.
+  - Topics are kept per tenant. A subscription handles each tenant's records on that tenant's behalf.
+  - SQL insights can use a database per tenant (`tenant_dsn` with `{tenant}`, or `tenants`).
+  - `aiapp tenants` and Admin's Customer organizations page show what is kept apart and which tenants have their own key.
+  - `scripts/e2e-tenants-apart.sh` checks it with two tenants.
+- **Personal data behind tokens** (ADR 0103): `tokenize:` in `ai-app.yaml` replaces emails, phone and card numbers, SSNs and IP addresses with tokens such as `[EMAIL_7f3a2c91]` before any model sees them.
+  - Callers with one of `restore_roles` get the real values in answers; others see the tokens.
+  - `app.tokens.restore(text, purpose=...)` puts values back in code when `in_code` is on.
+  - Every restore is in the audit log, with the purpose and never the value.
+  - Find it in Admin's Personal data page and in `aiapp data tokenize APP TEXT`.
+  - `scripts/e2e-tokenize.sh` checks that the provider never receives a value.
+- **Zero retention** (ADR 0102): `data: {zero_retention: true}` keeps nothing people send on disk.
+  - Conversation memory stays in memory, for at most 24 hours.
+  - Writes to files, tables and vectors are refused.
+  - Features that store data are refused at deploy.
+  - Only models whose provider the operator recorded under `governance.no_retention` can be used.
+  - Find it in Admin's Personal data page and in `aiapp data retention APP`.
+  - `scripts/e2e-zero-retention.sh` scans the disk and logs after a run.
+- **`aiapp test` works for apps with tiers:** it gave the tiers model a scripted provider too, and the deploy was refused. Only the two models it chooses between are scripted now.
+- **Admin's model checks:** the tier preview and the context check were refused by Admin's list of allowed actions. Local Admins can run them now.
+- **Admin can save every settings form:** style, search, tool sets, bias, claims, quality fairness and tiers were refused by the server's list of editable settings. A test now checks each form.
+- **Easy questions to a cheaper model** (ADR 0101):
+  - `models.NAME.tiers: {easy, hard}` sends each chat call to one of two models. The server's rules decide (long input, tools, code, arithmetic, reasoning words), or `by:` a grading model.
+  - A call can force a tier with `tier`.
+  - The trace and audit record say which tier answered and why.
+  - Admin and `aiapp model tier` show where a question would go.
+  - Measured on 80 questions with gpt-5.4-mini: the same pass rate as the hard tier with 36% fewer tokens.
+- **How much text a model really handles:** `aiapp model context APP MODEL`, or the app's Models page in Admin, hides a fact at three depths in ever longer texts and asks for it. The result is kept. gpt-5.4-mini found it at every depth up to 128,000 tokens.
+- **The Admin page's script is checked in CI**, after an edit left it unable to load.
+- **Several attempts** (ADR 0100): `app.models.NAME.best_of(...)` (JavaScript `bestOf`) asks the same question 2 to 8 times and answers with the answer most attempts give (`vote_on` picks the part that counts, or the JSON for a schema), or the one the judge model chooses against criteria. `max_total_tokens` caps all attempts together and stops early once a vote has a majority. The result shows the agreement, every candidate and the extra cost; each attempt is in usage, budgets and the audit log. Measured on 40 exact-answer questions (`bench/attempts`): gpt-5.4-mini at low effort went from 85% to 95% right with a vote of 3.
+- **Rate limits:** a provider's HTTP 429 is retried after its `Retry-After` (up to 20 s) instead of half a second, and no longer opens the deployment's circuit breaker, which made other calls to a busy but working deployment fail.
+- **Claims checked against their sources** (ADR 0099): `app.check_claims(answer, passages)` (JavaScript `app.checkClaims`) checks each sentence of an answer against the passages it came from: supported, partial, unsupported, contradicted, or unclear when the model's quoted evidence isn't in the passage. The confidence is the share supported, and it is left out where it wouldn't be reliable. `claims: { check: true }` turns it on for the knowledge chat blueprint, and `<aiapp-chat>` shows how many statements the sources back. Admin's **Answer quality** page has the setting; evaluations gain `expect.min_confidence`. Measured on 24 labelled answers (`bench/claims`): 96% of claims rightly marked as backed or not with Azure OpenAI gpt-5.4-mini.
+- **Bias tests** (ADR 0098): a `bias:` section in an eval file runs each case once per group, with `{person}` replaced by the group's words. Gender, age, origin, religion and disability are built in, and so are short `hiring`, `lending`, `support` and `health` case sets. `aiapp eval` and Admin show each group's pass rate and rate of positive decisions (`expect.decision`), and the gap between the best and worst group. `bias.max_gap` in `ai-app.yaml` runs the bias tests before every deploy and refuses one above the limit; `aiapp eval --max-gap` fails a run. `quality.fairness: true` grades sampled live answers for fair treatment too.
+- **Re-ranking search results** (ADR 0090): a re-ranking model reads the question with each search result and puts the best first. `search: { rerank: MODEL }` in `ai-app.yaml` re-ranks every search of the app, so existing code needs no change; `rerank=` and `candidates=` on `app.vectors.search` (Python and JavaScript) choose per call, and each hit says whether it was re-ranked. Use the new local models `bge-reranker-v2-m3` and `jina-reranker-v1-tiny-en` (`rerank: true` in `gateway.yaml`), or any `openai-compatible` endpoint with `/rerank` (vLLM, llama.cpp, Cohere, Jina). If the re-ranker fails or the app is over budget, the search still answers, in the index's order. Re-ranking calls are redacted, traced and counted in usage and budgets. Set it on the app's Models page in Admin, and compare results with and without it there (**Try a search**) or with `aiapp search APP QUERY --compare`. `bench/rerank` measures it on BEIR SciFact.
+- **Tool sets by role, and tool search** (ADR 0091): `tools.sets` in `ai-app.yaml` gives each role only its own tools, by name or pattern (`crm__invoice_*`). The server removes the other tools before the model sees them and stops a call to one (`tool_not_allowed`, audit record `tool_refused`), for Python, JavaScript and the blueprints, and `app.mcp_tools()` and `app.call_mcp_tool()` follow the sets too. Schedules, subscriptions and jobs have the role `@background`. With `tools.search`, a caller with many tools gets the ones that match the question and `find_tools` for the rest, answered by the server within the same call. Edit and check them in Admin (the app's **AI agents** page, **Who may use which tools**), or with `aiapp tools APP --role ROLE`.
+- **Style guide and tone** (ADR 0092): `style:` in `ai-app.yaml` gives the app a style guide (text, or a Markdown file versioned with the app) and a tone for some roles. The server gives it to every chat call before the app's own instructions, for Python, JavaScript and the blueprints, and records which version each call got. With `check: true`, evaluations (`aiapp eval`, Admin, the deploy gate) and a sample of live answers are graded for it. Edit and preview it in Admin (the app's **Answer quality** page), or see it with `aiapp style APP --role ROLE`.
+- **MCP clients tested:** an app published as an MCP server is checked on every build with the official Python SDK (1.x and 2.x), the official TypeScript SDK, the MCP Inspector CLI and `mcp-remote` over stdio, the bridge Claude Desktop uses (`scripts/e2e-mcp-clients.sh`). The docs show the Claude Desktop and Python setup.
+- **Re-ranking long passages:** when the re-ranking model refuses a passage longer than its context, the server shortens the longest passages and asks again, instead of leaving the search in the index's order (found by the re-ranking benchmark).
+- **Toxicity without Azure** (ADR 0097): the `toxicity` guardrail blocks hate, harassment and threats (and, if asked, sexual content, self-harm and swearing) with a built-in English word and phrase check that sees through swapped, repeated and spaced-out letters. `model:` lets one of the app's models, local ones included, grade what words miss. Audit records name the category, never the text. In Admin's guardrail list.
+- **Longer agent loops:** the repeated-call check treats arguments that differ only in case or spacing as the same call, and results that differ only in times, UUIDs and request ids as the same result. A call whose result only goes back and forth between two answers is stopped after twice `agent_limits.repeated_calls`. Cycles of several tools are counted per call, and a test now proves it.
+- **Streams that hang or break** (ADR 0096): `first_token_timeout` on a model gives up on a provider that sends nothing and moves to the fallback; `stall_timeout` cuts an answer that stops coming. An answer that breaks after it began ends with `ModelError` code `interrupted`; `partial` has the text so far, and `resume=partial` asks the model for the rest. Python and JavaScript; the model double gains `interrupt()`.
+- **Provider batches** (ADR 0095): `app.models.NAME.batch(requests, then=JOB)` sends up to 10,000 requests to OpenAI's, Azure OpenAI's or Anthropic's batch API at the batch price (half, or `price.batch`). A job submits and checks it without holding a job slot, stores the results, and runs the app's `then` job. `app.batches.get(ID)` reads them. Other providers run the requests on the server at the normal price. Admin's Jobs page, `aiapp batches` and the admin API list, show and cancel batches; cost reports and the audit log show batch cost next to the normal price.
+- **Answers in a set shape** (ADR 0094): `complete` and `stream` take `regex` (the whole answer must match) or `xml` (well-formed, with a set root and required elements or attributes). The server checks the answer, asks once more if it doesn't fit, and otherwise fails with `invalid_output`. `style=False` leaves the app's style guide out of one call. Python and JavaScript.
+- **Prompt versions** (ADR 0093): prompt files in the app's `prompts/` folder become versions you can change, compare and roll back without deploying the app. Handlers read the active one with `app.prompts.get(NAME)` (Python and JavaScript), and each model call's audit record names the versions its request read. A deploy adds a changed file as a new version; an unchanged one keeps what was set in Admin. In Admin (the app's **Prompts** page) or with `aiapp prompts APP NAME --diff A B | --set FILE | --use N`.
+- Local embedding and re-ranking engines read each input in one batch, so passages longer than 512 tokens no longer fail.
+
 ## v4.3.0 (2026-12-16)
 
 See and manage the server in a browser. The address you open after installing now shows a home page instead of a 404, and Admin manages your apps and the server. You can also see what AI costs per person and team, set budgets for them, and choose how much a model thinks.

@@ -2,7 +2,7 @@
 # LoRA adapter, both pulled from your bucket, run by llama.cpp on this
 # server (feature 16). The app names a logical model; gateway.yaml says
 # which local model, with which adapter, answers it.
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: adapter-from-bucket
 version: "1"
 models:

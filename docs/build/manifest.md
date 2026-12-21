@@ -8,11 +8,23 @@ version: "1.2.0"            # your version label; every deploy also gets a numbe
 blueprint: knowledge-chat   # optional: a ready-made app type
 runtime: python3.12         # or node: handlers in JavaScript (see JavaScript handlers)
 workers: 2                  # worker processes for this app
+scale: {max: 8}             # optional: grow when calls wait for a worker, shrink when idle (Autoscaling)
+realtime: {max_calls: 7}    # optional: a WebSocket / WebRTC connection for many calls at once (Realtime connections)
+pages: {editors: [analyst]} # optional: people save and share generated pages (Generated pages)
+corrections: {approvers: [editor]}  # optional: people correct answers; approved corrections join later answers (Corrections)
+loops: {managers: [manager], kinds: {}}  # optional: promises with an owner, a deadline and the proof that closes them (Loops)
+failures: {names: true}     # optional: failed answers kept, redacted, as test data a person reviews (Test data from failures)
+provenance: {}              # optional: answers signed as made here; C2PA in pictures, audio and video (Content provenance)
+dry_run: {}                 # optional: calls with X-AIApp-Dry-Run change nothing and return a plan (Dry runs)
+voice: {model: speech}      # optional: people talk with a speech model on the realtime connection (Live voice)
+video: {model: vision}      # optional: people share a camera or screen with a model that reads pictures (Live video)
 rate_limit: 600             # requests per minute per client (optional)
 
 models:                     # model names your app uses: app.models.chat, app.models.embedding
   chat:      { provider: openai, model: gpt-4o-mini, fallback: anthropic/claude-haiku-5-5 }
   embedding: { provider: openai, model: text-embedding-3-small }
+  rerank:    { provider: local, model: bge-reranker }
+search: { rerank: rerank, candidates: 30 }   # re-rank every search (optional)
 
 sources:                    # documents to answer from
   - path: ./policies/
@@ -39,6 +51,11 @@ guardrails:                 # checks on requests and answers
 
 mcp:                        # MCP servers whose tools your app can use
   - { name: crm, url: "https://crm.example.com/mcp", headers: { Authorization: "Bearer ${CRM_TOKEN}" } }
+style: { file: style.md, check: true }   # how answers are written (optional)
+prompts: prompts            # the folder of prompt files, versioned apart from deploys (default)
+tools:                      # who may use which tools (optional)
+  sets: { billing: { roles: [billing], tools: [refund_order, "crm__invoice_*"] } }
+  search: { above: 20 }     # with many tools, the model finds the ones it needs
 mcp_server:                 # publish your tools and routes to AI agents
   tools: [lookup_order]
   roles: [mcp]
@@ -53,13 +70,20 @@ ui: chat-widget             # built-in page, or a folder of your own: ui: ./ui
 
 | Section | Guide |
 |---|---|
-| `models` | [Model providers](../install/models.md) |
+| `models` | [Model providers](../install/models.md), [tiers](../install/models.md#tiers) |
 | `usage` | [Usage and cost](../operate/usage.md) |
 | `sources` | [Documents and connectors](documents.md) |
+| `search` | [Re-ranking](storage.md#re-ranking) |
 | `routes`, `runtime` | [Python handlers](handlers.md), [JavaScript handlers](node.md) |
 | `jobs`, `cron`, `topics`, `subscriptions` | [Jobs, schedules and events](jobs-events.md) |
 | `guardrails`, `guardrail_mode` | [Guardrails](guardrails.md) |
-| `mcp`, `agent`, `agent_limits` | [Agents, tools and MCP](agents.md) |
+| `style` | [Style guide and tone](style.md) |
+| `claims` | [Check claims against the sources](handlers.md#check-claims) |
+| `data` | [Retention, zero retention and erasure](../operate/data-lifecycle.md) |
+| `tokenize` | [Personal data behind tokens](../operate/data-lifecycle.md#tokens) |
+| `bias`, `quality` | [Bias tests](testing.md#bias-tests), [AI governance](../operate/ai-governance.md) |
+| `prompts` | [Prompt versions](prompts.md) |
+| `mcp`, `agent`, `agent_limits`, `tools` | [Agents, tools and MCP](agents.md) |
 | `mcp_server` | [Publish apps to AI agents](mcp-server.md) |
 | `auth`, `cors` | [Sign-in](../operate/sign-in.md), [Pages](web.md) |
 | `ui` | [Pages and web components](web.md) |

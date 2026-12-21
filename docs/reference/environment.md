@@ -23,6 +23,7 @@ A flag wins over its variable, and both win over settings saved in [Admin](../op
 | `AIAPP_VLLM` | `--vllm` | vLLM for local models on GPUs |
 | `AIAPP_RESP_ADDR` | `--resp-addr` | serve the [Redis protocol](../build/redis.md) here |
 | `AIAPP_RESP_TLS_CERT`, `AIAPP_RESP_TLS_KEY` | `--resp-tls-cert`, `--resp-tls-key` | TLS for the Redis protocol |
+| `AIAPP_PROVENANCE_CERT`, `AIAPP_PROVENANCE_KEY` | `--provenance-cert`, `--provenance-key` | The certificate chain and ECDSA P-256 key that [marked content](../operate/provenance.md) is signed with (default: one the server makes) |
 | `AIAPP_CLUSTER_ADDR` | `--cluster-addr` | Raft address for [clustering](../operate/cluster.md) (cluster API on the next port) |
 | `AIAPP_CLUSTER_ADVERTISE` | `--cluster-advertise` | the address other nodes use to reach this one |
 | `AIAPP_NODE_ID` | `--node-id` | this node's name in the cluster |

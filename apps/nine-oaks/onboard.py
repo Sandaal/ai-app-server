@@ -8,6 +8,7 @@ import time
 from aiapp import ModelError, app
 
 import booking
+import phone
 import practice
 import records
 import rules
@@ -50,7 +51,7 @@ async def view(m) -> dict:
     finished = all(done.get(k, {}).get("ok") for k, _, _ in STEPS)
     return {"steps": [{"key": k, "title": t, "help": h, **(done.get(k) or {})} for k, t, h in STEPS], "started": s["started"],
             "minutes": round(((max(ends) if finished else ms()) - s["started"]) / 60000), "finished": finished,
-            "system": records.system().name, "rules": await rules.view()}
+            "system": records.system().name, "rules": await rules.view(), "phone": await phone.status()}
 
 
 @action("manager")

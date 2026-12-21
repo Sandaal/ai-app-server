@@ -2,7 +2,7 @@
 # sends the rest to a hosted one. Which questions are easy is learned from
 # the small model itself: `aiapp model tier learn` asks it questions with
 # known answers, and writes the ones it gets right as easy examples.
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: helpdesk-tiers
 version: "1"
 models:

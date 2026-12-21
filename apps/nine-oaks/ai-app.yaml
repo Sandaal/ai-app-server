@@ -14,6 +14,8 @@ routes:
   - { path: /do, handler: "handlers:do", methods: [POST], timeout: 2m }  # everything people do; care.py says who may
   - { path: /page, handler: "handlers:page", methods: [GET] }            # a fax page as it arrived
   - { path: /shared, handler: "handlers:shared", methods: [GET], roles: [referrals] }  # a referral, by the specialist's private link
+  - { path: /phone/sms, handler: "phone:sms", methods: [POST], roles: [phone] }       # texts, from the phone provider (phone.py)
+  - { path: /phone/voice, handler: "phone:voice", methods: [POST], roles: [phone] }   # calls, one spoken turn at a time
   - { path: /outside, handler: "handlers:outside", methods: [POST], roles: [outside] }  # made-up insurers and specialist
 
 loops:

@@ -1,6 +1,6 @@
 # Nine Oaks: a family practice on one platform
 
-> **Needs AI App Server 4.5.0** or later (not released yet).
+> **Needs AI App Server 4.5.0** or later.
 
 A family-medicine group with seven offices and 18 clinicians. One patient's problem goes from her first message to a paid claim, and each person involved works in their own web page:
 
@@ -113,6 +113,18 @@ The manager's workspace has three more pages:
 - **Value**: dollars insurers paid after a refusal was worked, and hours not spent on bookings, faxes, insurance changes and chasing specialists. Each line lists the visits, papers, claims or promises it counts. Hours are counts times the practice's own minutes per task, which Dana sets. Refusals that never happened are not counted as money.
 - **Rules**: which plans the practice accepts, which plans each clinician takes and whether they take new patients, and which offices the AI front desk answers for. An office manager changes these for their own office only. The search for visits reads them every time, and each change is kept with who made it and goes to the audit log.
 - **Setup**: five checks that each run for real: the clinician list (add more as rows of text), the records system, the AI, a trial search in every office, and going live office by office. The clock starts when Dana first opens the page.
+
+## Texts and calls
+
+[phone.py](phone.py) answers texts and calls through any phone provider that sends the common webhook format (Twilio's, which several others accept). The same AI front desk answers, with the same checks: warning words stop it before any model, and a number not on file learns nothing and goes to a person. Calls are spoken turns: the provider turns speech into text, and reads the answer aloud in the patient's language.
+
+To connect a number:
+
+1. Make a key for the provider: `aiapp key create nine-oaks --name phone --role phone`.
+2. Give the app the provider's auth token and the app's public address: set `NINE_OAKS_PHONE_TOKEN` and `NINE_OAKS_PHONE_URL` where the server runs, or enter them on the manager's Setup page.
+3. At the provider, point the number's messages at `https://phone:KEY@<address>/phone/sms` and its calls at `https://phone:KEY@<address>/phone/voice`.
+
+Each request must carry the key, which the server checks, and the provider's signature, which the app checks. Caller ID can be faked, so the phone desk only books and moves visits and takes new insurance after the insurer confirms it. Everything else goes to a person. Replies a person writes in the app are not texted back yet.
 
 ## The simulated week
 

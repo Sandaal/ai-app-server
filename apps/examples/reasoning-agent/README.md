@@ -1,6 +1,6 @@
 # An agent that thinks before it uses tools
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 Some OpenAI models take a reasoning effort and tools together only through the OpenAI Responses API. On Chat Completions they refuse the pair, and the server then leaves the effort out, so the agent thinks less than you asked. `api: responses` on the model sends its calls to the Responses API instead. The handler doesn't change: tools, token counts, retries and the fallback work the same, and the provider keeps nothing (`store: false`).
 
@@ -11,7 +11,7 @@ Some OpenAI models take a reasoning effort and tools together only through the O
 | `tools.py` | the tools: stock and delivery days |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Models → The OpenAI Responses API](https://sandaal.github.io/ai-app-server/install/models/#responses-api) (on the docs site from 4.4.0).
+Guide: [Models → The OpenAI Responses API](https://sandaal.github.io/ai-app-server/install/models/#responses-api).
 
 ## Run it
 

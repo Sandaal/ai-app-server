@@ -1,6 +1,6 @@
 # A cooking assistant that remembers each person (feature 45): it recalls
 # what it knows by meaning, and a model turns what happened into lasting
-# facts. Needs AI App Server 4.4.0.
+# facts. Needs AI App Server 4.5.0.
 app: memory-coach
 version: "1"
 models:

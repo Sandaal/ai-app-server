@@ -1,2 +1,2 @@
 export * from "./index.js";
-export { AIAppApprovals, AIAppChat, AIAppUpload, defineElements } from "./elements.js";
+export { AIAppApprovals, AIAppChat, AIAppUpload, AIAppView, defineElements } from "./elements.js";

@@ -1,6 +1,6 @@
 # Keep personal data home
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 An HR assistant whose model calls stay on your own machines when they hold personal data. Calls without it may use a hosted model when the local one is busy. The app doesn't decide this: the server checks every model call before it leaves.
 
@@ -15,7 +15,7 @@ An HR assistant whose model calls stay on your own machines when they hold perso
 
 The app's own system prompt ("You are Ava…") isn't checked for names, so naming the assistant doesn't keep every call home.
 
-Guide: [Data residency](https://sandaal.github.io/ai-app-server/operate/residency/) (names and addresses on the docs site from 4.4.0).
+Guide: [Data residency](https://sandaal.github.io/ai-app-server/operate/residency/).
 
 ## Run it
 

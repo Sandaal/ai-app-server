@@ -1,6 +1,6 @@
 # Sales insights
 
-Answers questions about your data; the model writes read-only SQL, runs it, and shows you the query.
+Answers questions about your data; the model writes read-only SQL or asks for an approved metric, runs it, and shows you the query and a chart.
 
 ## What's in this folder
 
@@ -34,7 +34,8 @@ curl -X POST -H "Content-Type: application/json" \
 ## Extend it
 
 - **Your database:** add PostgreSQL or SQL Server under `insights.databases` with a login that can only read, and list the `tables` it may use.
-- **Business rules:** put definitions (fiscal year, currency, what "active customer" means) in `insights.instructions`.
+- **Approved metrics:** define each business figure once under `insights.metrics` (what it adds up, which rows it leaves out). The model asks for the metric and the server writes the SQL, so answers agree with how you count. `aiapp metrics sales-insights` lists them.
+- **Business rules:** put other definitions (fiscal year, currency) in `insights.instructions`.
 
 ## Change it and redeploy
 

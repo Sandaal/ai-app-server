@@ -181,6 +181,9 @@
             "tenant_isolation": {
               "type": "boolean"
             },
+            "tenant_keys": {
+              "type": "boolean"
+            },
             "tenants": {
               "items": {
                 "type": "string"
@@ -196,9 +199,30 @@
       },
       "type": "object"
     },
+    "bias": {
+      "additionalProperties": false,
+      "properties": {
+        "max_gap": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "blueprint": {
       "description": "A built-in app type that supplies the routes and handlers (knowledge-chat, document-extraction, ...).",
       "type": "string"
+    },
+    "claims": {
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "classification": {
       "additionalProperties": false,
@@ -274,6 +298,24 @@
       },
       "type": "object"
     },
+    "corrections": {
+      "additionalProperties": false,
+      "properties": {
+        "approvers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "use": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "cors": {
       "additionalProperties": false,
       "description": "Origins of web pages allowed to call the app from the browser.",
@@ -322,6 +364,9 @@
         "erase": {
           "type": "string"
         },
+        "residency": {
+          "type": "string"
+        },
         "retention": {
           "additionalProperties": false,
           "properties": {
@@ -339,6 +384,42 @@
             }
           },
           "type": "object"
+        },
+        "zero_retention": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "dry_run": {
+      "additionalProperties": false,
+      "properties": {
+        "run_tools": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "failures": {
+      "additionalProperties": false,
+      "properties": {
+        "evals": {
+          "type": "boolean"
+        },
+        "from": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "names": {
+          "type": "boolean"
         }
       },
       "type": "object"
@@ -357,6 +438,36 @@
           "type": "string"
         },
         "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "graph": {
+      "additionalProperties": false,
+      "properties": {
+        "hops": {
+          "type": "integer"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "max_passages": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "relations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "types": {
           "items": {
             "type": "string"
           },
@@ -523,6 +634,15 @@
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "tenant_dsn": {
+                "type": "string"
+              },
+              "tenants": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
               }
             },
             "type": "object"
@@ -540,6 +660,48 @@
         },
         "max_steps": {
           "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "database": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "dimensions": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "filter": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "measure": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "only_metrics": {
+          "type": "boolean"
         }
       },
       "type": "object"
@@ -651,6 +813,94 @@
       },
       "type": "array"
     },
+    "learned_skills": {
+      "additionalProperties": false,
+      "description": "Skills learned from solved work: the app proposes a run that worked (app.skills.propose), a person approves a version, and app.skills.run repeats its tool calls without a model; max_steps (default 20).",
+      "properties": {
+        "max_steps": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "loops": {
+      "additionalProperties": false,
+      "properties": {
+        "keep": {
+          "type": "string"
+        },
+        "kinds": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "by_hand": {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              "chase": {
+                "additionalProperties": false,
+                "properties": {
+                  "after": {
+                    "type": "string"
+                  },
+                  "every": {
+                    "type": "string"
+                  },
+                  "max": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "due": {
+                "type": "string"
+              },
+              "handler": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "string"
+              },
+              "proof": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "team": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "managers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
     "mcp": {
       "description": "MCP servers whose tools handlers and agents can call.",
       "items": {
@@ -737,6 +987,25 @@
       },
       "type": "object"
     },
+    "media": {
+      "additionalProperties": false,
+      "description": "Make pictures and recordings searchable: pictures (a model of models: that reads images) describes picture files, figures in PDFs and pictures in Office files; recordings (a speech model) transcribes recordings, each piece with its time; max_pictures per document (default 36, at most 180), min_picture_kb (default 7).",
+      "properties": {
+        "max_pictures": {
+          "type": "integer"
+        },
+        "min_picture_kb": {
+          "type": "integer"
+        },
+        "pictures": {
+          "type": "string"
+        },
+        "recordings": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "meeting_notes": {
       "additionalProperties": false,
       "properties": {
@@ -752,6 +1021,73 @@
       },
       "type": "object"
     },
+    "memory": {
+      "additionalProperties": false,
+      "description": "Long-term memory in three kinds: episodes, facts and procedures, each with keep and max; page (default true) lets people see and delete theirs at /apps/APP/_memory.",
+      "properties": {
+        "episodes": {
+          "additionalProperties": false,
+          "properties": {
+            "keep": {
+              "type": "string"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "facts": {
+          "additionalProperties": false,
+          "properties": {
+            "keep": {
+              "type": "string"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "model": {
+          "type": "string"
+        },
+        "page": {
+          "type": "boolean"
+        },
+        "procedures": {
+          "additionalProperties": false,
+          "properties": {
+            "keep": {
+              "type": "string"
+            },
+            "max": {
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "recall": {
+          "type": "string"
+        },
+        "summarize": {
+          "additionalProperties": false,
+          "properties": {
+            "every": {
+              "type": "string"
+            },
+            "min_episodes": {
+              "type": "integer"
+            },
+            "model": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "mesh": {
       "additionalProperties": false,
       "description": "Make the app an agent in the agent mesh: its department, purpose, skills other agents may call (callers) and the skills it may call (can_call).",
@@ -759,6 +1095,15 @@
         "a2a": {
           "additionalProperties": false,
           "properties": {
+            "agents": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "require_identity": {
+              "type": "boolean"
+            },
             "roles": {
               "items": {
                 "type": "string"
@@ -937,6 +1282,9 @@
       "additionalProperties": {
         "additionalProperties": false,
         "properties": {
+          "api": {
+            "type": "string"
+          },
           "api_key_env": {
             "type": "string"
           },
@@ -955,12 +1303,24 @@
           "fallback": {
             "type": "string"
           },
+          "first_token_timeout": {
+            "type": "string"
+          },
           "model": {
             "type": "string"
           },
           "price": {
             "additionalProperties": false,
             "properties": {
+              "audio_input": {
+                "type": "number"
+              },
+              "audio_output": {
+                "type": "number"
+              },
+              "batch": {
+                "type": "number"
+              },
               "input": {
                 "type": "number"
               },
@@ -983,6 +1343,51 @@
                 "type": "string"
               },
               "threshold": {
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "stall_timeout": {
+            "type": "string"
+          },
+          "tiers": {
+            "additionalProperties": false,
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "easy": {
+                "type": "string"
+              },
+              "embedding": {
+                "type": "string"
+              },
+              "examples": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "q": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "examples_file": {
+                "type": "string"
+              },
+              "hard": {
+                "type": "string"
+              },
+              "long_input": {
+                "type": "integer"
+              },
+              "min_similarity": {
                 "type": "number"
               }
             },
@@ -1014,6 +1419,21 @@
             "type": "string"
           },
           "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "pages": {
+      "additionalProperties": false,
+      "properties": {
+        "editors": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max": {
+          "type": "integer"
         }
       },
       "type": "object"
@@ -1105,12 +1525,34 @@
       },
       "type": "object"
     },
+    "prompts": {
+      "description": "Folder of the app's prompts (default prompts): NAME.md files, read with app.prompts.get(NAME), versioned apart from deploys; change and roll back one in Admin or with aiapp prompts.",
+      "type": "string"
+    },
+    "provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "c2pa": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "watermark": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "quality": {
       "additionalProperties": false,
-      "description": "Grade a sample of live answers against criteria with the judge (or chat) model: criteria, sample (default 0.05), min_pass_rate (0.8), window (24h), min_samples (10). An alert is recorded when the pass rate falls.",
+      "description": "Grade a sample of live answers against criteria with the judge (or chat) model: criteria, sample (default 0.05), min_pass_rate (0.8), window (24h), min_samples (10), tune (a prompt to tune when the pass rate falls). An alert is recorded when the pass rate falls.",
       "properties": {
         "criteria": {
           "type": "string"
+        },
+        "fairness": {
+          "type": "boolean"
         },
         "min_pass_rate": {
           "type": "number"
@@ -1120,6 +1562,9 @@
         },
         "sample": {
           "type": "number"
+        },
+        "tune": {
+          "type": "string"
         },
         "window": {
           "type": "string"
@@ -1151,6 +1596,27 @@
     "rate_limit": {
       "description": "Requests per minute per client (0: the server default).",
       "type": "integer"
+    },
+    "realtime": {
+      "additionalProperties": false,
+      "properties": {
+        "idle": {
+          "type": "string"
+        },
+        "max_calls": {
+          "type": "integer"
+        },
+        "max_sessions": {
+          "type": "integer"
+        },
+        "resume_for": {
+          "type": "string"
+        },
+        "webrtc": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
     },
     "routes": {
       "description": "HTTP routes: POST /apps/APP/PATH runs the handler (module:function).",
@@ -1229,6 +1695,38 @@
       "description": "Handler language: python3.12 (default) or node for JavaScript handlers.",
       "type": "string"
     },
+    "scale": {
+      "additionalProperties": false,
+      "description": "Follow demand: max (the most workers), calls_per_worker (calls one worker takes at once, default 9), target_wait (grow when a call waits longer for a free worker, default 450ms), idle (shrink by one after this long with room to spare, default 90s).",
+      "properties": {
+        "calls_per_worker": {
+          "type": "integer"
+        },
+        "idle": {
+          "type": "string"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "target_wait": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "search": {
+      "additionalProperties": false,
+      "description": "Re-rank search results: rerank: a model of models: (local with rerank: true, or an openai-compatible /rerank endpoint) used for every search; candidates: results it reads (default 4 x k, at least 20; at most 200).",
+      "properties": {
+        "candidates": {
+          "type": "integer"
+        },
+        "rerank": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "sources": {
       "description": "Documents to index for search: local paths or connectors (git, http, s3, azure_blob, sql, sharepoint).",
       "items": {
@@ -1251,6 +1749,30 @@
               },
               "sas": {
                 "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "changes": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "listen": {
+                "type": "string"
+              },
+              "poll": {
+                "type": "string"
+              },
+              "secret": {
+                "type": "string"
+              },
+              "track": {
+                "type": "string"
+              },
+              "webhook": {
+                "type": "boolean"
               }
             },
             "type": "object"
@@ -1510,6 +2032,46 @@
       },
       "type": "object"
     },
+    "style": {
+      "additionalProperties": false,
+      "description": "Style guide: guide (text) or file (Markdown in the app folder), roles [{role, tone}], people (tones a person may choose for themselves: {name: tone}), apply (give it to chat models, default true), check (evaluations and quality samples grade the style).",
+      "properties": {
+        "apply": {
+          "type": "boolean"
+        },
+        "check": {
+          "type": "boolean"
+        },
+        "file": {
+          "type": "string"
+        },
+        "guide": {
+          "type": "string"
+        },
+        "people": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "roles": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "subscriptions": {
       "description": "Handlers that receive each record of a topic, in order.",
       "items": {
@@ -1581,6 +2143,90 @@
       "additionalProperties": {
         "additionalProperties": false,
         "properties": {
+          "clean": {
+            "additionalProperties": false,
+            "properties": {
+              "duplicates": {
+                "additionalProperties": false,
+                "properties": {
+                  "block": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "compare": {
+                    "additionalProperties": {
+                      "type": "number"
+                    },
+                    "type": "object"
+                  },
+                  "on_duplicate": {
+                    "type": "string"
+                  },
+                  "review": {
+                    "type": "number"
+                  },
+                  "same": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "fields": {
+                "additionalProperties": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "case": {
+                      "type": "string"
+                    },
+                    "country": {
+                      "type": "string"
+                    },
+                    "currency_field": {
+                      "type": "string"
+                    },
+                    "day_first": {
+                      "type": "boolean"
+                    },
+                    "lookup": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "copy": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "match": {
+                          "type": "string"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "review": {
+                          "type": "number"
+                        },
+                        "table": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "indexes": {
             "items": {
               "additionalProperties": false,
@@ -1601,6 +2247,71 @@
           }
         },
         "type": "object"
+      },
+      "description": "app.table documents: each table's indexes (fields, order_by), and clean: fields (type: text, name, email, phone, date, number, money, country or code; lookup: a reference table), duplicates (compare: field weights, block: keys, same: 0.9, review: 0.72, on_duplicate: merge or keep) for app.clean.",
+      "type": "object"
+    },
+    "tokenize": {
+      "additionalProperties": false,
+      "properties": {
+        "in_code": {
+          "type": "boolean"
+        },
+        "keep": {
+          "type": "string"
+        },
+        "restore_roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "types": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "tools": {
+      "additionalProperties": false,
+      "description": "Tool catalog: sets (name: {roles, tools}) give each role only its tools (names or patterns: python_tool, server__tool, agent__skill); search: {above, offer} lets the model find tools when a caller has many.",
+      "properties": {
+        "search": {
+          "additionalProperties": false,
+          "properties": {
+            "above": {
+              "type": "integer"
+            },
+            "offer": {
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "sets": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "roles": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "tools": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "type": "object"
+        }
       },
       "type": "object"
     },
@@ -1667,8 +2378,137 @@
       "description": "Your app's version, shown in aiapp versions and used by aiapp rollback --to.",
       "type": "string"
     },
+    "video": {
+      "additionalProperties": false,
+      "properties": {
+        "every": {
+          "type": "integer"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "keep": {
+          "type": "string"
+        },
+        "max_frame_kb": {
+          "type": "integer"
+        },
+        "max_minutes": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "watch": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "voice": {
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "type": "string"
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "keep": {
+          "type": "string"
+        },
+        "max_minutes": {
+          "type": "integer"
+        },
+        "model": {
+          "type": "string"
+        },
+        "notice": {
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "transcribe": {
+          "type": "string"
+        },
+        "translate": {
+          "type": "string"
+        },
+        "voice": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "watch": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cooldown": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "every": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "handler": {
+            "type": "string"
+          },
+          "job": {
+            "type": "string"
+          },
+          "learn": {
+            "type": "integer"
+          },
+          "measure": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "min_change": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sensitivity": {
+            "type": "number"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "workers": {
-      "description": "Worker processes for this app (default 2).",
+      "description": "Worker processes for this app (default 2); with scale:, the least.",
       "type": "integer"
     }
   },

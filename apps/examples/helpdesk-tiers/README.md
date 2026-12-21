@@ -1,6 +1,6 @@
 # A help desk that learns which questions are easy
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 An IT help desk that answers easy questions with a small model on your own machine, for free, and sends the rest to a hosted model. Which questions are easy isn't guessed from words: it is learned from the small model itself.
 
@@ -16,7 +16,7 @@ An IT help desk that answers easy questions with a small model on your own machi
 | `tiers.yaml` | the examples, as `aiapp model tier learn` wrote them: Qwen2.5 3B got 17 of the 27 questions right |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Learn from your own questions](https://sandaal.github.io/ai-app-server/install/models/#tier-examples) (on the docs site from 4.4.0).
+Guide: [Learn from your own questions](https://sandaal.github.io/ai-app-server/install/models/#tier-examples).
 
 ## Run it
 

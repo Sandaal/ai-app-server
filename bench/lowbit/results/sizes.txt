@@ -1,0 +1,8 @@
+1187801280 /m/bitnet-i2s/ggml-model-i2_s.gguf
+895749056 /m/bitnet-tq2/bitnet-b1.58-2B-4T-TQ2_0.gguf
+1140516000 /m/qwen/Qwen2.5-3B-Instruct-IQ2_M.gguf
+1391836320 /m/qwen/Qwen2.5-3B-Instruct-IQ3_XS.gguf
+1274756256 /m/qwen/Qwen2.5-3B-Instruct-Q2_K.gguf
+1590475936 /m/qwen/Qwen2.5-3B-Instruct-Q3_K_M.gguf
+1929903264 /m/qwen/Qwen2.5-3B-Instruct-Q4_K_M.gguf
+3285476512 /m/qwen/Qwen2.5-3B-Instruct-Q8_0.gguf

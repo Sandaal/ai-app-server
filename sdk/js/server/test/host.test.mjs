@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as protoLoader from "@grpc/proto-loader";
 import { toStruct, fromStruct, toBytes } from "../dist/host.js";
-import { Request, Response } from "../dist/request.js";
+import { Request, Response, uiPage } from "../dist/request.js";
 import { guardrails } from "../dist/index.js";
 
 const descriptor = JSON.parse(readFileSync(new URL("../src/proto.json", import.meta.url)));
@@ -39,6 +39,14 @@ test("Request reads the invocation message", () => {
   assert.equal(r.sessionId, "s1");
   assert.ok(r.principal.hasRole("admin"));
   assert.equal(r.principal.tenant, "t1");
+  assert.equal(r.transport, "http");
+  assert.equal(new Request({ headers: { "X-AIApp-Transport": "websocket" } }).transport, "websocket");
+});
+
+test("uiPage marks a generated page", () => {
+  const r = uiPage({ blocks: [{ type: "text", text: "hi" }] });
+  assert.equal(r.contentType, "application/vnd.aiapp.ui+json");
+  assert.deepEqual(JSON.parse(r.body), { blocks: [{ type: "text", text: "hi" }] });
 });
 
 test("Response and guardrail decisions", () => {

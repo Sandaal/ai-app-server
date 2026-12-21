@@ -78,3 +78,18 @@ test("call, get, upload and approvals", async () => {
   assert.equal(c.openAIBaseURL(), s.url + "/apps/inv/v1");
   await s.close();
 });
+
+test("source fetches a citation's original with the key and keeps the fragment", async () => {
+  const h = "ab".repeat(32);
+  const s = await fakeServer({
+    [`GET /apps/hr/_sources/${h}`]: (req, body, res) => { res.writeHead(200, { "Content-Type": "audio/mpeg" }); res.end("ID3data"); },
+  });
+  const c = new AIAppClient({ app: "hr", baseUrl: s.url, apiKey: "aiapp_k" });
+  const r = await c.source(`/apps/hr/_sources/${h}#t=95`);
+  assert.equal(r.fragment, "#t=95");
+  assert.equal(r.contentType, "audio/mpeg");
+  assert.equal(await r.file.text(), "ID3data");
+  assert.equal(s.seen[0].headers.authorization, "Bearer aiapp_k");
+  await assert.rejects(c.source(`/apps/other/_sources/${h}`), /not a source link/);
+  await s.close();
+});

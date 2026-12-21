@@ -68,7 +68,7 @@ Four more to know:
 
 - **Evaluations:** [run the app's test questions](../build/testing.md#evaluations-aiapp-eval) and see which answers got worse.
 - **Customer organizations:** for an app several companies use, [see, name and limit each one](sign-in.md#several-organizations).
-- **Models:** also whether [earlier answers are given again](../install/models.md#answers-given-again).
+- **Models:** also whether [earlier answers are given again](../install/models.md#answers-given-again), which model [re-ranks search results](../build/storage.md#re-ranking), and **Try a search** to compare results with and without it (on the server machine only).
 - **Events and Kafka:** also whether each [Kafka bridge](../build/kafka.md#watch-them) is connected.
 
 **Quotas, keys and secrets** take effect at once. **Other changes to an app** start a new version of it, with the same code and no downtime. Select **Undo** to go back.

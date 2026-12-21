@@ -1,4 +1,5 @@
 // AIAppClient calls one AI App Server app from a browser or Node 18+.
+import { RealtimeConnection } from "./realtime.js";
 /** An error answer from the server, with its code (invalid_api_key, rate_limited, blocked_by_guardrail...). */
 export class AIAppError extends Error {
     constructor(status, code, message, invocationId = "", guardrail, retryAfter) {
@@ -21,6 +22,147 @@ export class AIAppClient {
         this.approvals = {
             pending: async () => (await readBody(await this.request("GET", "/_approvals/pending"))),
             decide: async (id, approve, comment = "") => (await readBody(await this.request("POST", "/_approvals/decide", JSON.stringify({ id, approve, comment }), { headers: { "Content-Type": "application/json" } }))),
+        };
+        /**
+         * Saved generated pages, for apps with pages: in ai-app.yaml (ADR 0118). Shared pages are
+         * seen by everyone who may call the app; update sends the version you read and fails with
+         * a 409 AIAppError when someone saved in between (get the page again and retry). edit
+         * changes blocks instead (ADR 0132), so people editing different blocks don't collide.
+         */
+        this.pages = {
+            list: async () => (await readBody(await this.request("GET", "/_pages"))),
+            get: async (id) => (await readBody(await this.request("GET", "/_pages/" + encodeURIComponent(id), null, { headers: { Accept: "application/json" } }))),
+            create: async (p) => (await readBody(await this.request("POST", "/_pages", JSON.stringify(p), { headers: { "Content-Type": "application/json" } }))),
+            update: async (id, p) => (await readBody(await this.request("PUT", "/_pages/" + encodeURIComponent(id), JSON.stringify(p), { headers: { "Content-Type": "application/json" } }))),
+            delete: async (id) => { await this.request("DELETE", "/_pages/" + encodeURIComponent(id)); },
+            /**
+             * Changes a page block by block, from the version you read. Each change lands unless it
+             * touches a block (or the title) someone changed after that version: those come back in
+             * conflicts, with the block as it is now. Resolves with the page either way; throws only
+             * for other errors (403, 400).
+             */
+            edit: async (id, e) => {
+                const headers = { "Content-Type": "application/json" };
+                const auth = await this.authHeader();
+                if (auth)
+                    headers["Authorization"] = auth;
+                const resp = await this.fetchImpl(this.url("/_pages/" + encodeURIComponent(id)), { method: "PATCH", headers, body: JSON.stringify(e) });
+                if (resp.status === 409) {
+                    const b = (await resp.json());
+                    return { ...b, applied: 0 };
+                }
+                if (!resp.ok)
+                    throw await errorFrom(resp);
+                return (await resp.json());
+            },
+            /** Says you have the page open, and which block you are changing; others see it in watch's onPresence. Repeat within 30 seconds. */
+            here: async (id, at = {}) => (await readBody(await this.request("POST", "/_pages/" + encodeURIComponent(id) + "/presence", JSON.stringify(at), { headers: { "Content-Type": "application/json" } }))),
+            /** Says you have left the page. */
+            leave: async (id) => { await this.request("DELETE", "/_pages/" + encodeURIComponent(id) + "/presence"); },
+            /**
+             * Calls onPage with each new version until the signal aborts; resolves when the page is
+             * deleted. onHello says who you are and whether you may change the page; onPresence who is on it.
+             */
+            watch: async (id, onPage, opts = {}) => {
+                for (;;) {
+                    const resp = await this.request("GET", "/_pages/" + encodeURIComponent(id) + "/events", null, { signal: opts.signal, headers: { Accept: "text/event-stream" } });
+                    if (!resp.body)
+                        return;
+                    for await (const ev of sseEvents(resp.body)) {
+                        if (ev.event === "deleted")
+                            return;
+                        if (ev.event === "page")
+                            onPage(JSON.parse(ev.data));
+                        if (ev.event === "hello")
+                            opts.onHello?.(JSON.parse(ev.data));
+                        if (ev.event === "presence")
+                            opts.onPresence?.(JSON.parse(ev.data).here || []);
+                    }
+                    if (opts.signal?.aborted)
+                        return;
+                }
+            },
+        };
+        /**
+         * Promises, for apps with loops: in ai-app.yaml (ADR 0140). The team of a loop sees and works on it;
+         * the person it was promised to sees where it stands; can says what the signed-in person may do.
+         */
+        this.loops = {
+            /** status: open, late, stuck, asked (a question waits for you), mine, closed, cancelled or all. */
+            list: async (q = {}) => (await readBody(await this.request("GET", "/_loops", null, { query: loopQuery(q) }))),
+            get: async (id) => (await readBody(await this.request("GET", "/_loops/" + encodeURIComponent(id)))).loop,
+            open: async (l) => (await readBody(await this.request("POST", "/_loops", JSON.stringify(l), { headers: { "Content-Type": "application/json" } }))).loop,
+            /** Says something to the team, asks a role (to) or answers a message (re). */
+            say: (id, text, o = {}) => this.loopDo(id, "say", { text, ...o }),
+            next: (id, text, o = {}) => this.loopDo(id, "next", { text, ...o }),
+            /** Gives it to another role of its team. */
+            hand: (id, to, text = "") => this.loopDo(id, "hand", { to, text }),
+            /** Takes it yourself, for your role. */
+            take: (id) => this.loopDo(id, "take", {}),
+            /** Supplies a proof by hand, where by_hand: lets your role. */
+            prove: (id, proof, ref, text = "") => this.loopDo(id, "prove", { proof, ref, text }),
+            extend: (id, due, why) => this.loopDo(id, "extend", { due, why }),
+            cancel: (id, why) => this.loopDo(id, "cancel", { why }),
+            retract: (id, proof, why) => this.loopDo(id, "retract", { proof, why }),
+            /** Calls onChange with the list now and whenever any loop changes, until the signal aborts. */
+            watch: async (onChange, o = {}) => {
+                const { signal, ...q } = o;
+                for (let rev = "", failed = 0; !signal?.aborted;) {
+                    try {
+                        const l = (await readBody(await this.request("GET", "/_loops", null, { signal, query: { ...loopQuery(q), ...(rev ? { since: rev, wait: "25" } : {}) } })));
+                        failed = 0;
+                        rev = l.rev;
+                        if (!l.unchanged)
+                            onChange(l);
+                    }
+                    catch (e) {
+                        if (signal?.aborted)
+                            return;
+                        if (e instanceof AIAppError && e.status >= 400 && e.status < 500)
+                            throw e;
+                        await new Promise((r) => setTimeout(r, Math.min(1000 * 2 ** failed++, 27000)));
+                    }
+                }
+            },
+        };
+        /**
+         * Corrections to answers, for apps with corrections: in ai-app.yaml (ADR 0119). Anyone signed
+         * in proposes one and sees their own; approvers see all and approve, reject or retire them.
+         * An approved correction joins later answers it is relevant to; nobody approves their own.
+         */
+        this.corrections = {
+            propose: async (c) => (await readBody(await this.request("POST", "/_corrections", JSON.stringify({ text: c.text, question: c.question, answer: c.answer,
+                invocation_id: c.invocationId }), { headers: { "Content-Type": "application/json" } }))),
+            list: async (status = "") => (await readBody(await this.request("GET", "/_corrections", null, { query: status ? { status } : undefined }))),
+            get: async (id) => (await readBody(await this.request("GET", "/_corrections/" + encodeURIComponent(id)))),
+            approve: (id, note = "") => this.decideCorrection(id, "approve", note),
+            reject: (id, note = "") => this.decideCorrection(id, "reject", note),
+            /** Takes an approved correction out of every later answer. */
+            retire: (id, note = "") => this.decideCorrection(id, "retire", note),
+        };
+        /**
+         * Content provenance (ADR 0122): apps with provenance: mark what they send. verify asks the
+         * server whether content was made here: by the signed record sent with it (the
+         * X-AIApp-Provenance header, as record), the record kept for its hash, or an embedded C2PA
+         * manifest. Pass the bytes exactly as they arrived.
+         */
+        this.provenance = {
+            verify: async (content, o = {}) => {
+                const headers = { "Content-Type": o.contentType || (content instanceof Blob && content.type) || "application/octet-stream" };
+                if (o.record)
+                    headers["X-AIApp-Provenance"] = o.record;
+                const resp = await this.fetchImpl(this.baseUrl + "/provenance/verify", { method: "POST", headers, body: content });
+                if (!resp.ok)
+                    throw await errorFrom(resp);
+                return (await resp.json());
+            },
+            /** The certificate marks are signed with. */
+            signer: async () => {
+                const resp = await this.fetchImpl(this.baseUrl + "/.well-known/aiapp-provenance", { method: "GET" });
+                if (!resp.ok)
+                    throw await errorFrom(resp);
+                return (await resp.json());
+            },
         };
         /** Concern reporting, for apps with feedback: in ai-app.yaml (ISO/IEC 42001 A.8.3). */
         this.concerns = {
@@ -82,6 +224,22 @@ export class AIAppClient {
             throw await errorFrom(resp);
         return resp;
     }
+    /**
+     * Fetches the original of an indexed document from a citation's or a
+     * search hit's link (/apps/APP/_sources/HASH#page=3 or #t=95), with the
+     * client's key or token. Returns the file and where to open it:
+     * show it with URL.createObjectURL(file) + fragment, so a PDF opens at
+     * the page and an audio or video element starts at the second.
+     */
+    async source(link, opts = {}) {
+        const [path, frag = ""] = link.split("#", 2);
+        const prefix = `/apps/${encodeURIComponent(this.app)}/`;
+        const at = path.indexOf(prefix);
+        if (at < 0 || !path.slice(at + prefix.length).startsWith("_sources/"))
+            throw new Error("not a source link of app " + this.app + ": " + link);
+        const resp = await this.request("GET", "/" + path.slice(at + prefix.length), null, opts);
+        return { file: await resp.blob(), fragment: frag ? "#" + frag : "", contentType: resp.headers.get("Content-Type") || "" };
+    }
     /** POSTs JSON (or nothing) to a route and returns the parsed reply (text if it isn't JSON). */
     async call(route, body, opts = {}) {
         const init = body === undefined ? null : JSON.stringify(body);
@@ -90,6 +248,14 @@ export class AIAppClient {
             headers["Content-Type"] = "application/json";
         const resp = await this.request("POST", route, init, { ...opts, headers });
         return (await readBody(resp));
+    }
+    /**
+     * A dry run of a route (ADR 0124), for apps with dry_run: in ai-app.yaml: it runs against a
+     * copy of the app's data, and of the agents it calls, and nothing changes. The result is the
+     * handler's reply and the plan: the values that would change and what would happen.
+     */
+    async dryRun(route, body, opts = {}) {
+        return this.call(route, body, { ...opts, headers: { ...(opts.headers || {}), "X-AIApp-Dry-Run": "true" } });
     }
     /** GETs a route and returns the parsed reply. */
     async get(route, opts = {}) {
@@ -215,7 +381,22 @@ export class AIAppClient {
         });
         return (await readBody(resp));
     }
+    /**
+     * Opens a realtime connection (the app needs realtime: in ai-app.yaml):
+     * one WebSocket, or WebRTC data channel, for many calls at once, that
+     * resumes by itself after a network drop. Use its call() and stream().
+     */
+    async realtime(opts = {}) {
+        return new RealtimeConnection({ url: this.url("/_realtime"), auth: () => this.authHeader(), fetch: this.fetchImpl }, opts).open();
+    }
+    async loopDo(id, verb, body) {
+        return (await readBody(await this.request("POST", "/_loops/" + encodeURIComponent(id) + "/" + verb, JSON.stringify(body), { headers: { "Content-Type": "application/json" } }))).loop;
+    }
+    async decideCorrection(id, verb, note) {
+        return (await readBody(await this.request("POST", "/_corrections/" + encodeURIComponent(id) + "/" + verb, JSON.stringify({ note }), { headers: { "Content-Type": "application/json" } })));
+    }
 }
+const loopQuery = (q) => Object.fromEntries(Object.entries(q).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
 async function readBody(resp) {
     const text = await resp.text();
     if ((resp.headers.get("Content-Type") || "").includes("json") || /^[[{]/.test(text.trim())) {

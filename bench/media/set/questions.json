@@ -1,0 +1,257 @@
+[
+ {
+  "q": "Which region had the highest Q3 sales?",
+  "source": "q3-sales.png",
+  "answers": [
+   "west"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "What were Q3 sales in the South region?",
+  "source": "q3-sales.png",
+  "answers": [
+   "45"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "How many monthly active users were there in April?",
+  "source": "active-users.png",
+  "answers": [
+   "16.2",
+   "16,200",
+   "16200"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "In which month did monthly active users fall?",
+  "source": "active-users.png",
+  "answers": [
+   "may"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "What share of the project budget goes to travel?",
+  "source": "budget-split.png",
+  "answers": [
+   "18"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "What is the smallest part of the project budget?",
+  "source": "budget-split.png",
+  "answers": [
+   "training"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "Which category had the most support tickets in November?",
+  "source": "tickets.png",
+  "answers": [
+   "shipping"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "How many login tickets were there in November?",
+  "source": "tickets.png",
+  "answers": [
+   "87"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "In the purchase approval process, who approves right after the team lead?",
+  "source": "approval-flow.png",
+  "answers": [
+   "finance"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "Above what amount must a director approve a purchase?",
+  "source": "approval-flow.png",
+  "answers": [
+   "5,000",
+   "5000"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "How much energy was used in 2025, in MWh?",
+  "source": "annual-report.pdf",
+  "answers": [
+   "297"
+  ],
+  "page": 2,
+  "at": null
+ },
+ {
+  "q": "In which year was energy use highest?",
+  "source": "annual-report.pdf",
+  "answers": [
+   "2021"
+  ],
+  "page": 2,
+  "at": null
+ },
+ {
+  "q": "How many IT staff were there in 2025?",
+  "source": "annual-report.pdf",
+  "answers": [
+   "24"
+  ],
+  "page": 3,
+  "at": null
+ },
+ {
+  "q": "Which department had fewer staff in 2025 than in 2024?",
+  "source": "annual-report.pdf",
+  "answers": [
+   "admin"
+  ],
+  "page": 3,
+  "at": null
+ },
+ {
+  "q": "What was the customer satisfaction score in Q3 2025?",
+  "source": "annual-report.pdf",
+  "answers": [
+   "6.8"
+  ],
+  "page": 4,
+  "at": null
+ },
+ {
+  "q": "In which quarter of 2025 was customer satisfaction highest?",
+  "source": "annual-report.pdf",
+  "answers": [
+   "q4",
+   "fourth"
+  ],
+  "page": 4,
+  "at": null
+ },
+ {
+  "q": "Which carrier delivers fastest on average?",
+  "source": "carrier-review.docx",
+  "answers": [
+   "swiftship"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "What is CargoLine's average delivery time?",
+  "source": "carrier-review.docx",
+  "answers": [
+   "4.6"
+  ],
+  "page": null,
+  "at": null
+ },
+ {
+  "q": "When is the Leeds warehouse closed?",
+  "source": "ops-standup.mp3",
+  "answers": [
+   "friday"
+  ],
+  "page": null,
+  "at": 25
+ },
+ {
+  "q": "What was the on-time delivery rate last week?",
+  "source": "ops-standup.mp3",
+  "answers": [
+   "94",
+   "ninety-four",
+   "ninety four"
+  ],
+  "page": null,
+  "at": 55
+ },
+ {
+  "q": "Who will lead the returns project?",
+  "source": "ops-standup.mp3",
+  "answers": [
+   "priya"
+  ],
+  "page": null,
+  "at": 90
+ },
+ {
+  "q": "What marketing budget did the board approve?",
+  "source": "board-call.mp3",
+  "answers": [
+   "200,000",
+   "200000",
+   "two hundred thousand",
+   "200 000",
+   "$200k",
+   "200k"
+  ],
+  "page": null,
+  "at": 30
+ },
+ {
+  "q": "Where will the new office open?",
+  "source": "board-call.mp3",
+  "answers": [
+   "lisbon"
+  ],
+  "page": null,
+  "at": 70
+ },
+ {
+  "q": "When is the next board call?",
+  "source": "board-call.mp3",
+  "answers": [
+   "14",
+   "fourteenth"
+  ],
+  "page": null,
+  "at": 110
+ },
+ {
+  "q": "Where are hard hats required?",
+  "source": "safety-briefing.mp3",
+  "answers": [
+   "zone c"
+  ],
+  "page": null,
+  "at": 20
+ },
+ {
+  "q": "Where is the fire assembly point?",
+  "source": "safety-briefing.mp3",
+  "answers": [
+   "north car park"
+  ],
+  "page": null,
+  "at": 60
+ },
+ {
+  "q": "Who must incidents be reported to?",
+  "source": "safety-briefing.mp3",
+  "answers": [
+   "marcus"
+  ],
+  "page": null,
+  "at": 95
+ }
+]

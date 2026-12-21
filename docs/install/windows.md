@@ -48,7 +48,7 @@ The first time, your browser opens the server's [home page](index.md#the-welcome
 | Option | Command |
 |---|---|
 | Start automatically when you sign in | `powershell -ExecutionPolicy Bypass -File install.ps1 -Service` |
-| A specific version | `... install.ps1 -Version v4.3.0` |
+| A specific version | `... install.ps1 -Version v4.5.0` |
 | Offline install | download the zip and `SHA256SUMS` from [Download](../download.md), then `... install.ps1 -Archive .\aiapp_4.0.1_windows_amd64.zip` |
 | By hand | [Install without a script](#install-without-a-script) |
 

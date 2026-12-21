@@ -11,6 +11,22 @@ insights:
   # databases:       # PostgreSQL or SQL Server, with a login that can only read:
   #   - { name: sales, driver: postgres, dsn: "${SALES_DB}", tables: [orders, customers], max_rows: 200 }
   instructions: "Amounts are in EUR. Quarters are calendar quarters."
+  metrics:           # approved figures: the server writes their SQL (see the docs: Questions about data)
+    - name: revenue
+      description: Order totals
+      database: files
+      from: sales
+      measure: SUM(total)
+      time: date
+      dimensions: { region: region, product: product }
+      unit: EUR
+    - name: units
+      description: Items sold
+      database: files
+      from: sales
+      measure: SUM(quantity)
+      time: date
+      dimensions: { region: region, product: product }
 
 guardrails: [pii-redaction]   # redact emails, phone and card numbers before they reach the model
 ui: insights-widget            # ask questions at /apps/sales-insights/

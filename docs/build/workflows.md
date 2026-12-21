@@ -59,6 +59,10 @@ support:      # or agent:
   approval_timeout: 24h
 ```
 
+## Work without fixed steps
+
+A workflow suits steps you know beforehand. For a promise that people move along for days or weeks, such as a referral or a refund, use a [loop](loops.md): it has an owner and a deadline, and closes when its proof arrives.
+
 ## Follow a workflow
 
 `aiapp jobs APP` and `aiapp jobs show APP ID` show its state (`waiting` while an approval is pending), and `aiapp trace ID` shows its steps.

@@ -1,6 +1,6 @@
 # Run with Docker
 
-The image is `ghcr.io/sandaal/aiapp-server` for amd64 and arm64. Tags: `latest`, a minor line such as `4.3`, or an exact version such as `4.3.0`. Add `-hardened` for the [hardened image](fedramp.md) (from 4.1.0).
+The image is `ghcr.io/sandaal/aiapp-server` for amd64 and arm64. Tags: `latest`, a minor line such as `4.5`, or an exact version such as `4.5.0`. Add `-hardened` for the [hardened image](fedramp.md) (from 4.1.0).
 
 ## Start a server
 

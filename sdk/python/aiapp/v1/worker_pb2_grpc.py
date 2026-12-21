@@ -301,6 +301,56 @@ class HostStub:
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.ExtractRequest.SerializeToString,
                 response_deserializer=aiapp_dot_v1_dot_worker__pb2.ExtractResponse.FromString,
                 _registered_method=True)
+        self.CheckClaims = channel.unary_unary(
+                '/aiapp.v1.Host/CheckClaims',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.CheckClaimsRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.CheckClaimsResponse.FromString,
+                _registered_method=True)
+        self.Detokenize = channel.unary_unary(
+                '/aiapp.v1.Host/Detokenize',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.DetokenizeRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.DetokenizeResponse.FromString,
+                _registered_method=True)
+        self.MemoryRemember = channel.unary_unary(
+                '/aiapp.v1.Host/MemoryRemember',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MemoryRememberRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MemoryItem.FromString,
+                _registered_method=True)
+        self.MemoryRecall = channel.unary_unary(
+                '/aiapp.v1.Host/MemoryRecall',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MemoryRecallRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MemoryItems.FromString,
+                _registered_method=True)
+        self.MemoryForget = channel.unary_unary(
+                '/aiapp.v1.Host/MemoryForget',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MemoryForgetRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MemoryForgetResponse.FromString,
+                _registered_method=True)
+        self.SkillPropose = channel.unary_unary(
+                '/aiapp.v1.Host/SkillPropose',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.SkillProposeRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.SkillProposal.FromString,
+                _registered_method=True)
+        self.SkillNext = channel.unary_unary(
+                '/aiapp.v1.Host/SkillNext',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.SkillNextRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.SkillNextResponse.FromString,
+                _registered_method=True)
+        self.SkillChoose = channel.unary_unary(
+                '/aiapp.v1.Host/SkillChoose',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.SkillChooseRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.SkillChoice.FromString,
+                _registered_method=True)
+        self.CleanRecord = channel.unary_unary(
+                '/aiapp.v1.Host/CleanRecord',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.CleanRecordRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.CleanRecordResponse.FromString,
+                _registered_method=True)
+        self.CleanReview = channel.unary_unary(
+                '/aiapp.v1.Host/CleanReview',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.CleanReviewRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.CleanReviewResponse.FromString,
+                _registered_method=True)
         self.Redact = channel.unary_unary(
                 '/aiapp.v1.Host/Redact',
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.RedactRequest.SerializeToString,
@@ -361,6 +411,21 @@ class HostStub:
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.ToolCallRequest.SerializeToString,
                 response_deserializer=aiapp_dot_v1_dot_worker__pb2.ToolCallResponse.FromString,
                 _registered_method=True)
+        self.PromptGet = channel.unary_unary(
+                '/aiapp.v1.Host/PromptGet',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.PromptGetRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.PromptGetResponse.FromString,
+                _registered_method=True)
+        self.ModelBatch = channel.unary_unary(
+                '/aiapp.v1.Host/ModelBatch',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.ModelBatchRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.BatchInfo.FromString,
+                _registered_method=True)
+        self.BatchGet = channel.unary_unary(
+                '/aiapp.v1.Host/BatchGet',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.BatchGetRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.BatchInfo.FromString,
+                _registered_method=True)
         self.ApprovalRequest = channel.unary_unary(
                 '/aiapp.v1.Host/ApprovalRequest',
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.ApprovalRequestMsg.SerializeToString,
@@ -370,6 +435,36 @@ class HostStub:
                 '/aiapp.v1.Host/SQLQuery',
                 request_serializer=aiapp_dot_v1_dot_worker__pb2.SQLRequest.SerializeToString,
                 response_deserializer=aiapp_dot_v1_dot_worker__pb2.SQLResponse.FromString,
+                _registered_method=True)
+        self.MetricQuery = channel.unary_unary(
+                '/aiapp.v1.Host/MetricQuery',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.MetricRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.MetricResponse.FromString,
+                _registered_method=True)
+        self.Graph = channel.unary_unary(
+                '/aiapp.v1.Host/Graph',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.GraphRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.GraphResponse.FromString,
+                _registered_method=True)
+        self.Corrections = channel.unary_unary(
+                '/aiapp.v1.Host/Corrections',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.CorrectionsRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.CorrectionsResponse.FromString,
+                _registered_method=True)
+        self.Loops = channel.unary_unary(
+                '/aiapp.v1.Host/Loops',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.LoopsRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.LoopsResponse.FromString,
+                _registered_method=True)
+        self.Failures = channel.unary_unary(
+                '/aiapp.v1.Host/Failures',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.FailuresRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.FailuresResponse.FromString,
+                _registered_method=True)
+        self.Provenance = channel.unary_unary(
+                '/aiapp.v1.Host/Provenance',
+                request_serializer=aiapp_dot_v1_dot_worker__pb2.ProvenanceRequest.SerializeToString,
+                response_deserializer=aiapp_dot_v1_dot_worker__pb2.ProvenanceResponse.FromString,
                 _registered_method=True)
         self.EventPublish = channel.unary_unary(
                 '/aiapp.v1.Host/EventPublish',
@@ -536,6 +631,76 @@ class HostServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def CheckClaims(self, request, context):
+        """Claim check (app.check_claims): each sentence of an answer checked
+        against the passages it came from (ADR 0099)
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Detokenize(self, request, context):
+        """Detokenize puts back the personal data behind tokens (ADR 0103), when
+        the app's tokenize allows it for this call; each restore is audited.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MemoryRemember(self, request, context):
+        """Memory (ADR 0107): episodes, facts and procedures, kept apart, with
+        their source. A person's memory is under their subject, so erasure and
+        legal holds cover it; work influenced by untrusted input is marked.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MemoryRecall(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MemoryForget(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SkillPropose(self, request, context):
+        """Skills (ADR 0108): a solved run proposed as a skill; a person approves
+        a version before it runs. SkillNext walks a run one tool call at a time.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SkillNext(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SkillChoose(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CleanRecord(self, request, context):
+        """Clean records (ADR 0110): normalize, look up, find duplicates; unsure ones wait for a person.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CleanReview(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Redact(self, request, context):
         """Redaction (app.redact): PII blacked out in scans and images
         """
@@ -616,6 +781,26 @@ class HostServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def PromptGet(self, request, context):
+        """The app's prompts, versioned apart from its deploys (ADR 0093).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ModelBatch(self, request, context):
+        """Provider batch APIs: many chat requests answered within a day at a lower price (ADR 0095)
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def BatchGet(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ApprovalRequest(self, request, context):
         """Human approvals for workflows (idempotent per job and key)
         """
@@ -625,6 +810,54 @@ class HostServicer:
 
     def SQLQuery(self, request, context):
         """Read-only SQL over the databases in the manifest's insights: section
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def MetricQuery(self, request, context):
+        """Metrics (app.metrics): approved business figures under insights.metrics,
+        compiled to SQL by the core, and run on databases (ADR 0111).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Graph(self, request, context):
+        """Knowledge graph (app.graph): entities and relations read from the
+        app's documents, each relation with its passages (ADR 0112).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Corrections(self, request, context):
+        """Corrections (app.corrections): what people corrected in answers,
+        proposed with its source and used only once approved (ADR 0119).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Loops(self, request, context):
+        """Loops (app.loops): promises with an owner, a deadline and the proof
+        that closes them (ADR 0140).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Failures(self, request, context):
+        """Failures (app.failures): failures a handler reports, kept redacted as
+        test data for a person to review (ADR 0121).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def Provenance(self, request, context):
+        """Provenance (app.provenance.mark): content marked as made here, with a
+        signed record and, for media, an embedded C2PA manifest (ADR 0122).
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -779,6 +1012,56 @@ def add_HostServicer_to_server(servicer, server):
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.ExtractRequest.FromString,
                     response_serializer=aiapp_dot_v1_dot_worker__pb2.ExtractResponse.SerializeToString,
             ),
+            'CheckClaims': grpc.unary_unary_rpc_method_handler(
+                    servicer.CheckClaims,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.CheckClaimsRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.CheckClaimsResponse.SerializeToString,
+            ),
+            'Detokenize': grpc.unary_unary_rpc_method_handler(
+                    servicer.Detokenize,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.DetokenizeRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.DetokenizeResponse.SerializeToString,
+            ),
+            'MemoryRemember': grpc.unary_unary_rpc_method_handler(
+                    servicer.MemoryRemember,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MemoryRememberRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MemoryItem.SerializeToString,
+            ),
+            'MemoryRecall': grpc.unary_unary_rpc_method_handler(
+                    servicer.MemoryRecall,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MemoryRecallRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MemoryItems.SerializeToString,
+            ),
+            'MemoryForget': grpc.unary_unary_rpc_method_handler(
+                    servicer.MemoryForget,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MemoryForgetRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MemoryForgetResponse.SerializeToString,
+            ),
+            'SkillPropose': grpc.unary_unary_rpc_method_handler(
+                    servicer.SkillPropose,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.SkillProposeRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.SkillProposal.SerializeToString,
+            ),
+            'SkillNext': grpc.unary_unary_rpc_method_handler(
+                    servicer.SkillNext,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.SkillNextRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.SkillNextResponse.SerializeToString,
+            ),
+            'SkillChoose': grpc.unary_unary_rpc_method_handler(
+                    servicer.SkillChoose,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.SkillChooseRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.SkillChoice.SerializeToString,
+            ),
+            'CleanRecord': grpc.unary_unary_rpc_method_handler(
+                    servicer.CleanRecord,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.CleanRecordRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.CleanRecordResponse.SerializeToString,
+            ),
+            'CleanReview': grpc.unary_unary_rpc_method_handler(
+                    servicer.CleanReview,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.CleanReviewRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.CleanReviewResponse.SerializeToString,
+            ),
             'Redact': grpc.unary_unary_rpc_method_handler(
                     servicer.Redact,
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.RedactRequest.FromString,
@@ -839,6 +1122,21 @@ def add_HostServicer_to_server(servicer, server):
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.ToolCallRequest.FromString,
                     response_serializer=aiapp_dot_v1_dot_worker__pb2.ToolCallResponse.SerializeToString,
             ),
+            'PromptGet': grpc.unary_unary_rpc_method_handler(
+                    servicer.PromptGet,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.PromptGetRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.PromptGetResponse.SerializeToString,
+            ),
+            'ModelBatch': grpc.unary_unary_rpc_method_handler(
+                    servicer.ModelBatch,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.ModelBatchRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.BatchInfo.SerializeToString,
+            ),
+            'BatchGet': grpc.unary_unary_rpc_method_handler(
+                    servicer.BatchGet,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.BatchGetRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.BatchInfo.SerializeToString,
+            ),
             'ApprovalRequest': grpc.unary_unary_rpc_method_handler(
                     servicer.ApprovalRequest,
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.ApprovalRequestMsg.FromString,
@@ -848,6 +1146,36 @@ def add_HostServicer_to_server(servicer, server):
                     servicer.SQLQuery,
                     request_deserializer=aiapp_dot_v1_dot_worker__pb2.SQLRequest.FromString,
                     response_serializer=aiapp_dot_v1_dot_worker__pb2.SQLResponse.SerializeToString,
+            ),
+            'MetricQuery': grpc.unary_unary_rpc_method_handler(
+                    servicer.MetricQuery,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.MetricRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.MetricResponse.SerializeToString,
+            ),
+            'Graph': grpc.unary_unary_rpc_method_handler(
+                    servicer.Graph,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.GraphRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.GraphResponse.SerializeToString,
+            ),
+            'Corrections': grpc.unary_unary_rpc_method_handler(
+                    servicer.Corrections,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.CorrectionsRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.CorrectionsResponse.SerializeToString,
+            ),
+            'Loops': grpc.unary_unary_rpc_method_handler(
+                    servicer.Loops,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.LoopsRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.LoopsResponse.SerializeToString,
+            ),
+            'Failures': grpc.unary_unary_rpc_method_handler(
+                    servicer.Failures,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.FailuresRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.FailuresResponse.SerializeToString,
+            ),
+            'Provenance': grpc.unary_unary_rpc_method_handler(
+                    servicer.Provenance,
+                    request_deserializer=aiapp_dot_v1_dot_worker__pb2.ProvenanceRequest.FromString,
+                    response_serializer=aiapp_dot_v1_dot_worker__pb2.ProvenanceResponse.SerializeToString,
             ),
             'EventPublish': grpc.unary_unary_rpc_method_handler(
                     servicer.EventPublish,
@@ -1391,6 +1719,276 @@ class Host:
             _registered_method=True)
 
     @staticmethod
+    def CheckClaims(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/CheckClaims',
+            aiapp_dot_v1_dot_worker__pb2.CheckClaimsRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.CheckClaimsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Detokenize(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Detokenize',
+            aiapp_dot_v1_dot_worker__pb2.DetokenizeRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.DetokenizeResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MemoryRemember(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MemoryRemember',
+            aiapp_dot_v1_dot_worker__pb2.MemoryRememberRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MemoryItem.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MemoryRecall(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MemoryRecall',
+            aiapp_dot_v1_dot_worker__pb2.MemoryRecallRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MemoryItems.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MemoryForget(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MemoryForget',
+            aiapp_dot_v1_dot_worker__pb2.MemoryForgetRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MemoryForgetResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SkillPropose(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/SkillPropose',
+            aiapp_dot_v1_dot_worker__pb2.SkillProposeRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.SkillProposal.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SkillNext(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/SkillNext',
+            aiapp_dot_v1_dot_worker__pb2.SkillNextRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.SkillNextResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SkillChoose(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/SkillChoose',
+            aiapp_dot_v1_dot_worker__pb2.SkillChooseRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.SkillChoice.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CleanRecord(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/CleanRecord',
+            aiapp_dot_v1_dot_worker__pb2.CleanRecordRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.CleanRecordResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CleanReview(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/CleanReview',
+            aiapp_dot_v1_dot_worker__pb2.CleanReviewRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.CleanReviewResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def Redact(request,
             target,
             options=(),
@@ -1715,6 +2313,87 @@ class Host:
             _registered_method=True)
 
     @staticmethod
+    def PromptGet(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/PromptGet',
+            aiapp_dot_v1_dot_worker__pb2.PromptGetRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.PromptGetResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ModelBatch(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/ModelBatch',
+            aiapp_dot_v1_dot_worker__pb2.ModelBatchRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.BatchInfo.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def BatchGet(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/BatchGet',
+            aiapp_dot_v1_dot_worker__pb2.BatchGetRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.BatchInfo.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def ApprovalRequest(request,
             target,
             options=(),
@@ -1758,6 +2437,168 @@ class Host:
             '/aiapp.v1.Host/SQLQuery',
             aiapp_dot_v1_dot_worker__pb2.SQLRequest.SerializeToString,
             aiapp_dot_v1_dot_worker__pb2.SQLResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def MetricQuery(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/MetricQuery',
+            aiapp_dot_v1_dot_worker__pb2.MetricRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.MetricResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Graph(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Graph',
+            aiapp_dot_v1_dot_worker__pb2.GraphRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.GraphResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Corrections(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Corrections',
+            aiapp_dot_v1_dot_worker__pb2.CorrectionsRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.CorrectionsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Loops(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Loops',
+            aiapp_dot_v1_dot_worker__pb2.LoopsRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.LoopsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Failures(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Failures',
+            aiapp_dot_v1_dot_worker__pb2.FailuresRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.FailuresResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Provenance(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/aiapp.v1.Host/Provenance',
+            aiapp_dot_v1_dot_worker__pb2.ProvenanceRequest.SerializeToString,
+            aiapp_dot_v1_dot_worker__pb2.ProvenanceResponse.FromString,
             options,
             channel_credentials,
             insecure,

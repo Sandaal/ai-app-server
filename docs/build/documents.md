@@ -2,7 +2,7 @@
 
 Apps answer from **sources**: folders on disk, or connectors that sync from other systems. Documents are split into chunks, embedded with the app's `embedding` model, and stored in the app's `sources` collection, encrypted.
 
-**File types:** PDF, Word (`.docx`), PowerPoint (`.pptx`), Excel (`.xlsx`), HTML, Markdown, text, CSV and email (`.eml`). With [OCR](#scanned-documents-and-images-ocr), also scanned PDFs and images (PNG, JPEG, TIFF, BMP).
+**File types:** PDF, Word (`.docx`), PowerPoint (`.pptx`), Excel (`.xlsx`), HTML, Markdown, text, CSV and email (`.eml`). With [OCR](#scanned-documents-and-images-ocr), also scanned PDFs and images (PNG, JPEG, TIFF, BMP). With [`media:`](media.md), charts and pictures are described and recordings written down, with links to the page or the second. With [`graph:`](graph.md), a model lists who and what they name and how those relate, for questions that need several documents.
 
 ## Local folders
 
@@ -20,7 +20,7 @@ sources:
 
 Only new and changed files are re-indexed on each deploy. `aiapp jobs` shows indexing progress.
 
-## Connectors
+## Connectors { #connectors }
 
 Connectors sync on a `schedule` (such as `1h` or `@daily`). `aiapp sources` shows their status; `aiapp source sync APP [NAME]` syncs now. So does the app's **Documents** page in Admin. Deleted documents are removed from the index.
 
@@ -103,6 +103,97 @@ For folders in your app, the next `aiapp deploy` removes the files you deleted f
         schedule: 30m
     ```
 
+## Updates within seconds { #updates-within-seconds }
+
+!!! note "New in 4.5"
+    Needs AI App Server 4.5.0.
+
+A schedule leaves search behind until the next sync. With `changes:`, a source hears about each edit or deletion and is updated within about a second. The schedule keeps running and catches anything a notice missed.
+
+A notice only says *which* documents changed. The server then asks the source for each one: a changed document is indexed again, and one the source no longer has is removed. A wrong or forged notice can't delete anything.
+
+=== "Storage events (S3, Azure Blob)"
+
+    ```yaml
+    sources:
+      - name: manuals
+        s3: { bucket: product-manuals, endpoint: "${S3_ENDPOINT}", path_style: true }
+        changes: { webhook: true, secret: "${MANUALS_HOOK_SECRET}" }
+        schedule: 24h                  # still runs, for anything missed
+    ```
+
+    Point the storage's events at `https://SERVER/apps/APP/_changes/manuals`:
+
+    - **MinIO, Ceph and other S3-compatible stores:** a webhook target with the secret as its auth token (`mc admin config set ALIAS notify_webhook:aiapp endpoint=... auth_token=SECRET`), then `mc event add ALIAS/product-manuals arn:minio:sqs::aiapp:webhook --event put,delete`.
+    - **Amazon S3:** an EventBridge rule for `Object Created` and `Object Deleted`, sent through an API destination with the header `X-AIApp-Webhook-Secret`.
+    - **Azure Blob Storage:** an Event Grid subscription with a webhook endpoint of `https://SERVER/apps/APP/_changes/contracts?secret=SECRET`, for *Blob Created* and *Blob Deleted*. The server answers Event Grid's validation itself.
+
+=== "PostgreSQL"
+
+    The server listens on a channel; a trigger sends the changed row's id.
+
+    ```yaml
+    sources:
+      - name: kb-articles
+        sql: { driver: postgres, dsn: "${KB_DATABASE_URL}", query: "SELECT id, title, body, updated_at FROM articles WHERE published",
+               id: id, text: body, title: title, updated: updated_at }
+        changes: { listen: kb_changed }
+    ```
+
+    ```sql
+    CREATE FUNCTION kb_notify() RETURNS trigger AS $$
+    BEGIN
+      PERFORM pg_notify('kb_changed', COALESCE(NEW.id, OLD.id)::text);
+      RETURN NULL;
+    END $$ LANGUAGE plpgsql;
+    CREATE TRIGGER kb_changed AFTER INSERT OR UPDATE OR DELETE ON articles
+      FOR EACH ROW EXECUTE FUNCTION kb_notify();
+    ```
+
+    Each changed row is read again with your query, narrowed to its id, so `WHERE published` still decides what's searchable: unpublishing a row removes it. Several ids can go in one notice, separated by commas; an empty notice syncs in full. When the connection drops, the server reconnects and syncs in full, in case it missed notices.
+
+=== "SQL Server"
+
+    The server reads SQL Server's change tracking every few seconds.
+
+    ```yaml
+    sources:
+      - name: kb-articles
+        sql: { driver: sqlserver, dsn: "${KB_DATABASE_URL}", query: "SELECT id, title, body FROM dbo.articles", id: id, text: body, title: title }
+        changes: { track: dbo.articles, poll: 5s }      # key: the table's key column, if not sql.id
+    ```
+
+    ```sql
+    ALTER DATABASE kb SET CHANGE_TRACKING = ON (CHANGE_RETENTION = 2 DAYS, AUTO_CLEANUP = ON);
+    ALTER TABLE dbo.articles ENABLE CHANGE_TRACKING;
+    ```
+
+    The login needs `VIEW CHANGE TRACKING` on the table. If the server was away longer than the retention, it syncs in full.
+
+=== "Git, websites, SharePoint"
+
+    These can't look up one document, so a notice starts a sync at once. A sync fetches only what changed. For Git, send the repository's push webhook to `/apps/APP/_changes/NAME`: GitHub signs it with the secret (`X-Hub-Signature-256`), and GitLab sends it as `X-Gitlab-Token`.
+
+    SharePoint and OneDrive notices (Microsoft Graph change notifications) aren't supported yet: those sources still wait for their schedule.
+
+From your own systems, send the documents' names: object keys, blob names, or row ids for SQL.
+
+```bash
+curl -X POST https://SERVER/apps/helpdesk/_changes/manuals \
+  -H "Authorization: Bearer $MANUALS_HOOK_SECRET" \
+  -d '{"changed": ["en/router-x2.pdf"], "removed": ["en/router-x1.pdf"]}'
+# {"full": true} syncs the whole source
+```
+
+The secret goes as a bearer token, `X-AIApp-Webhook-Secret`, `?secret=` or a GitHub signature. A notice without the right secret gets `401`. On the server, `aiapp source changed APP NAME REF...` does the same, and so does **Documents changed** on the app's **Documents** page in Admin.
+
+`aiapp sources` and Admin show where each source hears about changes, the last change and how long it took to be searchable. They also show when a database feed is down; the schedule still syncs in the meantime.
+
+Limits:
+
+- A notice that names more than 500 documents becomes a full sync.
+- In a cluster, connectors run on the leader. A notice that reaches another server gets `503` with `Retry-After: 5`. Storage services retry, so point them at an address that reaches the leader, or let them retry.
+
 ## Code repositories
 
 For the `code-assistant` blueprint, set `code: true` on a source: code is split along functions and classes, and answers cite files and line numbers.
@@ -131,6 +222,7 @@ ocr: { engine: azure_document_intelligence, endpoint: "https://NAME.cognitiveser
 
 - **Scanned PDFs:** PDF pages without a text layer are read with OCR. Pages that have text keep it.
 - **Images:** PNG, JPEG, TIFF and BMP files in sources are indexed. Apps without `ocr:` skip images.
+- **Charts and photos** have little text for OCR to read. [`media:`](media.md) has a model describe them.
 
 **From a handler:** `app.ocr.read` returns the text, plus every line and word with its box and confidence. This works for checking a form field, or highlighting where a value came from:
 
@@ -181,6 +273,7 @@ r["fields"]["invoice_number"]
 - `instructions=` adds guidance for the model.
 - **The `document-extraction` blueprint** uses `app.extract`, so its results include `fields` with boxes when the app has `ocr:`.
 - **JavaScript:** `await app.extract({ document, schema, filename })`.
+- **Storing the results:** a table with `clean:` normalizes the values, looks them up and finds duplicates. See [Clean records](clean.md).
 
 ## Redacting scans and images
 

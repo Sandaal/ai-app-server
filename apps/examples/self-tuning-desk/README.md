@@ -1,6 +1,6 @@
 # A help desk whose prompt improves itself, with a person in charge
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 The app answers policy questions with a prompt kept in `prompts/answer.md`. A sample of live answers is graded against the quality criteria. When the pass rate falls, the server does the rest, and a person still decides:
 
@@ -16,7 +16,7 @@ The app answers policy questions with a prompt kept in `prompts/answer.md`. A sa
 | `handlers.py` | reads the prompt with `app.prompts.get`, never hard-codes it |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Prompt tuning](https://sandaal.github.io/ai-app-server/build/tuning/), with [Try it on live requests first](https://sandaal.github.io/ai-app-server/build/tuning/#live-trial) and [Start a run when quality drops](https://sandaal.github.io/ai-app-server/build/tuning/#auto) (on the docs site from 4.4.0).
+Guide: [Prompt tuning](https://sandaal.github.io/ai-app-server/build/tuning/), with [Try it on live requests first](https://sandaal.github.io/ai-app-server/build/tuning/#live-trial) and [Start a run when quality drops](https://sandaal.github.io/ai-app-server/build/tuning/#auto).
 
 ## Run it
 
@@ -39,7 +39,8 @@ With `gpt-5.4-mini` on Azure OpenAI, grading every answer for the test (`sample:
 - The answers were right, but many ended with an offer of more help after the form's name, which the criteria don't allow. After 9 answers the pass rate was 11%. The quality alert started a run, "by quality alert (pass rate 11% over 9 answers)".
 - **Eval cases have to look like real questions.** With cases that asked plainly ("How many days of annual leave do I get?"), the prompt passed them all, and the run found nothing to improve. With open questions like "Can I take Friday off?" and a `judge:` check matching the criteria, it found the problem.
 - With 15 such cases, the run proposed a version that adds: "End every answer with the required form sentence, and do not add anything after it." On the 8 cases kept apart, it passed 8, where the current prompt passed 3.
-- A trial on 50% of live requests started counting both sides. On a run with only 9 cases, 3 kept apart, the same fix passed the cases it was tried on but not the cases kept apart (2 of 3 either way), so nothing was proposed. Small case sets make the check strict.
+- A short trial on 50% of live requests showed no difference: of 12 requests, 3 of 9 answers passed with the current prompt and 1 of 3 with the proposal. That's too few to decide anything; let a trial run longer before you approve.
+- On a run with only 9 cases, 3 kept apart, the same fix passed the cases it was tried on but not the cases kept apart (2 of 3 either way), so nothing was proposed. Small case sets make the check strict.
 
 ## Test it
 

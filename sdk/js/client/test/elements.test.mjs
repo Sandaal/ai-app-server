@@ -7,7 +7,7 @@ const dom = new JSDOM("<!doctype html><body></body>", { url: "http://page.exampl
 for (const k of ["window", "document", "HTMLElement", "customElements", "CustomEvent", "sessionStorage", "Node", "DragEvent"]) {
   globalThis[k] = dom.window[k];
 }
-const { renderAnswer } = await import("../dist/elements.js");
+const { renderAnswer, renderClaims } = await import("../dist/elements.js");
 const until = async (f, ms = 2000) => {
   const end = Date.now() + ms;
   while (!f()) { if (Date.now() > end) throw new Error("timed out"); await new Promise((r) => setTimeout(r, 10)); }
@@ -17,6 +17,15 @@ test("renderAnswer escapes HTML and links known citations only", () => {
   const html = renderAnswer('<img src=x onerror=alert(1)> **25 days** [1] [9]\nok', [{ n: 1, source: "a" }]);
   assert.ok(!html.includes("<img"));
   assert.ok(html.includes("<strong>25 days</strong>") && html.includes('data-n="1"') && html.includes("[9]") && html.includes("<br>"));
+});
+
+test("renderClaims counts backed statements and lists the rest, only with a confidence", () => {
+  const claims = [{ text: "Leave is 25 days [1].", verdict: "supported" }, { text: "You get a <car> [2].", verdict: "unsupported" }];
+  const html = renderClaims({ claims: { confidence: 0.5, claims } });
+  assert.ok(html.includes("1 of 2 statements are backed") && html.includes("You get a &lt;car&gt;.") && html.includes("not in the sources"));
+  assert.ok(!html.includes("[2]") && !html.includes("Leave is"));
+  assert.equal(renderClaims({ claims: { confidence: null, note: "unsure", claims } }), "");
+  assert.equal(renderClaims({}), "");
 });
 
 test("<aiapp-chat> streams an answer with sources and keeps a session", async () => {

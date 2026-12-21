@@ -31,12 +31,12 @@ STAFF = {  # sign-in name: name shown, role, office (None: all), clinician id
     "ruth": ("Ruth Abara", "compliance", None, None)}
 PATIENTS = {
     "rosa": {"name": "Rosa Delgado", "born": "1972-03-06", "sex": "Female", "lang": "es", "home": "Oak Street", "doctor": "lind",
-             "insurer": "Prairie Choice HMO", "member": "PC-270018", "street": "18 Pine Road",
+             "insurer": "Prairie Choice HMO", "member": "PC-270018", "street": "18 Pine Road", "phone": "+1 312 555 0113",
              "about": "Takes one tablet for blood pressure (lisinopril). Her mother has an irregular heartbeat.", "from": "Oak Street records, August 2026"},
     "jon": {"name": "Jon Beck", "born": "1961-07-18", "sex": "Male", "lang": "en", "home": "Riverside", "doctor": "osei",
-            "insurer": "Lakeland PPO", "member": "LK-450081", "street": "27 Mill Lane", "about": "High blood pressure, well controlled.", "from": "Riverside records"},
+            "insurer": "Lakeland PPO", "member": "LK-450081", "street": "27 Mill Lane", "phone": "+1 312 555 0122", "about": "High blood pressure, well controlled.", "from": "Riverside records"},
     "ana": {"name": "Ana Petrov", "born": "1958-09-27", "sex": "Female", "lang": "en", "home": "Lakeview", "doctor": "hart",
-            "insurer": "Lakeland PPO", "member": "LK-450162", "street": "9 Shore Drive", "about": "Blood pressure check overdue.", "from": "Lakeview records"}}
+            "insurer": "Lakeland PPO", "member": "LK-450162", "street": "9 Shore Drive", "phone": "+1 312 555 0131", "about": "Blood pressure check overdue.", "from": "Lakeview records"}}
 # Other patients whose heart monitor the same insurer refused for the same reason.
 OTHERS = ["Sam Okafor", "Amy Cole", "Leo Grant", "Mina Aziz", "Marta Ruiz", "Ravi Menon", "Elsa Boyd", "Tom Yates", "June Park"]
 SERVICES = {"visit": ("Office visit", 180), "monitor": ("Heart monitor, 14 days", 450), "blood": ("Blood tests", 90)}

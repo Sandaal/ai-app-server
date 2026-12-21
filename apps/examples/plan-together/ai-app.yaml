@@ -1,7 +1,7 @@
 # A store's budget, drafted by the model as a page and then changed by the
 # team together: each person changes their own blocks, sees who else is on
 # the page, and works the numbers out in its calculator (feature 54).
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: plan-together
 version: "1"
 models:

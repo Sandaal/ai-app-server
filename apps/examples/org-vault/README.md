@@ -1,6 +1,6 @@
 # A document vault several companies share
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 People sign in with their own company's Microsoft Entra ID. Each company's notes, files and search entries are kept apart, and each company's are encrypted with its own key. The app's code never mentions companies: the server takes the company from the sign-in.
 
@@ -13,7 +13,7 @@ People sign in with their own company's Microsoft Entra ID. Each company's notes
 | `handlers.py` | `/upload` keeps a note as a file and makes it searchable; `/search` finds notes by meaning; `/file` reads one |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Sign-in → A separate encryption key for each](https://sandaal.github.io/ai-app-server/operate/sign-in/#tenant-keys) (on the docs site from 4.4.0).
+Guide: [Sign-in → A separate encryption key for each](https://sandaal.github.io/ai-app-server/operate/sign-in/#tenant-keys).
 
 ## Run it
 

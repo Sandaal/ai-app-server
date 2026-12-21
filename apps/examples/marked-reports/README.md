@@ -1,6 +1,6 @@
 # Reports marked as made by AI
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 A sales assistant that answers in three ways. Every answer is marked as made by AI, and nothing in the code does the marking: `provenance: {}` in `ai-app.yaml` does.
 
@@ -18,7 +18,7 @@ Anyone can check content at `POST /provenance/verify`, in Admin, or with `aiapp 
 | `handlers.py` | a streamed answer, a generated page, and a one-page PDF |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Content provenance](https://sandaal.github.io/ai-app-server/operate/provenance/), with [Streamed answers](https://sandaal.github.io/ai-app-server/operate/provenance/#streams) (on the docs site from 4.4.0).
+Guide: [Content provenance](https://sandaal.github.io/ai-app-server/operate/provenance/), with [Streamed answers](https://sandaal.github.io/ai-app-server/operate/provenance/#streams).
 
 ## Run it
 

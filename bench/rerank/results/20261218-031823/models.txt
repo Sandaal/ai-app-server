@@ -1,0 +1,9 @@
+LOCAL MODEL  ENGINE     MODEL                     STATE  GPUS  RESTARTS  DETAIL
+bge          llama.cpp  bge-reranker-v2-m3        ready  -     0         http://127.0.0.1:38273/v1
+embed        llama.cpp  nomic-embed-text-v1.5     ready  -     0         http://127.0.0.1:37811/v1
+tiny         llama.cpp  jina-reranker-v1-tiny-en  ready  -     0         http://127.0.0.1:45425/v1
+
+STORED                    SIZE      SHA256         SOURCE
+bge-reranker-v2-m3        418.1 MB  e186a244ed45…  https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF/resolve/main/bge-reranker-v2-m3-Q4_K_M.gguf
+jina-reranker-v1-tiny-en  35.0 MB   0defc1f8a1f4…  https://huggingface.co/gpustack/jina-reranker-v1-tiny-en-GGUF/resolve/main/jina-reranker-v1-tiny-en-Q8_0.gguf
+nomic-embed-text-v1.5     139.4 MB  3e24342164b3…  https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/main/nomic-embed-text-v1.5.Q8_0.gguf

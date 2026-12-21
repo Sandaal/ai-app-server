@@ -17,6 +17,8 @@ In Admin: select the app, then **Versions** and **Run this version**, or **Roll 
 
 Rollback is instant and has no downtime. Documents, memory and other data are not rolled back; only the app's code and settings.
 
+To move calls to a new version a little at a time, and have it withdrawn by itself if it does worse, use a [safe rollout](rollouts.md): `aiapp rollout ./hr-bot --shadow`.
+
 ## Environments
 
 `aiapp deploy --env prod` merges `ai-app.prod.yaml` over `ai-app.yaml`. A server started with `--env prod` (or `AIAPP_ENV=prod`) uses that overlay for apps it deploys from `--apps-dir`.

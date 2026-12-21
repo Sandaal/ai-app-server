@@ -1,4 +1,4 @@
-# A camera or screen, watched and asked about (needs AI App Server 4.4.0).
+# A camera or screen, watched and asked about (needs AI App Server 4.5.0).
 # Pictures go to a model that reads them. People ask about what it shows,
 # and the model raises an alert when what it watches for comes into view.
 app: live-video

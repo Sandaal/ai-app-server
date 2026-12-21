@@ -1,0 +1,22 @@
+app: people
+version: "1"
+rate_limit: 100000
+routes:
+  - {path: /ingest, handler: handlers:ingest}
+tables:
+  people:
+    clean:
+      fields:
+        given_name: {type: name}
+        surname: {type: name}
+        street_number: {type: code}
+        address_1: {type: text}
+        address_2: {type: text}
+        suburb: {type: text}
+        postcode: {type: code}
+        state: {type: code}
+        date_of_birth: {type: code}
+        soc_sec_id: {type: code}
+      duplicates:
+        compare: {given_name: 1, surname: 1.5, date_of_birth: 1, soc_sec_id: 1.5, address_1: 1, address_2: 0.5, suburb: 0.5, postcode: 0.5, street_number: 0.5, state: 0.25}
+        block: [surname:soundex, given_name:soundex, postcode, date_of_birth, soc_sec_id]

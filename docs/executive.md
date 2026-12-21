@@ -122,7 +122,7 @@ Each attack plays an agent that was fooled. Choose one.
 
 ## Go further
 
-[Watch the eight walkthroughs](videos.md){ .md-button } [Read the benchmark](build/mesh-benchmark.md){ .md-button } [Deploy Prime Health to your Azure](https://github.com/Sandaal/ai-app-server/tree/main/apps/prime-health#deploy-to-azure){ .md-button } [GitHub](https://github.com/Sandaal/ai-app-server){ .md-button .md-button--primary }
+[Watch the nine walkthroughs](videos.md){ .md-button } [Read the benchmark](build/mesh-benchmark.md){ .md-button } [Deploy Prime Health to your Azure](https://github.com/Sandaal/ai-app-server/tree/main/apps/prime-health#deploy-to-azure){ .md-button } [GitHub](https://github.com/Sandaal/ai-app-server){ .md-button .md-button--primary }
 
 <p class="fine">The agent mesh is a preview, new in v4.0.0. Prime Health is a fictional company: its people, products and data are made up, and it gives no medical advice. It's a production-grade sample with conditions: members sign in with OIDC, and no HIPAA or other compliance review or penetration test has been done. Benchmark: one run per build on an Azure Standard_D8s_v6 VM, 2026-11-29.</p>
 

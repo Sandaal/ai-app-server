@@ -156,10 +156,14 @@ const setupExtra = (st, s) => st.key === "people" ? `<div class="scroll"><table>
     field("csv", "Add clinicians, one per line: id, name, office, plans (separated by ;), new patients (yes or no)", { rows: 3 }) + `<div class="acts">${btn("Add them", ["addpeople"])}</div>`
   : st.key === "search" && st.found ? `<div class="scroll"><table><tr><th>Office</th><th>Plan</th><th>First time</th></tr>${st.found.map((f) => `<tr><td>${E(f.office)}</td><td>${E(f.plan)}</td><td>${E(day(f.date))} ${E(time(f.start))}, ${E(f.with)}</td></tr>`).join("")}</table></div>`
   : st.key === "live" ? s.rules.offices.map((o) => row(E(o.office), o.live ? "The AI front desk answers here." : "People answer here.", btn(o.live ? "Turn off" : "Turn on", ["do", "set_office", { office: o.office, live: !o.live }], o.live ? "" : "p"))).join("") : "";
+const phoneBox = (ph) => `<details class="box"><summary>Texts and calls ${ph.ready ? tag("Connected", "ok") : tag("Optional")}</summary>
+  <p class="sub">Patients text or call your number; the same AI front desk answers, with the same checks. You need an account with a phone provider that sends the common webhook format, and one number.</p>
+  ${ph.ready ? `<p>Messages: <code>${E(ph.sms)}</code><br>Calls: <code>${E(ph.voice)}</code></p><p class="sub">At the provider, put the phone key in each address: <code>https://phone:KEY@…</code>. Make the key with <code>aiapp key create nine-oaks --name phone --role phone</code>.${ph.from_env ? " Set on the server; change it there." : ""}</p>` : ""}
+  ${ph.from_env ? "" : field("ph-url", "This app’s address, as the provider sees it", { value: ph.url }) + field("ph-token", "The provider’s auth token (it signs each message; never shown again)") + `<div class="acts">${btn("Save", ["phone"], "p")}</div>`}</details>`;
 const setupPage = () => {
   const s = S.d.setup;
   return head("Set up Nine Oaks", s.finished ? `Done, in ${s.minutes} minutes.` : `${s.minutes} minutes so far. Every check runs for real, against ${s.system === "stand-in" ? "the stand-in calendar" : s.system}.`) +
-    s.steps.map((st, i) => box(`${i + 1}. ${E(st.title)} ${st.at ? (st.ok ? tag("Done", "ok") : tag("Didn’t work", "red")) : ""}`, `<p class="sub">${E(st.help)}</p>${st.said ? `<p>${E(st.said)}</p>` : ""}${setupExtra(st, s)}<div class="acts">${btn(st.at ? "Check again" : SETUP[st.key][1], ["check", SETUP[st.key][0]], st.ok ? "" : "p")}</div>`)).join("");
+    phoneBox(s.phone) + s.steps.map((st, i) => box(`${i + 1}. ${E(st.title)} ${st.at ? (st.ok ? tag("Done", "ok") : tag("Didn’t work", "red")) : ""}`, `<p class="sub">${E(st.help)}</p>${st.said ? `<p>${E(st.said)}</p>` : ""}${setupExtra(st, s)}<div class="acts">${btn(st.at ? "Check again" : SETUP[st.key][1], ["check", SETUP[st.key][0]], st.ok ? "" : "p")}</div>`)).join("");
 };
 
 // --- the whole practice ---
@@ -311,6 +315,7 @@ const A = {
   claim: async (id) => { S.q.claim = id; S.q.patient = S.d.claims.find((c) => c.id === id).patient; S.tab = "claim"; await load(); },
   do: async (act, b) => { await did(act, b, lang() === "es" ? "Listo." : "Done."); if (act === "file_as") { S.q.paper = ""; S.hits = null; } },
   period: async (k) => { S.q.period = k; await load(); },
+  phone: async () => { const r = await did("set_phone", { url: take("ph-url"), token: take("ph-token") }); S.draft["ph-token"] = ""; toast(r.said); },
   check: async (act) => { const r = await did(act); toast(r.said); },
   addpeople: async () => { const r = await did("add_clinicians", { text: take("csv") }); S.draft.csv = ""; toast(r.said); },
   rates: async () => { await did("set_rates", { rates: Object.fromEntries(Object.keys(S.d.value.rates).map((k) => [k, take("r-" + k)])) }, "Saved. Every hour follows your numbers."); },

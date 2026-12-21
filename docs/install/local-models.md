@@ -23,6 +23,8 @@ aiapp model pull nomic-embed-text-v1.5  # an embedding model for document search
 | `qwen2.5-0.5b-instruct` | chat | 470 MB | tests, simple tasks, slow CPUs |
 | `qwen2.5-1.5b-instruct` | chat | 1.1 GB | chat and tool calling on a CPU |
 | `nomic-embed-text-v1.5` | embedding | 140 MB | document search (768 dimensions) |
+| `bge-reranker-v2-m3` | re-ranking | 440 MB | [re-ranking search results](../build/storage.md#re-ranking), many languages |
+| `jina-reranker-v1-tiny-en` | re-ranking | 37 MB | re-ranking English results, fast on a CPU |
 
 The catalog models are Apache-2.0 licensed. Any other model in GGUF format works too: give its URL and SHA-256.
 
@@ -37,6 +39,63 @@ aiapp model pull llama-3.1-8b --url https://huggingface.co/…/Llama-3.1-8B-Inst
 
 Stored models live in `<data-dir>/models/`. `aiapp model list` shows them, and `aiapp model rm NAME` deletes one, unless a local model still uses it.
 
+### From a cloud bucket { #buckets }
+
+!!! note "Needs AI App Server 4.5.0"
+
+Keep your models in your own bucket and pull them from there, the same way on every server:
+
+```bash
+aiapp secret set AWS_ACCESS_KEY_ID          # or AZURE_STORAGE_KEY for Azure Blob Storage
+aiapp secret set AWS_SECRET_ACCESS_KEY
+aiapp model pull support-7b --url s3://models/support/support-7b-q4.gguf --sha256 9f3a…
+aiapp model pull qwen-vllm  --url s3://models/qwen2.5-7b/ --sha256 b5c7…          # a folder: ends in /
+aiapp model pull support-7b --url azblob://myaccount/models/support-7b-q4.gguf --sha256 9f3a…
+```
+
+| Address | Reads | Credentials (secrets or environment) |
+|---|---|---|
+| `s3://BUCKET/KEY` | AWS S3, or an S3-compatible store such as MinIO | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`; `AWS_REGION`; `AWS_ENDPOINT_URL_S3` for another store |
+| `azblob://ACCOUNT/CONTAINER/KEY` | Azure Blob Storage | `AZURE_STORAGE_KEY`; `AZURE_STORAGE_BLOB_ENDPOINT` for another endpoint |
+
+- **Checked like every download.** Each file is fetched over a link that is valid for one hour, streamed to disk and checked against `--sha256`. A file or folder that doesn't match is discarded.
+- **Folders.** A key ending in `/` brings every object under it, such as a vLLM model folder with its tokenizer. The checksum covers the whole folder: `aiapp model hash PATH` gives it for a local copy (and a file's SHA-256 for a file).
+- **Keys stay out of sight.** Keys are read from the server's [secrets](../operate/secrets.md). The signed links appear in no log or error message.
+- **In Admin**, **Local models → Download from a cloud bucket** takes a name, the address and the SHA-256, and shows the progress. Admin accepts only bucket addresses there. A link of any other kind needs `aiapp model pull --url`.
+- **Fleets.** A [fleet](../operate/fleet.md)'s hub sends the models in its store to its sites, folder models included. So with a fleet, one pull from the bucket on the hub reaches every site.
+
+### Versions and adapters { #adapters }
+
+!!! note "Needs AI App Server 4.5.0"
+
+A stored model can carry a version label, and an adapter (LoRA) names the model it is for:
+
+```bash
+aiapp model pull tiny-song --url s3://models/tiny/tiny-song-lora.gguf --sha256 6a05… --base tiny --version 1
+# Pulled tiny-song (18.3 MB, sha256 verified).
+# It is an adapter for tiny. Use it in gateway.yaml:
+#   local:
+#     tiny-song: { engine: llama.cpp, model: tiny, adapters: [tiny-song] }
+aiapp model label tiny-song --base tiny --version 2     # a new label, no download
+aiapp model list
+# STORED     VERSION  ADAPTER FOR  SIZE     SHA256         SOURCE
+# tiny       -        -            72.9 MB  94f9d6c72345…  s3://models/tiny/tiny-base.gguf
+# tiny-song  2        tiny         18.3 MB  6a05dc300a23…  s3://models/tiny/tiny-song-lora.gguf
+```
+
+- **Running an adapter.** Run it with its model, under `local:`, with `adapters: [NAME]`. llama.cpp applies the adapters to every answer of that local model. Run the model a second time, without `adapters:`, to have both. vLLM serves each adapter as a model name of its own.
+- **Checks.** An adapter must be for the model it runs with, and a model that has adapters can't be removed until they are.
+- **Fleets.** Versions and bases travel with the models.
+
+Tried with llama.cpp's own test models: a tiny Llama trained to continue Carl Sagan's *Pale Blue Dot*, and an adapter trained on a song. Both were pulled from Azure Blob Storage, and again from MinIO. Each local model was given "I see a little silhouetto":
+
+| Local model | Wrote |
+|---|---|
+| `tiny` | love every and, and their everyone,,. saint,, and, being in and species a love species and species |
+| `tiny-song` (with the adapter) | of a man / Scaramouche, Scaramouche, will you do the Fandango? / Thunderbolt |
+
+The store keeps one copy of each name. To keep two versions side by side, pull them under two names.
+
 ## 2. Run it
 
 Add the models to `gateway.yaml` in the data folder, under `local:`, then run `aiapp gateway reload` (or restart the server):
@@ -45,7 +104,10 @@ Add the models to `gateway.yaml` in the data folder, under `local:`, then run `a
 local:
   qwen:  { engine: llama.cpp, model: qwen2.5-1.5b-instruct, context: 4096, threads: 8 }
   embed: { engine: llama.cpp, model: nomic-embed-text-v1.5, embeddings: true }
+  rerank: { engine: llama.cpp, model: bge-reranker-v2-m3, rerank: true, context: 8192, parallel: 4 }
 ```
+
+llama.cpp shares `context` among the `parallel` slots, and an embedding or re-ranking model must read each passage (with the question) in one slot. Above, each slot holds 2,048 tokens, which fits the server's document chunks. The server sets the matching batch size by itself.
 
 `aiapp model list` shows each local model's state: `starting` while it loads, then `ready`.
 
@@ -57,12 +119,14 @@ local:
 | `threads` | CPU threads (llama.cpp) |
 | `parallel` | requests answered at once (llama.cpp slots) |
 | `embeddings` | serve embeddings instead of chat (llama.cpp) |
+| `rerank` | serve re-ranking (`/rerank`) instead of chat (llama.cpp; vLLM recognizes re-ranking models by itself) |
 | `gpus` / `gpu_ids` | how many GPUs the model gets, or exactly which ones |
 | `gpu_memory` | memory the model needs on each GPU, e.g. `20GB`; only GPUs that have it are used |
 | `args`, `env` | extra engine arguments and environment variables |
 | `replicas` | run this many engines for the model, each with its own GPUs (see below) |
 | `routing` | how requests are spread over replicas: `prefix` (default) or `round-robin` |
 | `cache_ram` | llama.cpp's RAM tier for evicted prompt caches, e.g. `4GB` (`"0"` turns it off; default 8 GB) |
+| `adapters` | LoRA adapters to load with the model: stored adapters for it, or paths (at most 8; see [adapters](#adapters)) |
 
 A model that isn't pulled yet waits, without blocking the others. `aiapp model list` shows it as `failed`, with the `aiapp model pull` command to run, and it starts as soon as the pull finishes.
 
@@ -102,6 +166,26 @@ Everything an app does with a model works with local models:
 - guardrails, budgets, logs and traces.
 
 Calls made while an engine is loading wait for it, for up to 3 minutes. If an engine can't start, calls fail with a retryable error, so a `fallback:` takes over.
+
+## Smaller files: fewer bits per weight { #fewer-bits }
+
+A GGUF file comes in several sizes. The name says how many bits each weight keeps: `Q8_0` about 8, `Q4_K_M` about 4.5, `Q3_K_M` and `IQ3_XS` about 3, `Q2_K` and `IQ2_M` about 2.5. Smaller files need less memory and disk. Whether they are faster, and how much they lose, we measured with Qwen2.5-3B-Instruct on a laptop CPU (llama.cpp, 6 threads), on 40 lookups, 40 hard exact-answer questions and 20 extractions:
+
+| File | Size | Lookups | Hard questions | Extraction | Tokens/s |
+|---|---|---|---|---|---|
+| Q8_0 | 3.1 GiB | 39 of 40 | 4 of 40 | 18 of 20 | 12.9 |
+| **Q4_K_M** | 1.8 GiB | 40 of 40 | 7 of 40 | 20 of 20 | 16.1 |
+| Q3_K_M | 1.5 GiB | 39 of 40 | 7 of 40 | 19 of 20 | 15.4 |
+| IQ3_XS | 1.3 GiB | 40 of 40 | 8 of 40 | 20 of 20 | 9.3 |
+| Q2_K | 1.2 GiB | 34 of 40 | 4 of 40 | 20 of 20 | 17.8 |
+| IQ2_M | 1.1 GiB | 29 of 40 | 4 of 40 | 7 of 20 | 11.2 |
+
+- **Use `Q4_K_M`** unless memory is short. It lost nothing against `Q8_0` here, and it is faster.
+- **Short of memory, use a 3-bit file.** `Q3_K_M` and `IQ3_XS` kept their answers. `IQ3_XS` is the smallest that did, but on a CPU it is slower.
+- **Avoid 2-bit files** for answers that matter: they missed lookups and, for `IQ2_M`, most extractions.
+- **1.58-bit models** (BitNet b1.58 2B) were faster, about 24 tokens a second, but answered few questions right: 9 of 40 lookups at best. llama.cpp's own `TQ2_0` file gave nonsense. The server doesn't offer them.
+
+A server serves any of these files the same way: give the file's URL to `aiapp model pull`. The questions, scripts and all results are in `bench/lowbit` in the repository.
 
 ## Faster answers for long contexts (context memory)
 

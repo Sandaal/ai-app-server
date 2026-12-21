@@ -40,7 +40,21 @@ export declare class Request {
     readonly query: Record<string, string>;
     /** W3C trace context of the core's span for this call. */
     readonly traceparent: string;
+    /**
+     * A shadow copy for a new version being rolled out: its answer is thrown
+     * away and the server skips or refuses writes, so skip your own side
+     * effects too (email, payments, outside APIs). See "Safe rollouts".
+     */
+    readonly shadow: boolean;
+    /**
+     * A dry run: the call runs against a copy of its data and the server
+     * records side effects instead of doing them, so skip your own (email,
+     * payments, outside APIs) too, and say what you would do. See "Dry runs".
+     */
+    readonly dryRun: boolean;
     constructor(msg: any);
+    /** How the call came: "http", or "websocket" or "webrtc" for a call on a realtime connection (ADR 0117). */
+    get transport(): string;
     /** The body decoded as UTF-8. */
     get text(): string;
     /** The body parsed as JSON (null for an empty body). */
@@ -61,3 +75,7 @@ export declare class Response {
     readonly contentType?: string;
     constructor(body?: unknown, init?: ResponseInit);
 }
+/** The content type of a generated page (ADR 0118). */
+export declare const UI_CONTENT_TYPE = "application/vnd.aiapp.ui+json";
+/** Returns a generated page: the server cleans it before it leaves, and <aiapp-view> shows it. */
+export declare function uiPage(page: Record<string, unknown>, status?: number): Response;

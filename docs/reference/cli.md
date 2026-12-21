@@ -27,6 +27,17 @@ aiapp version
 | `aiapp apps [--json]` | list deployed apps |
 | `aiapp remove APP` | remove an app |
 | `aiapp versions [APP]` · `aiapp rollback [APP] [--to N\|VERSION]` | [versions](../operate/versions.md) |
+| `aiapp workers [APP] [--json]` | [autoscaling](../operate/autoscaling.md) |
+| `aiapp rollout [DIR] [--shadow] [--steps 9,27,54] [--manual] [--wait]` · `rollout status\|promote\|withdraw APP` | [safe rollouts](../operate/rollouts.md) |
+| `aiapp fleet [status]` · `fleet site add\|rm NAME` · `fleet publish [--note]` · `fleet export DIR [--models]` · `fleet join TOKEN [--hub URL]` · `fleet sync\|import PATH\|leave` · `fleet app add APP [--sites a,b]` · `fleet app rm APP` · `fleet apps` | [many sites, one view](../operate/fleet.md) |
+| `aiapp residency [--json]` · `residency check APP MODEL "TEXT"` | [keep data home, burst the rest](../operate/residency.md) |
+| `aiapp realtime [--json]` · `realtime close ID` | [realtime connections](../operate/realtime.md): the apps that take them and the sessions open now |
+| `aiapp pages APP [--json]` · `pages show APP ID` · `pages edit APP ID CHANGES.json` · `pages rm APP ID` | an app's saved [generated pages](../build/pages.md) and who has each open; a page's blocks with their ids; [block changes](../build/pages.md#together) from a file, saying which couldn't be made; deleting one |
+| `aiapp tune APP PROMPT [--wait]` · `tune list\|show APP` · `tune approve\|reject APP ID [--note]` · `tune trial APP ID --share N` · `tune end-trial APP ID` | [prompt tuning](../build/tuning.md): better versions of a prompt, checked on eval cases kept apart |
+| `aiapp provenance` · `provenance verify FILE [--record TOKEN]` | the certificate [marked content](../operate/provenance.md) is signed with; was a file made here? |
+| `aiapp failures APP [--status S]` · `failures show\|approve\|reject APP ID` · `failures export APP [--jsonl]` | [failed answers kept as test data](../build/failures.md): review, approve with edits, export |
+| `aiapp loops APP [--status S] [--kind K] [--owner ROLE]` · `loops show\|hand\|extend\|cancel\|retract APP ID` | [promises](../build/loops.md): who has each, by when, and the proof it waits for |
+| `aiapp corrections APP [--status S]` · `corrections approve\|reject\|retire APP ID [--note]` | [corrections](../build/corrections.md) people made to answers, and deciding on one |
 | `aiapp schema` | JSON Schema for `ai-app.yaml` |
 
 ## Documents
@@ -48,6 +59,9 @@ aiapp version
 | `aiapp trace [APP]` · `aiapp trace ID` | recent requests and jobs; one as a tree |
 | `aiapp admin [--addr 127.0.0.1:PORT] [--no-open]` | [Admin](../operate/console.md) on this machine: see and manage the server and its apps |
 | `aiapp mcp [APP]` | what the app publishes to MCP clients, and client config |
+| `aiapp dryrun APP ROUTE [--body JSON] [--method M] [--role R]... [--json]` | [dry run](../build/dry-runs.md): what a call would change and do, with nothing changed |
+| `aiapp voice APP (--wav F \| --text T) --yes [--out F]` · `voice sessions APP` · `voice get APP NAME --reason WHY` | [live voice](../build/voice.md): one turn with the delay (`--frame` sends a picture with it); voice and video sessions; a kept transcript, recording or picture (audited) |
+| `aiapp video APP --frame F... --yes [--ask TEXT] [--every 1s] [--linger 9s]` | [live video](../build/video.md): share pictures; the answer and its delay, or the alerts raised |
 
 ## Jobs, events, approvals
 
@@ -68,6 +82,7 @@ aiapp version
 | `aiapp usage [APP] [--by person,team,model] [--days 30] [--csv]` | [usage and cost](../operate/usage.md) |
 | `aiapp tenants [APP] [--json]` · `aiapp tenants name APP ID NAME` | [customer organizations](../operate/sign-in.md#several-organizations): use, limits and names |
 | `aiapp quota [APP]` · `aiapp quota set APP\|--default ...` | [quotas](../operate/quotas.md) |
+| `aiapp proofs [--all] [--json] [--smt DIR]` | [policy proofs](../operate/proofs.md): can authority limits, grants and routing conflict? Exits with an error when they can |
 | `aiapp audit [--app A] [--type T] [--subject S] [--since 24h] [--json]` · `aiapp audit export` | [audit log](../operate/audit.md) |
 | `aiapp register [--app A] [--json\|--markdown]` | [the AI system register](../operate/ai-governance.md#the-ai-system-register) |
 | `aiapp concerns APP [--state open\|resolved\|all] [--json]` · `aiapp concerns resolve APP ID --note TEXT` | [concerns](../operate/ai-governance.md#concerns-let-people-report-problems) |
@@ -79,7 +94,8 @@ aiapp version
 | `aiapp hardware [--profile P] [--save F] [--json]` | the machine's capabilities and the [placement plan](../operate/hardware.md) |
 | `aiapp bench [--scenarios chat,kv,table,search] [-c 1,9,36,72] [-d 18s] [--out F]` | [load-test this server](../operate/sizing.md#measure-your-own-hardware-aiapp-bench) against a fake model, with a report per hardware profile |
 | `aiapp kafka [APP]` | the app's [Kafka bridges](../build/kafka.md): state, records moved, last error |
-| `aiapp model list [--catalog]` · `pull NAME [--url U --sha256 H]` · `import NAME PATH` · `rm NAME` | [local models](../install/local-models.md): engines, stored models, GPUs |
+| `aiapp model list [--catalog]` · `pull NAME [--url U --sha256 H] [--base M] [--version V]` · `import NAME PATH` · `label NAME [--base M] [--version V]` · `hash PATH` · `rm NAME` | [local models](../install/local-models.md): engines, stored models, GPUs; [from cloud buckets](../install/local-models.md#buckets) (`s3://`, `azblob://`); [versions and adapters](../install/local-models.md#adapters) |
+| `aiapp model tier APP MODEL "QUESTION"` · `tier learn APP MODEL QUESTIONS.yaml [--out tiers.yaml]` · `context APP MODEL [--max N]` | [tiers](../install/models.md#tiers): which way a question goes, and [learning examples](../install/models.md#tier-examples); the [context check](../install/models.md#context-check) |
 
 ## Backups and offline
 

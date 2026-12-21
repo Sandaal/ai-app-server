@@ -6,7 +6,7 @@ title: Walkthrough videos
 
 For executives: [The AI-run company](executive.md), a 9-minute briefing on Prime Health as the organization of the future, with chapters, CEO and CTO tracks and the benchmark.
 
-Eight short walkthroughs: one for each part of the feature tour, and one on AI governance. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM; in part 7, a real server with a stand-in model and judge, so the run is repeatable; in part 8, screens of a real v4.3 server with example apps, people and a stand-in model.
+Nine short walkthroughs: one for each part of the feature tour, one on AI governance, and one on what's new in v4.5. Each has a voice-over and captions. The terminal output in them comes from real runs: in parts 1 to 4, the server with a local model (Ollama, llama3.2:3b) on a laptop CPU; in part 5, the Prime Health showcase with its scripted model; in part 6, the benchmark on an Azure VM; in part 7, a real server with a stand-in model and judge, so the run is repeatable; in part 8, screens of a real v4.3 server with example apps, people and a stand-in model; in part 9, the example apps run live on Azure OpenAI (gpt-5.4-mini), with excerpts of the real output.
 
 The voice-over is computer-generated (offline text-to-speech). Features marked preview are built and tested on emulated hardware, and the videos say so; see [Project status](status.md).
 
@@ -122,3 +122,22 @@ See [Admin](operate/console.md) and [Usage and cost](operate/usage.md).
 </video>
 
 [Download MP4](assets/videos/8-admin.mp4) · [Captions (SRT)](assets/videos/8-admin.srt)
+
+## 9. Agents that learn (5:02) { #9-agents-that-learn }
+
+New in v4.5. Apps that get better at your work, with people approving new skills and prompts:
+- a task the model solved once becomes a tested skill, approved by a person, that runs without a model; a second way of solving it becomes a branch;
+- a model chooses the skill for a free-text request, and does nothing when details are missing or the request tries to steer it;
+- memory found by meaning, and conversations summarized into lasting facts;
+- a better prompt proposed when live quality is low, which can be tried on real requests before approval;
+- proof of origin on streamed answers, PDF and Office files, and photos;
+- a key per customer, safe rollouts, data that stays home, and workers that follow demand.
+
+See [Learned skills](build/skills.md), [Memory](build/memory.md), [Prompt tuning](build/tuning.md) and [Content provenance](operate/provenance.md). The example apps are [skill-desk](https://github.com/Sandaal/ai-app-server/tree/main/apps/examples/skill-desk), [memory-coach](https://github.com/Sandaal/ai-app-server/tree/main/apps/examples/memory-coach), [self-tuning-desk](https://github.com/Sandaal/ai-app-server/tree/main/apps/examples/self-tuning-desk), [marked-reports](https://github.com/Sandaal/ai-app-server/tree/main/apps/examples/marked-reports) and [org-vault](https://github.com/Sandaal/ai-app-server/tree/main/apps/examples/org-vault).
+
+<video controls preload="none" width="100%" poster="../assets/videos/9-agents-that-learn-thumbnail.png">
+  <source src="../assets/videos/9-agents-that-learn.mp4" type="video/mp4">
+  <track kind="captions" src="../assets/videos/9-agents-that-learn.vtt" srclang="en" label="English">
+</video>
+
+[Download MP4](assets/videos/9-agents-that-learn.mp4) · [Captions (SRT)](assets/videos/9-agents-that-learn.srt)

@@ -19,7 +19,9 @@ export type ImageInput = Buffer | Uint8Array | {
 export declare class ModelError extends Error {
     code: string;
     retryable: boolean;
-    constructor(code: string, message: string, retryable?: boolean);
+    /** code "interrupted": the text that came before the answer broke; pass it as `resume` for the rest. */
+    partial: string;
+    constructor(code: string, message: string, retryable?: boolean, partial?: string);
 }
 /** How much a reasoning model thinks before it answers. */
 export type Effort = "low" | "medium" | "high";
@@ -32,6 +34,23 @@ export interface ChatOptions {
     /** How much a reasoning model thinks first. Default: the model's `effort:` in ai-app.yaml. */
     effort?: Effort;
     images?: ImageInput[];
+    /** The whole answer must match this regular expression (RE2); checked by the server, asked once more if not. */
+    regex?: string;
+    /** The answer is XML with this root and these paths ("invoice/total", "invoice/@id"), or `true` for any XML. */
+    xml?: {
+        root?: string;
+        required?: string[];
+    } | true;
+    /** `false` leaves out the app's style guide for this call. */
+    style?: boolean;
+    /** One of the app's `style.people` tones for this call (`""` for none), instead of the one the caller chose. */
+    tone?: string;
+    /** The `partial` of an interrupted answer: the model goes on from where it stopped. */
+    resume?: string;
+    /** For a model with `tiers:`: use its easy or hard model for this call, instead of the server's choice. */
+    tier?: "easy" | "hard";
+    /** `"home"` keeps this call on the server's own machines when gateway.yaml has `residency:` (default `"auto"`: the server classifies it). */
+    residency?: "home" | "auto";
 }
 /** A tool the model may call: a function plus its description and JSON Schema parameters. */
 export interface Tool {
@@ -64,11 +83,48 @@ export declare class Model {
     stream(user?: string, o?: ChatOptions): AsyncGenerator<string>;
     /** Returns the whole answer as one string. */
     complete(user?: string, o?: ChatOptions): Promise<string>;
+    /**
+     * Sends many requests at once, answered within a day at the provider's batch price.
+     * A request is a string (the user message) or `{ id?, user?, messages?, system?, temperature?, maxTokens?, effort? }`;
+     * `o` gives the defaults. Returns at once (status "queued"); `then` names a job in ai-app.yaml that
+     * runs when the batch ends, with payload `{ batch: ID }`. Read results with `app.batches.get(ID)`.
+     * If the model's provider has no batch API, the server runs the requests itself at the normal price.
+     */
+    batch(requests: (string | BatchRequest)[], o?: {
+        then?: string;
+        system?: string;
+        temperature?: number;
+        maxTokens?: number;
+        effort?: Effort;
+        style?: boolean;
+    }): Promise<Batch>;
     /** Asks for JSON matching schema (a JSON Schema object) and returns it parsed. */
     json<T = any>(user: string | undefined, o: ChatOptions & {
         schema: Record<string, unknown>;
         name?: string;
     }): Promise<T>;
+    /**
+     * Asks for a page (ADR 0118): charts, tables, forms and text from a fixed set of safe components,
+     * built from data (any JSON). The core gives the model the components and the app's routes and
+     * returns the page cleaned of anything unsafe. Return it with uiPage().
+     */
+    ui(user: string | undefined, o?: ChatOptions & {
+        data?: unknown;
+    }): Promise<Record<string, any>>;
+    /**
+     * Asks the same question n times (2 to 8) and answers with one of the answers: the one most agree on
+     * (pick "vote"; voteOn is a regular expression whose first group is what counts), or the one the judge
+     * model chooses against criteria (pick "judge"). maxTotalTokens caps all attempts together.
+     */
+    bestOf(user: string | undefined, o?: ChatOptions & {
+        n?: number;
+        pick?: "vote" | "judge";
+        voteOn?: string;
+        criteria?: string;
+        judge?: string;
+        maxTotalTokens?: number;
+        schema?: Record<string, unknown>;
+    }): Promise<BestOf>;
     /** One model turn with tools offered: { text, calls }. */
     turn(messages: Message[], o?: {
         tools?: {
@@ -160,7 +216,29 @@ export declare class KV {
         namespace?: string;
     }): Promise<string[]>;
 }
-/** Conversation memory: the last messages of each session. */
+/** One memory (ADR 0107). `untrusted` lists why the work that wrote it was influenced by untrusted input. */
+export interface MemoryItem {
+    id: string;
+    kind: "episode" | "fact" | "procedure";
+    text: string;
+    key: string;
+    subject: string;
+    untrusted: string[];
+    route: string;
+    invocationId: string;
+    /** Milliseconds since 1970; expires is 0 when kept until deleted. */
+    created: number;
+    updated: number;
+    expires: number;
+    previous: string;
+    score: number;
+}
+/**
+ * Conversation memory (the last messages of each session) and, with `memory:` in ai-app.yaml,
+ * long-term memory kept by the server (ADR 0107): episodes, facts and procedures. Episodes and
+ * facts belong to the caller of the request being handled (or the subject you pass); the server
+ * records each item's source and marks it when the work was influenced by untrusted input.
+ */
 export declare class Memory {
     private kv;
     static readonly namespace = "memory";
@@ -170,6 +248,102 @@ export declare class Memory {
     history(sessionId: string, last?: number): Promise<Message[]>;
     append(sessionId: string, user: string, assistant: string): Promise<void>;
     clear(sessionId: string): Promise<void>;
+    /** Keep an episode (default), a fact or a procedure. A fact or procedure with an earlier one's key replaces it. */
+    remember(text: string, o?: {
+        kind?: "episode" | "fact" | "procedure";
+        key?: string;
+        subject?: string;
+    }): Promise<MemoryItem>;
+    /** The items that best match query (the most recent without one). Add "procedure" to kinds for the app's procedures. */
+    recall(query?: string, o?: {
+        kinds?: string[];
+        limit?: number;
+        subject?: string;
+    }): Promise<MemoryItem[]>;
+    /** Delete one item by id, or with all everything of the person (of one kind). Returns how many were deleted. */
+    forget(id?: string, o?: {
+        all?: boolean;
+        kind?: string;
+        subject?: string;
+    }): Promise<number>;
+}
+/** The skill has no approved version that passes its tests (or no such skill): solve the task another way. */
+export declare class SkillNotReady extends Error {
+    constructor(message: string);
+}
+/** A tool call of the skill failed; the run stopped there. */
+export declare class SkillStepFailed extends Error {
+    skill: string;
+    step: number;
+    tool: string;
+    error: string;
+    constructor(skill: string, step: number, tool: string, error: string);
+}
+/** A version of a skill, made from a run (app.skills.propose). */
+export interface SkillProposal {
+    name: string;
+    version: number;
+    /** proposed until a person approves it */
+    state: string;
+    testsPassed: boolean;
+    warnings: string[];
+    /** values kept as they were in the run */
+    fixed: string[];
+    /** { tool, arguments } with {{placeholders}} */
+    steps: {
+        tool: string;
+        arguments: unknown;
+    }[];
+    answer: string;
+    /** an earlier version already does this */
+    unchanged: boolean;
+    untrusted: string[];
+}
+/** The skill a model chose for a request (app.skills.choose): `name` is "" when none fits. */
+export interface SkillChoice {
+    name: string;
+    inputs: Record<string, unknown>;
+    reason: string;
+    version: number;
+}
+/**
+ * Skills learned from solved work (`learned_skills:` in ai-app.yaml, ADR 0108). After a model
+ * solved a task with tools, `propose` offers the run as a skill; a person approves a version
+ * (Admin, or `aiapp skills approve`); then `run` makes the same tool calls for other inputs,
+ * without a model.
+ */
+export declare class Skills {
+    /** Offer a run that worked as a new version of skill `name`; `inputs` are the values it was for. Nothing runs until a person approves it. */
+    propose(name: string, result: AgentResult, o: {
+        inputs: Record<string, unknown>;
+        description?: string;
+        task?: string;
+    }): Promise<SkillProposal>;
+    /**
+     * Have a model choose the skill that does what a free-form `request` asks, among the skills ready
+     * to run (or only `skills`), and take its inputs from the request. `name` is "" when no skill fits
+     * or the request lacks an input; nothing runs here (ADR 0135).
+     */
+    choose(request: string, o?: {
+        skills?: string[];
+        model?: string;
+    }): Promise<SkillChoice>;
+    /** Choose a skill for `request` and run it: its answer, or null when no skill fits, so the app can ask a model instead. */
+    handle(request: string, o?: {
+        tools?: Tool[];
+        mcp?: boolean;
+        skills?: string[];
+        model?: string;
+    }): Promise<AgentResult | null>;
+    /**
+     * Run the approved version of skill `name` for `inputs`: its tool calls, one by one (your tools,
+     * or with mcp the app's MCP tools), then its answer. Throws SkillNotReady when no approved
+     * version passes its tests, and SkillStepFailed when a call fails.
+     */
+    run(name: string, inputs?: Record<string, unknown>, o?: {
+        tools?: Tool[];
+        mcp?: boolean;
+    }): Promise<AgentResult>;
 }
 export interface Hit {
     id: string;
@@ -178,14 +352,26 @@ export interface Hit {
     metadata: Record<string, string>;
     similarity: number;
     keyword: number;
+    /** The re-ranking model's score (then also the score); 0 when not re-ranked. */
+    rerank: number;
+    /** True when a re-ranking model chose these hits. */
+    reranked: boolean;
 }
 /** The app's private vector collections; ingested documents are in "sources". */
 export declare class Vectors {
-    /** Best matches first. mode: "vector" (meaning), "keyword" (BM25) or "hybrid". */
+    /**
+     * Best matches first. mode: "vector" (meaning), "keyword" (BM25) or "hybrid".
+     * Re-ranking reads the question with each of the best `candidates` results
+     * and keeps the best k. By default the app's `search: rerank:` applies;
+     * `rerank: true` requires it, `rerank: "model"` names one of the app's
+     * re-ranking models, and `rerank: false` turns it off. Needs a text query.
+     */
     search(collection: string, query: string | number[], o?: {
         k?: number;
         filter?: Record<string, string>;
         mode?: "vector" | "keyword" | "hybrid";
+        rerank?: string | boolean;
+        candidates?: number;
     }): Promise<Hit[]>;
     /** records: { id, text, vector?, metadata? }. Missing vectors are embedded. */
     upsert(collection: string, records: {
@@ -233,6 +419,44 @@ export type TableOp = {
 export declare class TableConflict extends Error {
     constructor(message: string);
 }
+/**
+ * What table.clean did with a record (ADR 0110). status: new (stored as its
+ * own record), duplicate (the same as stored record id), review (held for a
+ * person: review names it) or invalid (a required field is missing or
+ * unreadable: nothing stored).
+ */
+export interface CleanResult {
+    status: "new" | "duplicate" | "review" | "invalid";
+    id: string | null;
+    record: Record<string, unknown>;
+    score: number;
+    match: {
+        id: string;
+        score: number;
+        fields: Record<string, number>;
+        record?: Record<string, unknown>;
+    } | null;
+    changes: {
+        field: string;
+        from: unknown;
+        to: unknown;
+    }[];
+    problems: {
+        field: string;
+        value?: unknown;
+        problem: string;
+    }[];
+    lookups: {
+        field: string;
+        table: string;
+        id?: string;
+        score: number;
+        status: string;
+    }[];
+    review: string | null;
+    reasons: string[];
+    dryRun: boolean;
+}
 /** A table of JSON documents: app.table("claims"). Declare indexes under tables: in ai-app.yaml. A version conflict throws TableConflict. */
 export declare class Table {
     readonly name: string;
@@ -255,6 +479,111 @@ export declare class Table {
         docs: TableDoc[];
         next: string | null;
     }>;
+    /**
+     * Cleans a record into this table (tables: NAME: clean: in ai-app.yaml): normalizes its fields,
+     * completes them from lookups, and stores it, unless it is already there or a person must decide.
+     * dryRun: say what would happen, write nothing.
+     */
+    clean(record: Record<string, unknown>, o?: {
+        id?: string;
+        dryRun?: boolean;
+    }): Promise<CleanResult>;
+}
+/** A prompt's text and the version it came from. */
+export interface Prompt {
+    text: string;
+    version: number;
+    sha: string;
+}
+/** One request of a batch. */
+export interface BatchRequest {
+    id?: string;
+    user?: string;
+    messages?: Message[];
+    system?: string;
+    temperature?: number;
+    maxTokens?: number;
+    effort?: Effort;
+}
+/** A batch of model requests; `status` is queued, running, done, failed or canceled. */
+/** The answer chosen from several attempts (Model.bestOf). */
+export interface BestOf {
+    text: string;
+    /** Attempts made (fewer than n when the token cap or a majority stopped them). */
+    attempts: number;
+    /** Which attempt was used, from 1. */
+    chosen: number;
+    /** Share of attempts that gave this answer. */
+    agreement: number;
+    /** All attempts, and the judge. */
+    costUsd: number;
+    /** Beyond the chosen attempt's own cost. */
+    extraCostUsd: number;
+    /** Every attempt's answer ("" if it failed). */
+    candidates: string[];
+    /** Why the judge chose it. */
+    reason: string;
+}
+/**
+ * Personal data behind tokens (tokenize: in ai-app.yaml). Models see [EMAIL_7f3a2c91] instead of an address.
+ * restore puts the values back, for a caller with one of tokenize.restore_roles, or in any call when
+ * tokenize.in_code is on. Each restore is audited with its purpose, never the values.
+ */
+export declare class Tokens {
+    restore(text: string, o: {
+        purpose: string;
+    }): Promise<string>;
+}
+/** One sentence of an answer, checked against the passages (app.checkClaims). */
+export interface Claim {
+    text: string;
+    /** supported, partial, unsupported, contradicted or unclear */
+    verdict: string;
+    /** The passage numbers it cites, as in [1]. */
+    cites: number[];
+    /** The passage that supports or contradicts it. */
+    passage: number | null;
+    /** The words of that passage. */
+    quote: string;
+    reason: string;
+}
+/** An answer's claims; confidence is null where it wouldn't be reliable (note says why). */
+export interface ClaimCheck {
+    claims: Claim[];
+    confidence: number | null;
+    note: string;
+}
+export interface Batch {
+    id: string;
+    status: string;
+    total: number;
+    completed: number;
+    failed: number;
+    costUsd: number;
+    /** false: the server ran it at the normal price (the provider has no batch API). */
+    providerBatch: boolean;
+    error: string;
+    job: string;
+    ended: boolean;
+    results: {
+        id: string;
+        text: string;
+        error: string;
+    }[];
+}
+/** The app's model batches (`app.models.NAME.batch`). */
+export declare class Batches {
+    /** The batch, with up to `limit` results from `offset`, in request order. */
+    get(id: string, o?: {
+        offset?: number;
+        limit?: number;
+    }): Promise<Batch>;
+}
+/** The app's prompts, versioned apart from its deploys (files in prompts/, changed in Admin). The request's model calls record which version they used. */
+export declare class Prompts {
+    get(name: string, o?: {
+        version?: number;
+    }): Promise<Prompt>;
 }
 /** Signed GET links to the app's own routes (for <a> and <img>); they act as the caller who created them. */
 export declare class Links {
@@ -371,6 +700,286 @@ export declare class SQL {
         truncated: boolean;
     }>;
 }
+/** A query on approved metrics (insights.metrics). */
+export interface MetricQuery {
+    metrics: string | string[];
+    /** Dimensions, and at most one time grain: day, week, month, quarter, year. */
+    by?: string[];
+    where?: Record<string, string | number | (string | number)[]>;
+    /** YYYY-MM-DD, inclusive. */
+    from?: string;
+    /** YYYY-MM-DD, exclusive. */
+    to?: string;
+    order?: "asc" | "desc";
+    limit?: number;
+}
+export interface MetricResult {
+    sql: string;
+    database: string;
+    columns: string[];
+    time: string | null;
+    ran: boolean;
+    rows?: string[][];
+    truncated?: boolean;
+}
+/** Approved business figures under `insights.metrics`, compiled to SQL by the core (ADR 0111). */
+export declare class Metrics {
+    list(): Promise<{
+        name: string;
+        description?: string;
+        database: string;
+        dimensions: string[];
+        time: boolean;
+        unit?: string;
+    }[]>;
+    private call;
+    /** The SQL for a query, not run. */
+    sql(q: MetricQuery): Promise<MetricResult>;
+    /** Runs it. Metrics on the CSV files ("files") come back with ran false: the app queries those itself. */
+    query(q: MetricQuery): Promise<MetricResult>;
+}
+/** An entity in the knowledge graph. */
+export interface GraphEntity {
+    id: string;
+    name: string;
+    type: string;
+    aliases?: string[];
+}
+/** A relation, as a line of text, with the passage it was read in. */
+export interface GraphFact {
+    text: string;
+    from: string;
+    relation: string;
+    to: string;
+    quote?: string;
+    source?: string;
+    page?: string;
+    link?: string;
+    doc: string;
+    chunk: number;
+}
+export interface GraphWalk {
+    entities: GraphEntity[];
+    edges: {
+        from: string;
+        relation: string;
+        to: string;
+        from_name: string;
+        to_name: string;
+        sources: {
+            doc: string;
+            chunk: number;
+            quote?: string;
+            meta?: Record<string, string>;
+        }[];
+    }[];
+    facts: GraphFact[];
+}
+export interface GraphOptions {
+    hops?: number;
+    relations?: string[];
+    /** Only relations read in passages with this metadata, as search's filter. */
+    filter?: Record<string, string>;
+    limit?: number;
+}
+/** The app's knowledge graph (`graph:` in ai-app.yaml, ADR 0112). */
+export declare class Graph {
+    private ask;
+    stats(): Promise<{
+        entities: number;
+        relations: number;
+        documents: number;
+    }>;
+    /** The entities a text names, by name or alias. */
+    find(text: string): Promise<GraphEntity[]>;
+    /** One entity by name, alias or id. */
+    lookup(name: string): Promise<GraphEntity | null>;
+    /** Entities whose name contains q, the most named first. */
+    search(q?: string, limit?: number): Promise<GraphEntity[]>;
+    /** What an entity relates to, up to hops steps (at most 3). */
+    neighbors(entity: string, o?: GraphOptions): Promise<GraphWalk>;
+    /** The facts that help answer a question: around the entities it names and those in passages search found ("DOC#N"). */
+    context(question: string, o?: GraphOptions & {
+        passages?: string[];
+    }): Promise<GraphWalk>;
+}
+/** One line of a loop's history. what: opened, handed, taken, said, noted, next, proof, chase, late, stuck, extended, retracted, closed, cancelled. */
+export interface LoopEntry {
+    id: number;
+    at: string;
+    by: string;
+    role?: string;
+    what: string;
+    to?: string;
+    re?: number;
+    text?: string;
+}
+/** A promise: who has it, by when, what is next and what it waits for (ADR 0140). */
+export interface Loop {
+    id: string;
+    kind: string;
+    key?: string;
+    title: string;
+    about?: string;
+    for?: string;
+    data?: any;
+    status: "open" | "closed" | "cancelled";
+    owner: {
+        role: string;
+        person?: string;
+    };
+    due: string;
+    first_due: string;
+    next?: {
+        text: string;
+        at?: string;
+    };
+    told?: string;
+    needs: string[];
+    missing: string[];
+    proof?: {
+        proof: string;
+        ref: string;
+        note?: string;
+        by: string;
+        at: string;
+        by_hand?: boolean;
+        untrusted?: string[];
+    }[];
+    late?: boolean;
+    stuck?: boolean;
+    chases?: number;
+    opened: string;
+    ended?: string;
+    why?: string;
+    log: LoopEntry[];
+    new?: boolean;
+}
+/** A loop, its id, or its kind and key. */
+export type LoopRef = string | {
+    id: string;
+} | [kind: string, key: string];
+/**
+ * Promises the app and its people make, with loops: in ai-app.yaml (ADR 0140). Each has an
+ * owner, a deadline and the proof that closes it; nobody can call one done. The kind's handler
+ * gets {event, loop, kind}: event is chase, next, late, stuck or closed, loop is the id.
+ * A time is a Date or text: "2027-01-18", or "5d" from now.
+ */
+export declare class Loops {
+    private ask;
+    private do;
+    /** Makes a promise. With a key, the open one with that key is returned instead of a second (new says which). */
+    open(kind: string, o?: {
+        key?: string;
+        title?: string;
+        about?: string;
+        for?: string;
+        data?: unknown;
+        to?: string;
+        next?: string;
+        at?: string | Date;
+        due?: string | Date;
+        tell?: string;
+    }): Promise<Loop>;
+    /** The loop as it is now, or null. [kind, key] finds an open one. */
+    get(loop: LoopRef): Promise<Loop | null>;
+    /** Loops by status: open (nearest deadline first), late, stuck, closed, cancelled (latest first) or all. */
+    list(status?: string, o?: {
+        kind?: string;
+        key?: string;
+        owner?: string;
+        for?: string;
+        limit?: number;
+    }): Promise<Loop[]>;
+    /** Says what happens next. Until at the loop isn't chased; then the handler gets "next". tell is what the person it's for sees. */
+    next(loop: LoopRef, text: string, o?: {
+        at?: string | Date;
+        tell?: string;
+    }): Promise<Loop>;
+    /** Writes down what the app did. It doesn't count as a move, so chasing goes on. */
+    note(loop: LoopRef, text: string): Promise<Loop>;
+    /** Says something to the team, asks a role (to) or answers a message (re). */
+    say(loop: LoopRef, text: string, o?: {
+        to?: string;
+        re?: number;
+    }): Promise<Loop>;
+    /** Gives it to another role of its team. */
+    hand(loop: LoopRef, to: string, text?: string): Promise<Loop>;
+    /** Records a proof that arrived; the same one twice counts once, and the last one it needs closes the loop. */
+    prove(loop: LoopRef, proof: string, ref: string, note?: string): Promise<Loop>;
+    /** Gives it more time, with a reason that is kept. */
+    extend(loop: LoopRef, due: string | Date, why: string): Promise<Loop>;
+    /** Ends it without its proof: it counts as cancelled, never as done. */
+    cancel(loop: LoopRef, why: string): Promise<Loop>;
+    /** Takes back a proof that was wrong; a closed loop opens again. */
+    retract(loop: LoopRef, proof: string, why: string, ref?: string): Promise<Loop>;
+}
+/** An approved correction found for a question (ADR 0119). */
+export interface RelevantCorrection {
+    id: string;
+    text: string;
+    question?: string;
+    approved_by: string;
+    approved: string;
+    score: number;
+}
+/**
+ * What people corrected in the app's answers, with corrections: in ai-app.yaml (ADR 0119).
+ * A correction is used only once someone with an approver role approves it; relevant()
+ * counts each use with the answer being made, so a wrong one can be found and retired.
+ */
+export declare class Corrections {
+    private ask;
+    /** Keeps a correction for approval, as the person making the request. */
+    propose(text: string, o?: {
+        question?: string;
+        answer?: string;
+        invocationId?: string;
+    }): Promise<{
+        id: string;
+        status: string;
+        [k: string]: unknown;
+    }>;
+    /** The approved corrections closest to a question (at most corrections.use). */
+    relevant(question: string, k?: number): Promise<RelevantCorrection[]>;
+}
+/**
+ * Answers that went wrong, kept as test data, with failures: in ai-app.yaml (ADR 0121).
+ * Personal data is taken out before it is kept; a person reviews it in Admin, and
+ * approved ones become evaluation cases and training examples.
+ */
+export declare class Failures {
+    /** Keeps a failure for review: input is what was asked, answer the answer that failed, expect
+     * what a good answer must do, ideal a good answer. redacted counts what was taken out, by kind. */
+    report(input: string, answer?: string, o?: {
+        reason?: string;
+        expect?: string;
+        ideal?: string;
+    }): Promise<{
+        id: string;
+        status: string;
+        redacted?: Record<string, number>;
+    }>;
+}
+/** Content marked as made by this server, with provenance: in ai-app.yaml (ADR 0122). */
+export interface Marked {
+    data: Buffer;
+    record: string;
+    c2pa: boolean;
+    c2paError: string;
+    watermark: boolean;
+    watermarkError: string;
+}
+/**
+ * Marks content the handler keeps or sends another way (the app's responses are marked on
+ * their way out): pictures, audio and video get an embedded C2PA manifest, and everything a
+ * signed record that POST /provenance/verify checks.
+ */
+export declare class Provenance {
+    mark(data: Uint8Array | string, contentType: string, o?: {
+        title?: string;
+    }): Promise<Marked>;
+}
 /** Finished spans of one invocation, sent to the core in batches. */
 export declare class SpanBuffer {
     readonly invocation: string;
@@ -458,12 +1067,22 @@ export declare class App {
     readonly models: Record<string, Model>;
     readonly kv: KV;
     readonly memory: Memory;
+    readonly skills: Skills;
     readonly vectors: Vectors;
     readonly files: Files;
     readonly ocr: OCR;
     readonly audit: Audit;
     readonly links: Links;
     table(name: string): Table;
+    /** What became of a record clean held for review: status waiting, same, new or discarded; result is the record's id once decided. null: no such review. */
+    cleanReview(review: string): Promise<{
+        status: string;
+        result?: string;
+        by?: string;
+        decided?: string;
+        note?: string;
+        table: string;
+    } | null>;
     /** PII and policies.documents patterns blacked out in a scan or image (needs ocr:). Excepted roles get the original. */
     redact(document: Uint8Array): Promise<{
         document: Buffer;
@@ -496,13 +1115,35 @@ export declare class App {
         truncated: boolean;
         reader: string;
     }>;
+    /**
+     * Checks each sentence of an answer against the passages it was written from. Passages are strings, numbered
+     * 1, 2, ... in order, or objects (or search hits) with text and, optionally, n (the number the answer cites) and source.
+     * Sentences that state no fact are left out. Put the result in the end metadata with setMetadata("claims", check).
+     */
+    checkClaims(answer: string, passages: (string | {
+        text: string;
+        n?: number;
+        source?: string;
+        metadata?: Record<string, unknown>;
+    })[], o?: {
+        model?: string;
+    }): Promise<ClaimCheck>;
     readonly tables: {
         transaction: (ops: TableOp[]) => Promise<TableDoc[]>;
     };
     readonly jobs: Jobs;
     readonly events: Events;
     readonly sql: SQL;
+    readonly metrics: Metrics;
+    readonly graph: Graph;
+    readonly corrections: Corrections;
+    readonly loops: Loops;
+    readonly failures: Failures;
+    readonly provenance: Provenance;
     readonly agents: Agents;
+    readonly prompts: Prompts;
+    readonly batches: Batches;
+    readonly tokens: Tokens;
     /** Declares a tool for app.models.X.run: `app.tool({ name, description, parameters }, fn)`. */
     tool: typeof tool;
     /** Runs fn as a step of the request's trace: `await app.span("rerank", { k: 8 }, async (s) => ...)`. */

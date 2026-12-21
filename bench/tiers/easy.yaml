@@ -1,0 +1,43 @@
+# Easy questions with one numeric answer, for the tiers benchmark: lookups
+# a small model at low effort answers. Mixed with bench/attempts/questions.yaml.
+questions:
+  - { q: "In which year did the Second World War end?", a: 1945 }
+  - { q: "In which year did people first land on the Moon?", a: 1969 }
+  - { q: "What is the boiling point of water at sea level, in degrees Celsius?", a: 100 }
+  - { q: "How many legs does a spider have?", a: 8 }
+  - { q: "How many days are in a leap year?", a: 366 }
+  - { q: "In which year did the Berlin Wall fall?", a: 1989 }
+  - { q: "What is the atomic number of carbon?", a: 6 }
+  - { q: "How many sides does a hexagon have?", a: 6 }
+  - { q: "In which year was the United States Declaration of Independence adopted?", a: 1776 }
+  - { q: "How many players does a football (soccer) team have on the pitch?", a: 11 }
+  - { q: "What is the freezing point of water, in degrees Fahrenheit?", a: 32 }
+  - { q: "How many minutes are in an hour?", a: 60 }
+  - { q: "In which year did the Titanic sink?", a: 1912 }
+  - { q: "What is the atomic number of oxygen?", a: 8 }
+  - { q: "How many strings does a standard violin have?", a: 4 }
+  - { q: "In which year did the French Revolution begin?", a: 1789 }
+  - { q: "How many planets are in the Solar System?", a: 8 }
+  - { q: "What is the atomic number of gold?", a: 79 }
+  - { q: "In which year did the First World War begin?", a: 1914 }
+  - { q: "How many hours are in a day?", a: 24 }
+  - { q: "In which year were euro notes and coins introduced?", a: 2002 }
+  - { q: "What is normal human body temperature, in whole degrees Celsius?", a: 37 }
+  - { q: "In which year did Columbus first reach the Americas?", a: 1492 }
+  - { q: "How many keys does a standard piano have?", a: 88 }
+  - { q: "What is the atomic number of iron?", a: 26 }
+  - { q: "In which year did the Soviet Union dissolve?", a: 1991 }
+  - { q: "How many bones are in the adult human body?", a: 206 }
+  - { q: "In which year was the first iPhone released?", a: 2007 }
+  - { q: "How many weeks are in a year, in whole weeks?", a: 52 }
+  - { q: "In which year did Elizabeth II become queen?", a: 1952 }
+  - { q: "What is the atomic number of hydrogen?", a: 1 }
+  - { q: "In which year was the United Nations founded?", a: 1945 }
+  - { q: "How many cents are in a US dollar?", a: 100 }
+  - { q: "In which year did Nelson Mandela become President of South Africa?", a: 1994 }
+  - { q: "What is the atomic number of helium?", a: 2 }
+  - { q: "How many sides does a triangle have?", a: 3 }
+  - { q: "In which year did the Wright brothers first fly a powered aeroplane?", a: 1903 }
+  - { q: "What is the atomic number of sodium?", a: 11 }
+  - { q: "In which year did the Battle of Waterloo take place?", a: 1815 }
+  - { q: "What is the atomic number of nitrogen?", a: 7 }

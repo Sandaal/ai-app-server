@@ -1,0 +1,44 @@
+  metrics:
+    - name: revenue
+      description: Total minus discount, on paid orders
+      database: files
+      from: orders o JOIN customers c ON c.customer_id = o.customer_id
+      measure: ROUND(SUM(o.total - o.discount), 2)
+      filter: "o.status = 'paid'"
+      time: o.ordered_at
+      dimensions: {region: o.region, channel: o.channel, segment: c.segment, country: c.country}
+      unit: EUR
+    - name: orders
+      description: Paid orders
+      database: files
+      from: orders o JOIN customers c ON c.customer_id = o.customer_id
+      measure: COUNT(*)
+      filter: "o.status = 'paid'"
+      time: o.ordered_at
+      dimensions: {region: o.region, channel: o.channel, segment: c.segment, country: c.country}
+    - name: average_order_value
+      description: Revenue divided by paid orders
+      database: files
+      from: orders o JOIN customers c ON c.customer_id = o.customer_id
+      measure: ROUND(SUM(o.total - o.discount) / COUNT(*), 2)
+      filter: "o.status = 'paid'"
+      time: o.ordered_at
+      dimensions: {region: o.region, channel: o.channel, segment: c.segment, country: c.country}
+      unit: EUR
+    - name: active_customers
+      description: Customers with at least one paid order in the period
+      database: files
+      from: orders o JOIN customers c ON c.customer_id = o.customer_id
+      measure: COUNT(DISTINCT o.customer_id)
+      filter: "o.status = 'paid'"
+      time: o.ordered_at
+      dimensions: {region: o.region, channel: o.channel, segment: c.segment, country: c.country}
+    - name: refund_rate
+      description: Refunded orders divided by paid and refunded orders
+      database: files
+      from: orders o JOIN customers c ON c.customer_id = o.customer_id
+      measure: ROUND(100.0 * SUM(CASE WHEN o.status = 'refunded' THEN 1 ELSE 0 END) / COUNT(*), 2)
+      filter: "o.status IN ('paid', 'refunded')"
+      time: o.ordered_at
+      dimensions: {region: o.region, channel: o.channel, segment: c.segment, country: c.country}
+      unit: "%"

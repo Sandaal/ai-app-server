@@ -266,6 +266,53 @@ quote = await app.agents.call("acme", "quote", sku="GLOVE-M", qty=2)
 
 **Interoperability:** the official A2A Python SDK (`a2a-sdk` 1.3) reads the agent card, sends messages and gets tasks: `scripts/a2a_interop.py` checks it.
 
+## Agent identity { #agent-identity }
+
+A key says who may call. An agent identity proves which agent is calling, and who owns it. Each agent gets one when it is deployed:
+
+- **A certificate:** the server's own agent CA issues one for each agent. It names the agent and its owner (`ai_system.owner`), and is valid for 24 hours.
+- **Renewed:** a new certificate is issued when a third of its life is left, or when the owner changes.
+- **Revoked when the agent is removed.**
+- **Agents without an owner** are flagged in Admin and in `aiapp agents identity`.
+
+**Calls between servers are signed.** When an agent calls an outside agent, the server adds the header `AIApp-Agent-Identity`. It holds a token the agent signs with its certificate's key, for that address only, valid for 5 minutes and accepted once. Other platforms ignore the header.
+
+**Accept another server's agents:**
+
+```bash
+# on the other server
+aiapp agents ca > hq-agents.pem
+# on this one
+aiapp agents trust add hq hq-agents.pem
+```
+
+```yaml
+mesh:
+  a2a:
+    skills: [availability]
+    require_identity: true          # refuse callers without a valid identity
+    agents: [hq/payments]           # optional: only these, as SERVER/AGENT ("local" is this server)
+```
+
+A caller still needs a key, as before. With `require_identity`, its call is refused unless it also carries a valid identity:
+- the certificate is issued by a CA this server trusts;
+- the certificate hasn't expired;
+- the certificate hasn't been revoked;
+- the token was signed for this agent's address;
+- the token is fresh and not used before.
+
+A call with a bad identity is refused even without `require_identity`. Each refusal is in the audit log as `agent_identity_refused`, with the reason. An accepted identity is recorded on the call: the caller appears as `a2a:hq/payments`, with the certificate's owner and serial.
+
+**When a key leaks:**
+
+```bash
+aiapp agents revoke payments --reason "key leaked"     # refused from now on; it gets a new one
+aiapp agents revoke --serial 3f9a… --reason "..."      # another server's agent this server should refuse
+aiapp agents identity                                  # certificates, owners, trusted servers, revoked ones
+```
+
+In Admin, **Mission control** has the same: each agent's certificate and owner, buttons to renew and revoke, the servers accepted, and the certificates revoked.
+
 ## Kill switch
 
 Stop an agent at once, or the whole mesh, without losing anything:
@@ -333,6 +380,10 @@ The [agent mesh benchmark](mesh-benchmark.md) builds Prime Health twice, on AI A
 - **Limits per request:** the hop and call limits are fixed (7 and 25). Model cost per request isn't shared across hops yet; each agent's own budget applies.
 - **Clusters:** in a cluster, both agents must run on the node that handles the request. This is the default, since apps run on every node.
 - **A2A:** JSON-RPC only, with no streaming or push notifications. A task can't be cancelled: it runs to its end, or waits for the person who decides it.
+- **Agent identities:**
+  - Revocations are kept on each server: revoke another server's certificate with `--serial`.
+  - A server behind a proxy that changes the path refuses the identity, since the token names the address.
+  - Calls between agents on the same server don't carry one: the server itself vouches for them.
 - **Mesh topics have one partition,** so all of a topic's records are delivered in one order.
 - **Untrusted input from Kafka:** records that Kafka or Event Hubs bridges bring in aren't marked yet. Mark them in the subscriber with `app.untrusted(...)`.
 - **Testing:** `aiapp test` tests one app at a time; tests that span several agents use a server with all of them deployed.

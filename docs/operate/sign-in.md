@@ -70,14 +70,54 @@ auth:
     tenant_isolation: true
 ```
 
-With `tenant_isolation: true`, each tenant's `app.kv`, `app.memory`, `app.vectors`, `app.files` and `app.tables` data is kept apart automatically, including in background jobs a tenant starts. The indexed `sources` stay shared. Handlers see the tenant in `req.principal.tenant`.
+With `tenant_isolation: true`, each tenant's data is kept apart automatically, including in background jobs a tenant starts:
 
-!!! note "Not isolated per tenant"
-    Topics and SQL insights are shared by the whole app. Keep tenant data out of them, or include the tenant in your own keys.
+- `app.kv`, `app.memory`, `app.vectors`, `app.files` and `app.tables`;
+- **topics:** `app.events.publish` and `app.events.read` use the tenant's own topics, with their own positions. A subscription handles each tenant's records on that tenant's behalf, so its handler sees only that tenant's data. Records published outside any tenant's request, for example by a schedule, stay in the app's own topics;
+- **SQL insights:** see below.
+
+The indexed `sources` stay shared. Handlers see the tenant in `req.principal.tenant`.
+
+### A separate encryption key for each { #tenant-keys }
+
+All of an app's data is encrypted on disk with the app's own key. With `tenant_keys`, a tenant's `app.kv`, `app.memory`, `app.tables`, topic records, files and search entries get a key of its own:
+
+```yaml
+auth:
+  oidc:
+    tenant_isolation: true
+    tenant_keys: true
+```
+
+- One tenant's key can't open another's data, even with access to the disk.
+- [Erasing a tenant](data-lifecycle.md#erasing-a-person-or-a-tenant) destroys its key, so a copy left in a backup or replica can't be read either. A backup taken before the erase holds the key too: keep backups only as long as your agreements allow.
+- **Files:** the content of a tenant's `app.files` is encrypted with its key, inside the file store's own encryption. Files an app keeps in its own S3 or Azure bucket are protected by that bucket's encryption instead, since links point at the bucket.
+- **Search entries:** a tenant's `app.vectors` collections are saved in a file of their own, encrypted with its key, never in the index's shared snapshot. In a cluster, their writes travel between nodes under its key too. The ingested documents in `sources` are the app's, shared by every tenant, and stay under the app's key.
+- A file or collection saved while `tenant_keys` was on stays readable if it is turned off, until it is saved again.
+- The keys are made when a tenant first saves data, and are kept like the app's, wrapped by the server's master key.
+- Turning it on keeps existing data readable: values saved earlier stay under the app's key until they are saved again.
+
+`aiapp tenants APP` and the Admin page below show which tenants have their own key.
+
+### SQL insights: a database for each
+
+An [insights](../build/storage.md#sql-over-your-databases-appsql) database can point each tenant at its own database:
+
+```yaml
+insights:
+  databases:
+    - name: sales
+      driver: postgres
+      tenant_dsn: "postgres://reader:${SALES_PASSWORD}@db/sales_{tenant}"   # {tenant}: the tenant's id
+      tenants:                                                             # or name each one; this wins
+        72f988bf-...: "${CONTOSO_SALES_DB}"
+```
+
+A call serving a tenant uses only that tenant's database, and is refused if it has none. Set `dsn` too if calls that serve no tenant, such as schedules, need a database. For a real boundary, give each tenant's database its own read-only login, as `tenants` allows.
 
 ### See them, name them and limit them
 
-In Admin, open the app's **Customer organizations** page. It lists each tenant the app has served since you installed this version: when it was last seen, what it stores, its requests now, and what its model calls cost. Sign-in tokens carry only an id, so you can give each one a name. The same page changes who may sign in, and turns separate data on or off.
+In Admin, open the app's **Customer organizations** page. It lists each tenant the app has served since you installed this version: when it was last seen, what it stores, its requests now, and what its model calls cost. Sign-in tokens carry only an id, so you can give each one a name. The same page changes who may sign in, turns separate data and separate keys on or off, and shows what is kept apart.
 
 ![Customer organizations in Admin: who may sign in, and what each one costs and stores](../assets/console/customers.png)
 

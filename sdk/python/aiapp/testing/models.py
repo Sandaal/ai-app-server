@@ -9,7 +9,8 @@ against replies the test chooses:
     self.models.fail(503)            # the next call fails, to test fallbacks
 
 Embeddings are deterministic word-overlap vectors, so document search finds
-passages that share words with the question. Every request is recorded in
+passages that share words with the question. Re-ranking (/rerank) scores each
+passage by the share of the question's words it contains. Every request is recorded in
 ``self.models.calls`` for assertions.
 """
 
@@ -59,7 +60,7 @@ def embed(text: str) -> list[float]:
 class Call:
     """One request the app made to a model."""
 
-    kind: str  # chat | embed | transcribe
+    kind: str  # chat | embed | transcribe | rerank
     model: str
     messages: list[dict] = field(default_factory=list)
     tools: list[str] = field(default_factory=list)
@@ -140,6 +141,11 @@ class FakeModels:
         self._add(when, ("fail", status), times, model)
         return self
 
+    def interrupt(self, text: str, when=None, *, times: int | None = 1, model: str | None = None) -> "FakeModels":
+        """Stream text, then drop the connection (an answer that breaks after it began)."""
+        self._add(when, ("break", text), times, model)
+        return self
+
     def transcript(self, text: str) -> "FakeModels":
         """What speech-to-text returns next (in order; the last one repeats)."""
         self.transcripts.append(text)
@@ -209,6 +215,17 @@ class FakeModels:
                     data = [{"index": i, "embedding": embed(t)} for i, t in enumerate(inputs)]
                     return self._json(200, {"data": data, "model": body.get("model", ""),
                                             "usage": {"prompt_tokens": sum(len(t.split()) for t in inputs)}})
+                if path.endswith("/rerank"):
+                    body = json.loads(raw)
+                    docs = body.get("documents") or []
+                    q = _words(body.get("query") or "")
+                    with models._lock:
+                        models.calls.append(Call("rerank", body.get("model", ""), inputs=list(docs)))
+                    scores = [len(q & _words(d)) / (len(q) or 1) for d in docs]
+                    order = sorted(range(len(docs)), key=lambda i: (-scores[i], i))
+                    return self._json(200, {"model": body.get("model", ""),
+                                            "results": [{"index": i, "relevance_score": scores[i]} for i in order],
+                                            "usage": {"prompt_tokens": sum(len(d.split()) for d in docs)}})
                 if path.endswith("/audio/transcriptions"):
                     with models._lock:
                         text = (models.transcripts.pop(0) if len(models.transcripts) > 1 else
@@ -241,6 +258,12 @@ class FakeModels:
                     send({"model": mdl, "choices": [{"delta": {"tool_calls": [{"index": 0, "id": "call_1", "function": {
                         "name": reply[1], "arguments": json.dumps(reply[2])}}]}}]})
                     out_tokens = 5
+                elif isinstance(reply, tuple) and reply[0] == "break":
+                    for piece in re.findall(r"\S+\s*|\s+", reply[1]) or [""]:
+                        send({"model": mdl, "choices": [{"delta": {"content": piece}}]})
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return  # no usage, no [DONE]: the stream just ends
                 else:
                     text = json.dumps(reply["__json__"]) if isinstance(reply, dict) and "__json__" in reply else str(reply)
                     for piece in re.findall(r"\S+\s*|\s+", text) or [""]:

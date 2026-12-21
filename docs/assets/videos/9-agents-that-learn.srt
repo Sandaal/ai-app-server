@@ -1,0 +1,196 @@
+1
+00:00:00,900 --> 00:00:04,911
+Most AI apps answer the same way on day one hundred as on day one.
+
+2
+00:00:05,291 --> 00:00:17,493
+Version 4.5 of AI App Server adds what it takes to get better: skills learned from solved work, memory, and better instructions. New skills and instructions wait for a person's approval.
+
+3
+00:00:17,873 --> 00:00:22,396
+The terminal output you'll see comes from live runs on Azure OpenAI.
+
+4
+00:00:23,476 --> 00:00:25,332
+Here's what's new, in six parts.
+
+5
+00:00:25,712 --> 00:00:30,939
+Apps learn skills: a task the model solved once becomes a routine that runs without it.
+
+6
+00:00:31,319 --> 00:00:34,604
+They remember each person, and find what they know by meaning.
+
+7
+00:00:34,984 --> 00:00:40,189
+They propose better instructions, and can try them on real traffic before anyone approves.
+
+8
+00:00:40,569 --> 00:00:43,172
+Every answer can carry proof of where it came from.
+
+9
+00:00:43,552 --> 00:00:47,413
+And they can talk, see, and run safely across sites and customers.
+
+10
+00:00:48,493 --> 00:00:51,523
+Take an order desk. Someone asks to cancel an order.
+
+11
+00:00:51,903 --> 00:00:59,796
+The first time, the model works it out with your tools: it looks the order up, and cancels it. The server proposes that run as a skill.
+
+12
+00:01:00,176 --> 00:01:02,331
+A person reads the steps, and approves.
+
+13
+00:01:02,711 --> 00:01:08,599
+Then a shipped order comes in. The model makes a return label instead, and that run is proposed too.
+
+14
+00:01:09,349 --> 00:01:15,365
+The server merged the second run into the skill, as a branch: when the order has shipped, make a return label.
+
+15
+00:01:15,745 --> 00:01:19,926
+Both runs are now its tests, so the new version must handle both paths.
+
+16
+00:01:20,306 --> 00:01:21,437
+Once it's approved,
+
+17
+00:01:21,817 --> 00:01:28,707
+a shipped order gets its label, and a pending one is cancelled, at once, the same way every time, without calling a model.
+
+18
+00:01:29,787 --> 00:01:33,606
+People don't send order numbers in neat fields. They write messages.
+
+19
+00:01:33,986 --> 00:01:39,511
+A model reads each message, picks the skill that fits, and takes the order number from the text.
+
+20
+00:01:39,891 --> 00:01:41,897
+It understood a message in French, too.
+
+21
+00:01:42,277 --> 00:01:45,925
+When the message leaves out the order, it does nothing, and says why.
+
+22
+00:01:46,305 --> 00:01:52,683
+And when a message tries to steer it, nothing runs. In this test, all seven requests were handled correctly.
+
+23
+00:01:53,763 --> 00:01:55,918
+Good service means remembering people.
+
+24
+00:01:56,298 --> 00:02:07,093
+Memory now finds what it knows by meaning. Asked what to cook for her dinner, it found that she is vegetarian, with no words in common. Matching words alone found nothing.
+
+25
+00:02:07,473 --> 00:02:16,177
+A model also reads what happened and keeps the lasting facts. Three notes of what happened became two facts, and a one-off question was left out.
+
+26
+00:02:16,557 --> 00:02:19,586
+Each person can see what's kept about them, and delete it.
+
+27
+00:02:20,666 --> 00:02:30,479
+Now a help desk. A judge grades a sample of its live answers, and only eleven percent passed: the answers kept adding chatter after the form people need.
+
+28
+00:02:30,859 --> 00:02:37,259
+That started a tuning run by itself. A model wrote better versions of the prompt, from the cases that failed.
+
+29
+00:02:37,639 --> 00:02:43,677
+The best version was checked on cases it never saw: eight of eight passed, against three for the current prompt.
+
+30
+00:02:44,057 --> 00:02:51,225
+One lesson from this run: your test cases must look like real questions. With tidy ones, it found nothing to fix.
+
+31
+00:02:51,605 --> 00:03:02,741
+Before anyone approves, the proposal can answer a share of real requests. Our short trial had twelve, and both sides passed a third: too few to decide, so you'd let it run longer.
+
+32
+00:03:03,121 --> 00:03:07,089
+Then a person decides, and the change can be rolled back like any version.
+
+33
+00:03:08,169 --> 00:03:11,262
+Customers and regulators ask: did AI make this?
+
+34
+00:03:11,642 --> 00:03:19,429
+A streamed answer now ends with a signed record over its text. Anyone can check it. Add one space, and it no longer matches.
+
+35
+00:03:19,809 --> 00:03:30,411
+PDF, Word, Excel and PowerPoint files carry a C2PA manifest saying they were made by AI. An outside C2PA reader found it valid.
+
+36
+00:03:30,791 --> 00:03:39,901
+Photos can carry a watermark hidden in the pixels. It survives saving as JPEG and resizing, where other marks are lost, but not a crop.
+
+37
+00:03:40,281 --> 00:03:44,483
+And in answers from your documents, each claim is checked against its source.
+
+38
+00:03:45,563 --> 00:03:51,153
+If you serve several companies, each one's data, files and search entries are under its own key.
+
+39
+00:03:51,533 --> 00:03:56,887
+Erase a customer, and its key goes with it. In the test, the other company kept everything.
+
+40
+00:03:57,267 --> 00:04:04,286
+New versions roll out on a share of traffic first, and roll back by themselves if they do worse, even across a restart.
+
+41
+00:04:04,666 --> 00:04:09,402
+Calls with personal data stay on your own machines, while others can burst to the cloud.
+
+42
+00:04:09,782 --> 00:04:16,033
+And workers follow demand: in a spike, every call was answered in five seconds instead of twenty-four.
+
+43
+00:04:17,113 --> 00:04:18,371
+How proven is this?
+
+44
+00:04:18,751 --> 00:04:24,085
+Every feature here is tested end to end, and these runs were live on Azure OpenAI.
+
+45
+00:04:24,465 --> 00:04:28,774
+No outside company has used them yet. We'd like yours to be the first.
+
+46
+00:04:29,154 --> 00:04:32,439
+Start from the example apps, which you can copy and change.
+
+47
+00:04:33,519 --> 00:04:36,847
+That's the end of this nine-part series. Thanks for watching.
+
+48
+00:04:37,227 --> 00:04:44,182
+AI App Server is free to use, and its SDKs, example apps and templates are Apache 2.0.
+
+49
+00:04:44,562 --> 00:04:51,090
+Download it and follow the ten-minute quickstart at github.com/Sandaal/ai-app-server.
+

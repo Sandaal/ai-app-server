@@ -40,6 +40,14 @@ try { await client.chat(q); } catch (e) {
 }
 ```
 
+For a voice or live page, `await client.realtime()` opens one WebSocket (or WebRTC data channel) for many calls at once, with the same `call()` and `stream()`. It resumes by itself after a network drop: see [Realtime connections](../operate/realtime.md).
+
+A route that answers with a [generated page](pages.md) shows in `<aiapp-view app="sales" route="/report">`; `client.pages` saves and shares pages, and `<aiapp-view page="ID" live>` follows a saved page as people change it.
+
+`client.loops` lists, watches and works on promises: hand over, ask, answer, prove. See [Loops](loops.md).
+
+With `<aiapp-chat corrections>`, each answer has **Correct this answer**; `client.corrections` proposes, lists and (for approvers) approves, rejects and retires corrections. See [Corrections](corrections.md).
+
 Works in browsers and Node 18+, with no dependencies. `token` can be a string or an async function (MSAL, etc.); `apiKey` also works.
 
 !!! note

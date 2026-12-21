@@ -47,4 +47,4 @@ import httpx
 r = await httpx.AsyncClient().get("https://inventory.internal/api/stock", headers=app.trace_headers())
 ```
 
-`req.traceparent` is the incoming trace context.
+`req.traceparent` is the incoming trace context. (`req.shadow` is set on a shadow copy during a [safe rollout](../operate/rollouts.md#shadow-calls-change-nothing).)

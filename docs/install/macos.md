@@ -35,7 +35,7 @@ The first time, your browser opens the server's [home page](index.md#the-welcome
 
 | Option | Command |
 |---|---|
-| A specific version | `sh install.sh --version v4.3.0` |
+| A specific version | `sh install.sh --version v4.5.0` |
 | Offline install | `sh install.sh --archive aiapp_4.0.1_darwin_arm64.tar.gz` with `SHA256SUMS` in the same folder |
 | By hand | [Install without a script](#install-without-a-script) |
 

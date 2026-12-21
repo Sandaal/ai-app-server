@@ -1,6 +1,6 @@
 # Live voice: a clinic front desk
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 People talk with the front desk in the browser, and it talks back. The server sits between them and the speech model:
 
@@ -9,7 +9,7 @@ People talk with the front desk in the browser, and it talks back. The server si
 - **It runs your tools.** The model calls the app's Python tool `opening_hours`.
 - **It keeps a record.** Each session is audited, and its transcript is kept (`keep: transcript`).
 
-Guide: [Live voice](https://sandaal.github.io/ai-app-server/build/voice/) (on the docs site from 4.4.0).
+Guide: [Live voice](https://sandaal.github.io/ai-app-server/build/voice/).
 
 ## Run it
 

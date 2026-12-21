@@ -20,7 +20,7 @@ The page is at `http://SERVER:8080/apps/NAME/`.
 ## Highlights
 
 ### knowledge-chat
-Put documents in `policies/` (or any folder), `aiapp source add ./policies/`, deploy. Add [connectors](documents.md) for SharePoint, Git, websites and more. Turn on `citations-required` to withhold answers the documents don't support.
+Put documents in `policies/` (or any folder), `aiapp source add ./policies/`, deploy. Add [connectors](documents.md) for SharePoint, Git, websites and more. Turn on `citations-required` to withhold answers the documents don't support. With `claims: { check: true }`, each answer's sentences are [checked against the passages](handlers.md#check-claims), and the end event carries `claims` with a confidence. With [`media:`](media.md), charts, pictures and recordings are searchable too, and citations carry `link` (the original at its page or second) and `at` (the time in a recording). With [`graph:`](graph.md), relations from other documents join the passages, for questions whose answer spans documents. With [`corrections:`](corrections.md), approved corrections people made join the passages too, and win over documents that disagree.
 
 ### customer-support
 Write your tools in `tools.py` (`@app.tool` functions). Tools listed under `support.approval_required` (such as `refund_order`) become approval requests instead of running. Handoffs to a person are published to the `support.handoffs` topic; consume them with a [subscription](jobs-events.md).
@@ -36,7 +36,7 @@ insights:
     - { name: sales, driver: postgres, dsn: "${SALES_DB}", tables: [orders, customers], max_rows: 200 }
   instructions: "Amounts are in EUR. Quarters are calendar quarters."
 ```
-The answer includes the SQL that was run.
+The answer includes the SQL that was run, and a chart when the rows suit one. Approved metrics give figures one agreed definition: see [Questions about data](insights.md).
 
 ### workflow-agent
 ```yaml

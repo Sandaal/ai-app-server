@@ -56,6 +56,18 @@ export class Request {
     query;
     /** W3C trace context of the core's span for this call. */
     traceparent;
+    /**
+     * A shadow copy for a new version being rolled out: its answer is thrown
+     * away and the server skips or refuses writes, so skip your own side
+     * effects too (email, payments, outside APIs). See "Safe rollouts".
+     */
+    shadow;
+    /**
+     * A dry run: the call runs against a copy of its data and the server
+     * records side effects instead of doing them, so skip your own (email,
+     * payments, outside APIs) too, and say what you would do. See "Dry runs".
+     */
+    dryRun;
     constructor(msg) {
         this.method = msg.method ?? "";
         this.route = msg.route ?? "";
@@ -67,7 +79,11 @@ export class Request {
         this.principal = new Principal(p.subject ?? "", p.roles ?? [], p.claims ?? {});
         this.query = Object.fromEntries(new URLSearchParams(msg.query ?? "").entries());
         this.traceparent = msg.traceparent ?? "";
+        this.shadow = Boolean(msg.shadow);
+        this.dryRun = Boolean(msg.dry_run);
     }
+    /** How the call came: "http", or "websocket" or "webrtc" for a call on a realtime connection (ADR 0117). */
+    get transport() { return this.headers["x-aiapp-transport"] || "http"; }
     /** The body decoded as UTF-8. */
     get text() { return this.body.toString("utf8"); }
     /** The body parsed as JSON (null for an empty body). */
@@ -96,4 +112,10 @@ export class Response {
         this.headers = init.headers ?? {};
         this.contentType = init.contentType;
     }
+}
+/** The content type of a generated page (ADR 0118). */
+export const UI_CONTENT_TYPE = "application/vnd.aiapp.ui+json";
+/** Returns a generated page: the server cleans it before it leaves, and <aiapp-view> shows it. */
+export function uiPage(page, status = 200) {
+    return new Response(JSON.stringify(page), { status, contentType: UI_CONTENT_TYPE });
 }

@@ -25,7 +25,7 @@ Keys live in namespaces (`namespace="orders"`, default `"default"`).
 | Sorted sets | `zadd(key, {"ann": 3})`, `zincrby`, `zscore`, `zrange`, `zrangebyscore` |
 | Expiry | `expire(key, ttl)`, `ttl(key)`, `type(key)`, `len(key)` |
 
-**Leases** (a lock with a timeout), for work that only one worker may do at a time:
+**Leases** (a lock with a timeout), for work that only one request or job may do at a time, on any worker or node:
 
 ```python
 from aiapp import LeaseHeld
@@ -34,10 +34,10 @@ try:
     async with app.kv.lease("nightly-sync", ttl=60):
         await sync()            # runs only while holding the lease; released afterwards
 except LeaseHeld:
-    pass                        # another worker is doing it
+    pass                        # someone else is doing it
 ```
 
-`app.kv.acquire(key, ttl)` takes or renews a lease without a `with` block (it returns `None` when someone else holds it), and `app.kv.release(lease)` frees it.
+`app.kv.acquire(key, ttl)` takes or renews a lease without a `with` block (it returns `None` when someone else holds it), and `app.kv.release(lease)` frees it. Its default owner is the worker process, so two requests in the same worker both get it: pass your own `owner=` to tell them apart. A `with` block is always its own owner.
 
 ## Conversation memory: `app.memory`
 
@@ -49,6 +49,8 @@ await app.memory.clear(req.session_id)
 ```
 
 Callers keep a conversation by sending the same `X-Session-Id` header. The built-in chat pages do this for you. Idle conversations are forgotten after 30 days.
+
+For memory that lasts beyond a conversation (what happened, facts about each person, and the app's procedures, each with its source), see [Memory](memory.md).
 
 ## Vector search: `app.vectors`
 
@@ -83,6 +85,69 @@ await app.vectors.delete("products", all=True)                     # empty the c
 Deleted records stop appearing in searches at once. In a cluster, the delete reaches every node.
 
 Chunks you delete from `sources` stay deleted until that document changes and is synced again. To take a document out for good, remove it from the source as well. A store kept outside the server deletes by id; a delete by `filter` or `all` works with the built-in index, pgvector and Azure AI Search.
+
+### Re-ranking { #re-ranking }
+
+A search finds candidates fast but roughly. A re-ranking model reads the question together with each candidate and puts the best ones first. Answers improve because the model sees the right passages.
+
+Give the app a re-ranking model and make it the default for every search:
+
+```yaml
+models:
+  default: { provider: openai, model: gpt-4o-mini }
+  rerank:  { provider: local, model: bge-reranker }   # an engine with rerank: true in gateway.yaml
+search:
+  rerank: rerank        # the name of a model above
+  candidates: 30        # how many results the re-ranking model reads (default: 4 x k, at least 20; at most 200)
+```
+
+Now `app.vectors.search(...)` with text asks the index for 30 results, re-ranks them and returns the best `k`. Your code doesn't change. Each call can still choose:
+
+| `rerank=` (Python) / `rerank:` (JavaScript) | Does |
+|---|---|
+| not given | the app's default, if there is one |
+| `False` / `"none"` | no re-ranking for this call |
+| `True` / `"default"` | the default, and an error if the app has none |
+| `"name"` | that model of the app's `models:` |
+
+```python
+hits = await app.vectors.search("sources", question, k=5, rerank=True, candidates=50)
+for h in hits:
+    print(h.id, h.score, h.reranked, h.rerank)
+```
+
+When a hit was re-ranked, `reranked` is true and `score` is the re-ranking model's score (also in `rerank`). Scores from different models aren't comparable; only their order matters.
+
+Which models can re-rank:
+
+- **Local:** `bge-reranker-v2-m3` (many languages) and `jina-reranker-v1-tiny-en` (English, small and fast) from the [catalog](../install/local-models.md), started with `rerank: true`.
+- **Hosted:** any `openai-compatible` endpoint with `/rerank`, the API llama.cpp, vLLM, Cohere and Jina share. OpenAI and Azure OpenAI have no re-ranking models; a deploy that names one under `search: rerank:` is refused.
+
+Re-ranking needs the question as text. A search with only a vector skips the default; asking for a model by name with only a vector is an error.
+
+A passage longer than the model's context window is refused by most re-ranking servers. The server then shortens the longest passages, keeping their beginning, and asks again; the hits still carry their whole text. Give local re-ranking models a context of at least 1,024 tokens per parallel slot.
+
+If the re-ranking model fails, or the app is over its budget, the search still answers, in the index's order, and the server logs a warning. Each re-ranking call is redacted like any model call, traced as `model.rerank`, and counted in the app's usage and budget as kind `rerank`.
+
+**Measured, and worth checking on your own documents.** On BEIR SciFact (300 questions over 5,183 scientific abstracts), on a laptop CPU:
+
+| Search | nDCG@10 | Median time |
+|---|---|---|
+| Hybrid (the default) | 0.738 | 41 ms |
+| Hybrid + `jina-reranker-v1-tiny-en` | 0.660 | 2.1 s |
+| Hybrid + `bge-reranker-v2-m3` | 0.742 | 26 s |
+
+- **Here, hybrid search alone was the best choice.** The small model made the order worse. The larger one gained 1%, for seconds per search on a CPU.
+- **Re-ranking helps more** when the first search is weaker: plain vector search, short or vague questions, or documents unlike the embedding model's training. It also helps with a GPU or a hosted re-ranker, where the time drops to tens of milliseconds.
+- Try it on your own documents before turning it on for every search.
+
+To see the difference on your own documents, use **Try a search** on the app's Models page in [Admin](../operate/console.md), or the command line on the server:
+
+```bash
+aiapp search my-app "how much parental leave do I get" --compare
+```
+
+`--compare` shows the results with and without re-ranking side by side. It is for administrators on the server machine, because the results show your documents' text; each search is in the audit log, without the question.
 
 ## Tables: `app.table`
 
@@ -122,6 +187,8 @@ await app.tables.transaction([                       # all or nothing
 - **Erasure:** documents whose id starts with `req.principal.subject + "/"` are removed by [erasure](../operate/data-lifecycle.md), with their index entries.
 - **JavaScript:** `app.table("claims").find({ status: "open" }, { orderBy: "amount" })`, and `app.tables.transaction([...])`. A conflict throws `TableConflict`.
 
+**Cleaning records.** `app.table("vendors").clean(record)` normalizes the values, looks them up in reference tables, and finds duplicates before storing. See [Clean records](clean.md).
+
 ## Files: `app.files`
 
 Named files up to 25 MB each, such as uploads, generated reports and images:
@@ -148,6 +215,12 @@ Databases listed under `insights.databases` (read-only logins) can be queried fr
 result = await app.sql.query("sales", "SELECT region, SUM(total) AS total FROM orders GROUP BY region")
 tables = await app.sql.tables("sales")
 ```
+
+In an app used by several companies, each one can have its own database: see [SQL insights per tenant](../operate/sign-in.md#sql-insights-a-database-for-each).
+
+**Approved metrics.** `app.metrics.query("revenue", by=["region"])` gets a figure defined under `insights.metrics`, with SQL the server writes from its definition. See [Questions about data](insights.md#from-your-own-code).
+
+**Knowledge graph.** `app.graph.context(question, passages=[h.id for h in hits])` gets the relations around a question from the app's documents, each with the passage it was read in, when the app has `graph:`. See [Knowledge graph](graph.md#from-your-own-code).
 
 ## Limits
 

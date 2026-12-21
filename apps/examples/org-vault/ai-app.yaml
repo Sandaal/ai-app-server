@@ -1,7 +1,7 @@
 # A document vault several companies share (feature 64): people sign in with
 # their company's Microsoft Entra ID, and each company's notes, files and
 # search entries are kept apart, each under the company's own encryption key.
-# Erasing a company destroys its key. Needs AI App Server 4.4.0.
+# Erasing a company destroys its key. Needs AI App Server 4.5.0.
 app: org-vault
 version: "1"
 auth:

@@ -69,6 +69,8 @@ cron:
 
 Topics are durable event streams inside the app, like a small Kafka.
 
+To start a job when a topic's records, or the app's errors or latency, move away from their usual level, see [Unusual values](watch.md).
+
 ```yaml
 topics:
   orders: { partitions: 4, retention: 7d }    # optional settings; topics are created on first publish

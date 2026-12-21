@@ -25,7 +25,8 @@ Releases follow [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 
 | Line | Released | Fixes until | Status |
 |---|---|---|---|
-| 4.3 | December 2026 | the next minor release, then security fixes for 45 days | current |
+| 4.5 | December 2026 | the next minor release, then security fixes for 45 days | current |
+| 4.3 | December 2026 | 45 days after 4.5.0 | security fixes only |
 | 4.2 | December 2026 | 45 days after 4.3.0 | security fixes only |
 | 4.1 (LTS) | December 2026 | June 2028 | proposed |
 | 4.0 | November 2026 | 45 days after 4.1.0 | security fixes only |

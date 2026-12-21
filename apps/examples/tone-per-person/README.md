@@ -1,6 +1,6 @@
 # A tone for each person
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 A bank's help assistant. Every answer follows the bank's style guide; advisors get answers with internal terms; and each person chooses how answers are written to them: brief, step by step, or in plain words. The handler doesn't know about any of it: the server adds the guide and the tones to every chat call.
 
@@ -10,7 +10,7 @@ A bank's help assistant. Every answer follows the bank's style guide; advisors g
 | `handlers.py` | `/ask`; a page may also pass a tone for one answer |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Style guide and tone](https://sandaal.github.io/ai-app-server/build/style/#tone-per-person) (on the docs site from 4.4.0).
+Guide: [Style guide and tone](https://sandaal.github.io/ai-app-server/build/style/#tone-per-person).
 
 ## Why a list, and not free text
 

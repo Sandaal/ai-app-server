@@ -1,0 +1,191 @@
+[
+ {
+  "id": 1,
+  "question": "What was our revenue in March 2026?",
+  "number": 76132.75,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 2,
+  "question": "What was total revenue in fiscal year 2026?",
+  "number": 1003336.37,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 3,
+  "question": "What was revenue in the fourth calendar quarter of 2025?",
+  "number": 239575.03,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 4,
+  "question": "Which region had the most revenue in Q1 2026, and how much was it?",
+  "number": 63554.8,
+  "label": "East",
+  "kind": "money"
+ },
+ {
+  "id": 5,
+  "question": "How much revenue came from Enterprise customers in fiscal year 2026?",
+  "number": 520334.16,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 6,
+  "question": "What was revenue from customers in Germany in the first half of 2026?",
+  "number": 152324.16,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 7,
+  "question": "How many orders did we have in January 2026?",
+  "number": 114,
+  "label": null,
+  "kind": "count"
+ },
+ {
+  "id": 8,
+  "question": "What was the average order value in February 2026?",
+  "number": 614.27,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 9,
+  "question": "What was the average order value of the partner channel in fiscal year 2026?",
+  "number": 571.44,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 10,
+  "question": "How many active customers did we have in Q2 2026?",
+  "number": 162,
+  "label": null,
+  "kind": "count"
+ },
+ {
+  "id": 11,
+  "question": "How many active customers did we have in May 2026?",
+  "number": 93,
+  "label": null,
+  "kind": "count"
+ },
+ {
+  "id": 12,
+  "question": "What was the refund rate in fiscal year 2026?",
+  "number": 10.1,
+  "label": null,
+  "kind": "percent"
+ },
+ {
+  "id": 13,
+  "question": "What was the refund rate of the web channel in Q1 2026?",
+  "number": 7.07,
+  "label": null,
+  "kind": "percent"
+ },
+ {
+  "id": 14,
+  "question": "Which month of fiscal year 2026 had the highest revenue, and how much?",
+  "number": 100192.11,
+  "label": "June",
+  "kind": "money"
+ },
+ {
+  "id": 15,
+  "question": "Which channel had the lowest revenue in Q3 2025?",
+  "number": null,
+  "label": "partner",
+  "kind": "money"
+ },
+ {
+  "id": 16,
+  "question": "What was the West region's revenue in December 2025?",
+  "number": 18310.7,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 17,
+  "question": "How many orders did SMB customers place in Q4 2025?",
+  "number": 186,
+  "label": null,
+  "kind": "count"
+ },
+ {
+  "id": 18,
+  "question": "What was revenue from customers in France in Q2 2026?",
+  "number": 67307.49,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 19,
+  "question": "How many Enterprise customers were active in fiscal year 2026?",
+  "number": 21,
+  "label": null,
+  "kind": "count"
+ },
+ {
+  "id": 20,
+  "question": "Which country's customers had the highest average order value in fiscal year 2026, and what was it?",
+  "number": 723.28,
+  "label": "Germany|DE",
+  "kind": "money"
+ },
+ {
+  "id": 21,
+  "question": "How many orders came through the store channel in March 2026?",
+  "number": 34,
+  "label": null,
+  "kind": "count"
+ },
+ {
+  "id": 22,
+  "question": "What was revenue in the first half of fiscal year 2026?",
+  "number": 509201.49,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 23,
+  "question": "What was the refund rate in the South region in fiscal year 2026?",
+  "number": 10.93,
+  "label": null,
+  "kind": "percent"
+ },
+ {
+  "id": 24,
+  "question": "What was revenue from customers in Sweden in January 2026?",
+  "number": 6436.94,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 25,
+  "question": "What was the average order value of Mid-market customers in Q1 2026?",
+  "number": 697.86,
+  "label": null,
+  "kind": "money"
+ },
+ {
+  "id": 26,
+  "question": "Which customer segment had the most active customers in Q2 2026, and how many?",
+  "number": 90,
+  "label": "SMB",
+  "kind": "count"
+ },
+ {
+  "id": 27,
+  "question": "What was the North region's revenue in October 2025?",
+  "number": 20296.65,
+  "label": null,
+  "kind": "money"
+ }
+]

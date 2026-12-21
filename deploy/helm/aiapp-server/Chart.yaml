@@ -2,8 +2,8 @@ apiVersion: v2
 name: aiapp-server
 description: AI App Server - deploy AI apps (RAG chat, extraction, agents, workflows) from ai-app.yaml manifests.
 type: application
-version: 4.3.0
-appVersion: "4.3.0"
+version: 4.5.0
+appVersion: "4.5.0"
 home: https://github.com/Sandaal/ai-app-server
 sources: ["https://github.com/Sandaal/ai-app-server"]
 keywords: [ai, llm, rag, agents]

@@ -1,4 +1,4 @@
-# People talk with a clinic's front desk, and it talks back (needs AI App Server 4.4.0).
+# People talk with a clinic's front desk, and it talks back (needs AI App Server 4.5.0).
 # The server sits between the browser and the speech model: it checks every
 # turn, runs guardrails on what is said both ways, stops the answer when the
 # person interrupts, and runs the app's tools.

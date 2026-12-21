@@ -98,18 +98,35 @@ nav:
       - Customize a blueprint's code: build/customize-blueprints.md
       - The ai-app.yaml file: build/manifest.md
       - Documents and connectors: build/documents.md
+      - Charts, pictures and recordings: build/media.md
+      - Clean records: build/clean.md
+      - Questions about data: build/insights.md
+      - Knowledge graph: build/graph.md
+      - Generated pages: build/pages.md
+      - Corrections: build/corrections.md
+      - Test data from failures: build/failures.md
+      - Dry runs: build/dry-runs.md
+      - Live voice: build/voice.md
+      - Live video: build/video.md
       - Python handlers: build/handlers.md
       - JavaScript handlers: build/node.md
       - Storage, memory and search: build/storage.md
+      - Memory (episodes, facts, procedures): build/memory.md
+      - Learned skills: build/skills.md
       - Redis clients: build/redis.md
       - External stores: build/external-stores.md
       - Agents, tools and MCP: build/agents.md
       - Agent mesh (preview): build/mesh.md
       - Agent mesh benchmark: build/mesh-benchmark.md
       - Workflows and approvals: build/workflows.md
+      - Loops (promises that close on proof): build/loops.md
       - Jobs, schedules and events: build/jobs-events.md
+      - Unusual values: build/watch.md
       - Kafka and Event Hubs: build/kafka.md
       - Guardrails: build/guardrails.md
+      - Style guide and tone: build/style.md
+      - Prompt versions: build/prompts.md
+      - Prompt tuning: build/tuning.md
       - Pages and web components: build/web.md
       - Call apps from your code: build/clients.md
       - Publish apps to AI agents (MCP): build/mcp-server.md
@@ -125,6 +142,8 @@ nav:
       - Admin: operate/console.md
       - Audit log and SIEM: operate/audit.md
       - "AI governance (ISO/IEC 42001)": operate/ai-governance.md
+      - Content provenance (C2PA): operate/provenance.md
+      - Policy proofs: operate/proofs.md
       - Data retention and erasure: operate/data-lifecycle.md
       - Field and row policies: operate/policies.md
       - Monitoring: operate/monitoring.md
@@ -135,6 +154,11 @@ nav:
       - Clusters: operate/cluster.md
       - Confidential apps: operate/confidential.md
       - Versions and rollback: operate/versions.md
+      - Safe rollouts: operate/rollouts.md
+      - Autoscaling: operate/autoscaling.md
+      - Many sites, one view: operate/fleet.md
+      - Keep data home, burst the rest: operate/residency.md
+      - Realtime connections: operate/realtime.md
       - Backups and restore: operate/backups.md
       - Troubleshooting: operate/troubleshooting.md
   - Reference:

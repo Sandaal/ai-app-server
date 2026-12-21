@@ -1,6 +1,6 @@
 # Roll out a new version safely
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 A new prompt or model can pass every evaluation and still do worse on real traffic. `aiapp rollout` runs the new version beside the live one. It first gets shadow copies of real calls, whose answers are thrown away. Then it answers 9%, 27% and 54% of calls, and is promoted. It is withdrawn by itself when it fails more, answers slower or, with `quality:`, grades lower than the live version.
 
@@ -10,7 +10,7 @@ A new prompt or model can pass every evaluation and still do worse on real traff
 | `handlers.py` | drafts a reply and emails it, but not for a shadow copy (`req.shadow`) |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Safe rollouts](https://sandaal.github.io/ai-app-server/operate/rollouts/) (on the docs site from 4.4.0).
+Guide: [Safe rollouts](https://sandaal.github.io/ai-app-server/operate/rollouts/).
 
 ## Run it
 

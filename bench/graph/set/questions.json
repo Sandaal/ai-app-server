@@ -1,0 +1,218 @@
+[
+ {
+  "id": "one-1",
+  "steps": 1,
+  "question": "How many years of warranty does the Varcrest Max5 have?",
+  "answer": [
+   "6"
+  ]
+ },
+ {
+  "id": "one-2",
+  "steps": 1,
+  "question": "How many years of warranty does the Rosgate Max7 have?",
+  "answer": [
+   "2"
+  ]
+ },
+ {
+  "id": "one-3",
+  "steps": 1,
+  "question": "How many years of warranty does the Torvik One5 have?",
+  "answer": [
+   "2"
+  ]
+ },
+ {
+  "id": "one-4",
+  "steps": 1,
+  "question": "How many years of warranty does the Fendane Pro3 have?",
+  "answer": [
+   "5"
+  ]
+ },
+ {
+  "id": "one-5",
+  "steps": 1,
+  "question": "How many years of warranty does the Lunmoor X6 have?",
+  "answer": [
+   "3"
+  ]
+ },
+ {
+  "id": "one-6",
+  "steps": 1,
+  "question": "How many years of warranty does the Mardal S2 have?",
+  "answer": [
+   "2"
+  ]
+ },
+ {
+  "id": "one-7",
+  "steps": 1,
+  "question": "How many years of warranty does the Varholm S3 have?",
+  "answer": [
+   "5"
+  ]
+ },
+ {
+  "id": "one-8",
+  "steps": 1,
+  "question": "How many years of warranty does the Brendal Max4 have?",
+  "answer": [
+   "7"
+  ]
+ },
+ {
+  "id": "one-9",
+  "steps": 1,
+  "question": "How many years of warranty does the Vardal X4 have?",
+  "answer": [
+   "2"
+  ]
+ },
+ {
+  "id": "two-1",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Brenford One3?",
+  "answer": [
+   "Aino Taniguchi"
+  ]
+ },
+ {
+  "id": "two-2",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Varford Max8?",
+  "answer": [
+   "Aino Taniguchi"
+  ]
+ },
+ {
+  "id": "two-3",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Halvale Max2?",
+  "answer": [
+   "Emeka Okafor-Lind"
+  ]
+ },
+ {
+  "id": "two-4",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Istford Max2?",
+  "answer": [
+   "Mateo Mbatha"
+  ]
+ },
+ {
+  "id": "two-5",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Elydal Pro6?",
+  "answer": [
+   "Emeka Okafor-Lind"
+  ]
+ },
+ {
+  "id": "two-6",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Jorstead S8?",
+  "answer": [
+   "Odile Mbatha"
+  ]
+ },
+ {
+  "id": "two-7",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Halcrest Pro2?",
+  "answer": [
+   "Obi Okafor-Lind"
+  ]
+ },
+ {
+  "id": "two-8",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Haldane One3?",
+  "answer": [
+   "Ravi Ruusunen"
+  ]
+ },
+ {
+  "id": "two-9",
+  "steps": 2,
+  "question": "Who is the chief executive of the company that makes the Gorcrest Pro7?",
+  "answer": [
+   "Emeka Okafor-Lind"
+  ]
+ },
+ {
+  "id": "three-1",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Istvale Pro2 based?",
+  "answer": [
+   "Graz"
+  ]
+ },
+ {
+  "id": "three-2",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Quelstead X6 based?",
+  "answer": [
+   "Tromso"
+  ]
+ },
+ {
+  "id": "three-3",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Quelcrest S6 based?",
+  "answer": [
+   "Utrecht"
+  ]
+ },
+ {
+  "id": "three-4",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Quelholm X2 based?",
+  "answer": [
+   "Graz"
+  ]
+ },
+ {
+  "id": "three-5",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Elygate S3 based?",
+  "answer": [
+   "Tromso"
+  ]
+ },
+ {
+  "id": "three-6",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Sylwick X7 based?",
+  "answer": [
+   "Bilbao"
+  ]
+ },
+ {
+  "id": "three-7",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Elycrest One6 based?",
+  "answer": [
+   "Turku"
+  ]
+ },
+ {
+  "id": "three-8",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Sylgate One2 based?",
+  "answer": [
+   "Porto"
+  ]
+ },
+ {
+  "id": "three-9",
+  "steps": 3,
+  "question": "In which city is the company that supplies the maker of the Dravik S7 based?",
+  "answer": [
+   "Bilbao"
+  ]
+ }
+]

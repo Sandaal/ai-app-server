@@ -49,6 +49,8 @@ agent:
   approval_timeout: 24h
 ```
 
+When the same kind of task comes up again and again, keep a solved run as a [learned skill](skills.md). Once a person approves it, later requests make the same tool calls without a model.
+
 ## When an agent repeats itself
 
 A model can get stuck: it calls the same tool with the same arguments, gets the same result, and tries again. The server notices, for every agent, in Python, JavaScript and the blueprints:
@@ -65,7 +67,14 @@ except ModelError as e:
     raise
 ```
 
-Calls count as identical only with the same result, since the last user message. A tool that reports progress can be called again and again. To allow more, or turn it off:
+Calls count as identical only with the same result, since the last user message. A tool that reports progress can be called again and again. Some loops look new each time but aren't, and they count too:
+
+- **Arguments** that differ only in case or spacing (`"Refund policy"`, `"refund  policy"`) are the same call.
+- **Results** that differ only in times, UUIDs, long hex ids, Unix timestamps or fields such as `request_id`, `trace_id`, `etag` and `updated_at` are the same result.
+- **Two or more tools called in turn** are counted per call, so a cycle such as `list`, `read`, `list`, `read` stops the same way.
+- **A result that only goes back and forth** between two answers (a toggle: `on`, `off`, `on` ...) is stopped after twice the limit, six calls by default.
+
+Loops where every call is really new, such as a search with a new query each time, stop at `max_steps`. To allow more repeats, or turn the check off:
 
 ```yaml
 agent_limits:
@@ -73,6 +82,47 @@ agent_limits:
 ```
 
 In Admin, it is on the app's **Speed limits and workers** page. Each stop is in the audit log (`agent_stopped`) and in the metric `aiapp_agents_stopped_total`.
+
+## Who may use which tools { #tool-sets }
+
+By default, every caller's model gets every tool your code offers. Tool sets give each role only its own:
+
+```yaml
+tools:
+  sets:
+    everyone: { tools: [lookup_order, wiki__search] }                    # no roles: every caller
+    billing:  { roles: [billing], tools: [refund_order, "crm__invoice_*"] }
+    nightly:  { roles: ["@background"], tools: [export_report] }         # schedules, subscriptions, jobs
+```
+
+A tool is named as the model sees it: your code's tools by function name, MCP tools as `server__tool`, other agents' skills as `agent__skill`. `*` matches any letters. A caller may use a tool when one of the sets open to its roles lists it; admin may use them all. Tools in no set are for admin only.
+
+The server applies the sets to every model call, from Python, JavaScript and the blueprints, so your code doesn't change:
+
+- **Before the model sees the tools,** it removes those the caller may not use. The model can't choose what it doesn't know.
+- **If the model calls one anyway,** the server stops the call: `ModelError` with the code `tool_not_allowed`. The audit log records `tool_refused`.
+- **`app.mcp_tools()`** lists only the caller's MCP tools, and **`app.call_mcp_tool()`** refuses the others.
+
+Work no person started has the role `@background`: schedules, subscriptions, and jobs (a job doesn't keep the roles of whoever started it). Callers of routes never have it, signed in or not.
+
+### Many tools: tool search { #tool-search }
+
+Every tool's description is sent with every model call. With dozens of tools, that costs tokens, and models choose worse. Turn on tool search:
+
+```yaml
+tools:
+  search: { above: 20, offer: 8 }
+```
+
+When a caller may use more than `above` tools, the model gets the `offer` (default 8) that best match the question, the tools the conversation has already used, and `find_tools`. When none fits, the model calls `find_tools` with what it needs; the server answers it, offers the tools it found and asks the model again, within the same call from your code. Your loop never sees `find_tools`. Matching uses the tools' names and descriptions, so describe each tool well.
+
+In Admin, select the app, then **AI agents (MCP and A2A)**, then **Who may use which tools**: edit the sets and tool search, see every tool with its sets, and check what a role may use. Or on the server:
+
+```bash
+aiapp tools my-app --role billing
+```
+
+The server lists the tools of MCP servers at once, and your code's tools once a model call has sent them.
 
 ## Use tools from MCP servers
 

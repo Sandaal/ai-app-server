@@ -2,7 +2,7 @@
 # solves a request once, a person approves the run as a skill, and later
 # requests repeat it without a model. A second way of solving it becomes a
 # branch, and a model chooses the skill for free-text requests.
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: skill-desk
 version: "1"
 models:

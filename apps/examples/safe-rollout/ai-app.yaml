@@ -1,6 +1,6 @@
 # A support app whose next version is rolled out safely (feature 22):
 # shadow copies of real calls first, then a growing share, withdrawn by
-# itself if it does worse. Needs AI App Server 4.4.0.
+# itself if it does worse. Needs AI App Server 4.5.0.
 app: safe-rollout
 version: "1"
 models:

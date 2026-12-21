@@ -2,7 +2,7 @@
 # (feature 73): when live answers start failing the quality check, a tuning
 # run writes better versions of the prompt and checks them on eval cases;
 # the proposal can answer a share of real requests before anyone approves.
-# Needs AI App Server 4.4.0.
+# Needs AI App Server 4.5.0.
 app: self-tuning-desk
 version: "1"
 models:

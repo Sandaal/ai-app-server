@@ -7,14 +7,14 @@ hide:
 
 <div class="hero" markdown>
 
-<p class="hero-eyebrow">Free to use · v4.3 · Windows, macOS, Linux, Docker, Kubernetes</p>
+<p class="hero-eyebrow">Free to use · v4.5 · Windows, macOS, Linux, Docker, Kubernetes</p>
 
 # Ship AI apps, <br>not infrastructure.
 
 <p class="hero-lead">AI App Server runs chat over your documents, extraction, agents and approval workflows from <strong>one small config file</strong>. The web service, vector search, memory, job queue, model gateway, guardrails and audit log are already inside. One download, about 20 MB.</p>
 
 [Get started in 10 minutes](get-started/quickstart.md){ .md-button .md-button--primary }
-[Download v4.3](download.md){ .md-button }
+[Download v4.5](download.md){ .md-button }
 [See it on GitHub](https://github.com/Sandaal/ai-app-server){ .md-button }
 
 </div>
@@ -31,10 +31,51 @@ aiapp deploy                                         # live at /apps/hr-bot/: ch
 
 <figure class="demo" markdown>
 ![From aiapp new to a chat that answers from your documents with sources, in three commands](assets/demo.gif)
-<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the eight walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
+<figcaption>A real run: a local model on CPU via Ollama, with waits shortened. <a href="videos/">Watch the nine walkthrough videos</a> (3 to 7 minutes each), or the <a href="executive/">executive briefing</a> on the AI-run company.</figcaption>
 </figure>
 
-## New in v4.3: manage it in a browser
+## New in v4.5: agents that learn, remember and show their work
+
+Two more things in v4.5. **Promises that can't be forgotten**: a referral, a refund or a call back gets an owner, a deadline and the proof that closes it, is chased when nobody moves it, and survives restarts ([Loops](build/loops.md)). And **[Nine Oaks](https://github.com/Sandaal/ai-app-server/tree/main/apps/nine-oaks)**, a complete example for a family practice with seven offices: an AI front desk by message, text or call whose bookings code checks, a fax inbox, claims in X12, a workspace for every role, and a simulated week against a plain agent with the results published.
+
+Most AI apps answer the same way on day one hundred as on day one. In v4.5, apps get better at your work, and people approve new skills and prompts before they run.
+
+<div class="grid cards" markdown>
+
+-   :material-school: **Learn skills from solved work**
+
+    ---
+
+    A task the model solved once becomes a tested routine that runs without a model, after a person approves it. A model picks the right skill for a free-text request, or none. [Learned skills](build/skills.md)
+
+-   :material-brain: **Remember each person**
+
+    ---
+
+    Memory found by meaning, and conversations summarized into lasting facts that people can see and delete. [Memory](build/memory.md)
+
+-   :material-tune-variant: **Propose better prompts**
+
+    ---
+
+    When live quality drops, a tuning run writes a better prompt and checks it on cases kept apart; it can answer real requests before anyone approves. [Prompt tuning](build/tuning.md)
+
+-   :material-certificate-outline: **Show proof**
+
+    ---
+
+    Claims checked against their sources; signed records on streamed answers; C2PA in PDF and Office files; watermarks in photos. [Content provenance](operate/provenance.md)
+
+</div>
+
+Also new: [live voice](build/voice.md) and video, [generated pages](build/pages.md) people change together, approved metrics and charts, [safe rollouts](operate/rollouts.md), autoscaling workers, data that stays home with cloud bursting, fleets of sites, and a key per customer organization. See the [changelog](https://github.com/Sandaal/ai-app-server/blob/main/CHANGELOG.md).
+
+<video controls preload="none" width="100%" poster="assets/videos/9-agents-that-learn-thumbnail.png">
+  <source src="assets/videos/9-agents-that-learn.mp4" type="video/mp4">
+  <track kind="captions" src="assets/videos/9-agents-that-learn.vtt" srclang="en" label="English">
+</video>
+
+## Also new in v4.3: manage it in a browser
 
 ![Admin: your server and apps on the left, their features with their state in the middle, actions on the right](assets/console/server.png)
 

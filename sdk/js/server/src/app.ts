@@ -13,8 +13,10 @@ export type ImageInput = Buffer | Uint8Array | { data: Buffer | Uint8Array; mime
 export class ModelError extends Error {
   code: string;
   retryable: boolean;
-  constructor(code: string, message: string, retryable = false) {
-    super(message); this.name = "ModelError"; this.code = code; this.retryable = retryable;
+  /** code "interrupted": the text that came before the answer broke; pass it as `resume` for the rest. */
+  partial: string;
+  constructor(code: string, message: string, retryable = false, partial = "") {
+    super(message); this.name = "ModelError"; this.code = code; this.retryable = retryable; this.partial = partial;
   }
 }
 
@@ -30,6 +32,20 @@ export interface ChatOptions {
   /** How much a reasoning model thinks first. Default: the model's `effort:` in ai-app.yaml. */
   effort?: Effort;
   images?: ImageInput[];
+  /** The whole answer must match this regular expression (RE2); checked by the server, asked once more if not. */
+  regex?: string;
+  /** The answer is XML with this root and these paths ("invoice/total", "invoice/@id"), or `true` for any XML. */
+  xml?: { root?: string; required?: string[] } | true;
+  /** `false` leaves out the app's style guide for this call. */
+  style?: boolean;
+  /** One of the app's `style.people` tones for this call (`""` for none), instead of the one the caller chose. */
+  tone?: string;
+  /** The `partial` of an interrupted answer: the model goes on from where it stopped. */
+  resume?: string;
+  /** For a model with `tiers:`: use its easy or hard model for this call, instead of the server's choice. */
+  tier?: "easy" | "hard";
+  /** `"home"` keeps this call on the server's own machines when gateway.yaml has `residency:` (default `"auto"`: the server classifies it). */
+  residency?: "home" | "auto";
 }
 
 function invocationId(): string { return current.getStore()?.id ?? ""; }
@@ -65,8 +81,13 @@ function buildMessages(user: string | undefined, o: ChatOptions): object[] {
   return out;
 }
 
-function options(o: { temperature?: number; maxTokens?: number; effort?: Effort }, extra: Record<string, unknown> = {}): object {
+function options(o: { temperature?: number; maxTokens?: number; effort?: Effort; tier?: string; residency?: string }, extra: Record<string, unknown> = {}): object {
   const opts: Record<string, unknown> = { ...extra };
+  if (o.residency !== undefined) {
+    if (!["home", "auto"].includes(o.residency)) throw new Error('residency is "home" or "auto"');
+    opts.residency = o.residency;
+  }
+  if (o.tier !== undefined) opts.tier = o.tier;
   if (o.temperature !== undefined) opts.temperature = o.temperature;
   if (o.maxTokens !== undefined) opts.max_tokens = o.maxTokens;
   if (o.effort !== undefined) {
@@ -101,10 +122,17 @@ export class Model {
 
   /** Yields the answer as it streams. */
   async *stream(user?: string, o: ChatOptions = {}): AsyncGenerator<string> {
-    const req = { invocation_id: invocationId(), model: this.name, messages: buildMessages(user, o), options: options(o) };
+    const extra: Record<string, unknown> = {};
+    if (o.regex !== undefined) extra.regex = o.regex;
+    if (o.xml !== undefined) extra.xml = o.xml;
+    if (o.style !== undefined) extra.style = o.style;
+    if (o.tone !== undefined) extra.tone = o.tone;
+    if (o.resume !== undefined) extra.resume = o.resume;
+    const req = { invocation_id: invocationId(), model: this.name, messages: buildMessages(user, o), options: options(o, extra) };
+    let sent = "";
     for await (const chunk of stream("ChatStream", req)) {
-      if (chunk.kind === "delta") yield chunk.delta;
-      else if (chunk.kind === "error") throw new ModelError(chunk.error.code, chunk.error.message, chunk.error.retryable);
+      if (chunk.kind === "delta") { sent += chunk.delta; yield chunk.delta; }
+      else if (chunk.kind === "error") throw new ModelError(chunk.error.code, chunk.error.message, chunk.error.retryable, sent);
     }
   }
 
@@ -113,6 +141,26 @@ export class Model {
     let text = "";
     for await (const t of this.stream(user, o)) text += t;
     return text;
+  }
+
+  /**
+   * Sends many requests at once, answered within a day at the provider's batch price.
+   * A request is a string (the user message) or `{ id?, user?, messages?, system?, temperature?, maxTokens?, effort? }`;
+   * `o` gives the defaults. Returns at once (status "queued"); `then` names a job in ai-app.yaml that
+   * runs when the batch ends, with payload `{ batch: ID }`. Read results with `app.batches.get(ID)`.
+   * If the model's provider has no batch API, the server runs the requests itself at the normal price.
+   */
+  async batch(requests: (string | BatchRequest)[], o: { then?: string; system?: string; temperature?: number; maxTokens?: number; effort?: Effort; style?: boolean } = {}): Promise<Batch> {
+    const items = requests.map((r, i) => {
+      const q: BatchRequest = typeof r === "string" ? { user: r } : r;
+      const merged = { system: q.system ?? o.system, temperature: q.temperature ?? o.temperature, maxTokens: q.maxTokens ?? o.maxTokens, effort: q.effort ?? o.effort };
+      return {
+        id: q.id ?? String(i),
+        messages: buildMessages(q.user, { system: merged.system, messages: q.messages }),
+        options: options(merged, o.style !== undefined ? { style: o.style } : {}),
+      };
+    });
+    return toBatch(await call("ModelBatch", { invocation_id: invocationId(), model: this.name, requests: items, then: o.then ?? "" }));
   }
 
   /** Asks for JSON matching schema (a JSON Schema object) and returns it parsed. */
@@ -127,6 +175,49 @@ export class Model {
       else if (chunk.kind === "error") throw new ModelError(chunk.error.code, chunk.error.message, chunk.error.retryable);
     }
     return JSON.parse(text) as T;
+  }
+
+  /**
+   * Asks for a page (ADR 0118): charts, tables, forms and text from a fixed set of safe components,
+   * built from data (any JSON). The core gives the model the components and the app's routes and
+   * returns the page cleaned of anything unsafe. Return it with uiPage().
+   */
+  async ui(user: string | undefined, o: ChatOptions & { data?: unknown } = {}): Promise<Record<string, any>> {
+    const extra: Record<string, unknown> = { ui: true };
+    if (o.data !== undefined) extra.data = JSON.parse(JSON.stringify(o.data));
+    const req = { invocation_id: invocationId(), model: this.name, messages: buildMessages(user, o), options: options(o, extra) };
+    let text = "";
+    for await (const chunk of stream("ChatStream", req)) {
+      if (chunk.kind === "delta") text += chunk.delta;
+      else if (chunk.kind === "error") throw new ModelError(chunk.error.code, chunk.error.message, chunk.error.retryable);
+    }
+    return JSON.parse(text);
+  }
+
+  /**
+   * Asks the same question n times (2 to 8) and answers with one of the answers: the one most agree on
+   * (pick "vote"; voteOn is a regular expression whose first group is what counts), or the one the judge
+   * model chooses against criteria (pick "judge"). maxTotalTokens caps all attempts together.
+   */
+  async bestOf(user: string | undefined, o: ChatOptions & { n?: number; pick?: "vote" | "judge"; voteOn?: string; criteria?: string; judge?: string; maxTotalTokens?: number; schema?: Record<string, unknown> } = {}): Promise<BestOf> {
+    const spec: Record<string, unknown> = { n: o.n ?? 3, pick: o.pick ?? "vote" };
+    if (o.voteOn !== undefined) spec.vote_on = o.voteOn;
+    if (o.criteria !== undefined) spec.criteria = o.criteria;
+    if (o.judge !== undefined) spec.judge_model = o.judge;
+    if (o.maxTotalTokens !== undefined) spec.max_tokens = o.maxTotalTokens;
+    const extra: Record<string, unknown> = { attempts: spec };
+    if (o.schema) extra.json_schema = o.schema;
+    if (o.style !== undefined) extra.style = o.style;
+    const req = { invocation_id: invocationId(), model: this.name, messages: buildMessages(user, o), options: options(o, extra) };
+    let text = "";
+    let u: any = {};
+    for await (const chunk of stream("ChatStream", req)) {
+      if (chunk.kind === "delta") text += chunk.delta;
+      else if (chunk.kind === "usage") u = chunk.usage;
+      else if (chunk.kind === "error") throw new ModelError(chunk.error.code, chunk.error.message, chunk.error.retryable);
+    }
+    return { text, attempts: u.attempts ?? 0, chosen: u.chosen ?? 0, agreement: u.agreement ?? 0, costUsd: u.cost_usd ?? 0,
+      extraCostUsd: u.extra_cost_usd ?? 0, candidates: u.candidates ?? [], reason: u.reason ?? "" };
   }
 
   /** One model turn with tools offered: { text, calls }. */
@@ -185,7 +276,7 @@ export class Model {
           result = `Error: ${(e as Error).name}: ${(e as Error).message}`;
           step.error = result;
         }
-        step.result = result.slice(0, 2000);
+        step.result = result.slice(0, 65536); // whole, up to 64 KB: a skill made from the run needs it
         steps.push(step);
         convo.push({ role: "tool", tool_call_id: c.id, content: result });
       }
@@ -265,7 +356,41 @@ export class KV {
   }
 }
 
-/** Conversation memory: the last messages of each session. */
+/** One memory (ADR 0107). `untrusted` lists why the work that wrote it was influenced by untrusted input. */
+export interface MemoryItem {
+  id: string; kind: "episode" | "fact" | "procedure"; text: string; key: string; subject: string;
+  untrusted: string[]; route: string; invocationId: string;
+  /** Milliseconds since 1970; expires is 0 when kept until deleted. */
+  created: number; updated: number; expires: number;
+  previous: string; score: number;
+}
+
+function memoryItem(m: any): MemoryItem {
+  return { id: m.id, kind: m.kind, text: m.text, key: m.key ?? "", subject: m.subject ?? "", untrusted: m.untrusted ?? [], route: m.route ?? "",
+    invocationId: m.invocation_id ?? "", created: Number(m.created_ms ?? 0), updated: Number(m.updated_ms ?? 0), expires: Number(m.expires_ms ?? 0),
+    previous: m.previous ?? "", score: m.score ?? 0 };
+}
+
+async function memoryCall(method: string, req: Record<string, unknown>): Promise<any> {
+  try {
+    return await call(method, req);
+  } catch (e: any) {
+    if (e?.code === "PERMISSION_DENIED" || e?.code === "FAILED_PRECONDITION") {
+      const err = new Error(e.message);
+      err.name = "PermissionError";
+      throw err;
+    }
+    if (e?.code === "INVALID_ARGUMENT") throw new TypeError(e.message);
+    throw e;
+  }
+}
+
+/**
+ * Conversation memory (the last messages of each session) and, with `memory:` in ai-app.yaml,
+ * long-term memory kept by the server (ADR 0107): episodes, facts and procedures. Episodes and
+ * facts belong to the caller of the request being handled (or the subject you pass); the server
+ * records each item's source and marks it when the work was influenced by untrusted input.
+ */
 export class Memory {
   static readonly namespace = "memory";
   static readonly maxMessages = 40;
@@ -284,19 +409,171 @@ export class Memory {
     await this.kv.put(sessionId, JSON.stringify(msgs), { namespace: Memory.namespace, ttl: Memory.ttl });
   }
   async clear(sessionId: string): Promise<void> { await this.kv.delete(sessionId, { namespace: Memory.namespace }); }
+
+  /** Keep an episode (default), a fact or a procedure. A fact or procedure with an earlier one's key replaces it. */
+  async remember(text: string, o: { kind?: "episode" | "fact" | "procedure"; key?: string; subject?: string } = {}): Promise<MemoryItem> {
+    return memoryItem(await memoryCall("MemoryRemember", { text, kind: o.kind ?? "episode", key: o.key ?? "", subject: o.subject ?? "" }));
+  }
+  /** The items that best match query (the most recent without one). Add "procedure" to kinds for the app's procedures. */
+  async recall(query = "", o: { kinds?: string[]; limit?: number; subject?: string } = {}): Promise<MemoryItem[]> {
+    const r = await memoryCall("MemoryRecall", { query, kinds: o.kinds ?? ["episode", "fact"], limit: o.limit ?? 10, subject: o.subject ?? "" });
+    return (r.items ?? []).map(memoryItem);
+  }
+  /** Delete one item by id, or with all everything of the person (of one kind). Returns how many were deleted. */
+  async forget(id = "", o: { all?: boolean; kind?: string; subject?: string } = {}): Promise<number> {
+    const r = await memoryCall("MemoryForget", { id, all: o.all ?? false, kind: o.kind ?? "", subject: o.subject ?? "" });
+    return r.deleted ?? 0;
+  }
 }
 
-export interface Hit { id: string; score: number; text: string; metadata: Record<string, string>; similarity: number; keyword: number }
+/** The skill has no approved version that passes its tests (or no such skill): solve the task another way. */
+export class SkillNotReady extends Error {
+  constructor(message: string) { super(message); this.name = "SkillNotReady"; }
+}
+
+/** A tool call of the skill failed; the run stopped there. */
+export class SkillStepFailed extends Error {
+  constructor(public skill: string, public step: number, public tool: string, public error: string) {
+    super(`${skill}: step ${step} (${tool}) failed: ${error}`);
+    this.name = "SkillStepFailed";
+  }
+}
+
+/** A version of a skill, made from a run (app.skills.propose). */
+export interface SkillProposal {
+  name: string; version: number;
+  /** proposed until a person approves it */
+  state: string;
+  testsPassed: boolean; warnings: string[];
+  /** values kept as they were in the run */
+  fixed: string[];
+  /** { tool, arguments } with {{placeholders}} */
+  steps: { tool: string; arguments: unknown }[];
+  answer: string;
+  /** an earlier version already does this */
+  unchanged: boolean;
+  untrusted: string[];
+}
+
+async function skillCall(method: string, req: Record<string, unknown>): Promise<any> {
+  try {
+    return await call(method, req);
+  } catch (e: any) {
+    if (e?.code === "FAILED_PRECONDITION" || e?.code === "NOT_FOUND") throw new SkillNotReady(e.message);
+    if (e?.code === "INVALID_ARGUMENT") throw new TypeError(e.message);
+    throw e;
+  }
+}
+
+/** The skill a model chose for a request (app.skills.choose): `name` is "" when none fits. */
+export interface SkillChoice { name: string; inputs: Record<string, unknown>; reason: string; version: number }
+
+/**
+ * Skills learned from solved work (`learned_skills:` in ai-app.yaml, ADR 0108). After a model
+ * solved a task with tools, `propose` offers the run as a skill; a person approves a version
+ * (Admin, or `aiapp skills approve`); then `run` makes the same tool calls for other inputs,
+ * without a model.
+ */
+export class Skills {
+  /** Offer a run that worked as a new version of skill `name`; `inputs` are the values it was for. Nothing runs until a person approves it. */
+  async propose(name: string, result: AgentResult, o: { inputs: Record<string, unknown>; description?: string; task?: string }): Promise<SkillProposal> {
+    const task = o.task ?? (result.messages ?? []).find((m) => m.role === "user" && typeof m.content === "string")?.content ?? "";
+    const r = await skillCall("SkillPropose", {
+      name, description: o.description ?? "", task, inputs_json: JSON.stringify(o.inputs ?? {}), answer: result.text ?? "",
+      steps: result.steps.map((st) => ({ tool: st.tool, arguments_json: JSON.stringify(st.arguments ?? {}), result: st.result ?? "", error: st.error ?? "" })),
+    });
+    return { name: r.name, version: r.version, state: r.state, testsPassed: !!r.tests_passed, warnings: r.warnings ?? [], fixed: r.fixed ?? [],
+      steps: JSON.parse(r.steps_json || "[]"), answer: r.answer ?? "", unchanged: !!r.unchanged, untrusted: r.untrusted ?? [] };
+  }
+
+  /**
+   * Have a model choose the skill that does what a free-form `request` asks, among the skills ready
+   * to run (or only `skills`), and take its inputs from the request. `name` is "" when no skill fits
+   * or the request lacks an input; nothing runs here (ADR 0135).
+   */
+  async choose(request: string, o: { skills?: string[]; model?: string } = {}): Promise<SkillChoice> {
+    const r = await skillCall("SkillChoose", { request, skills: o.skills ?? [], model: o.model ?? "", invocation_id: invocationId() });
+    return { name: r.name ?? "", inputs: JSON.parse(r.inputs_json || "{}"), reason: r.reason ?? "", version: r.version ?? 0 };
+  }
+
+  /** Choose a skill for `request` and run it: its answer, or null when no skill fits, so the app can ask a model instead. */
+  async handle(request: string, o: { tools?: Tool[]; mcp?: boolean; skills?: string[]; model?: string } = {}): Promise<AgentResult | null> {
+    const c = await this.choose(request, o);
+    return c.name ? this.run(c.name, c.inputs, o) : null;
+  }
+
+  /**
+   * Run the approved version of skill `name` for `inputs`: its tool calls, one by one (your tools,
+   * or with mcp the app's MCP tools), then its answer. Throws SkillNotReady when no approved
+   * version passes its tests, and SkillStepFailed when a call fails.
+   */
+  async run(name: string, inputs: Record<string, unknown> = {}, o: { tools?: Tool[]; mcp?: boolean } = {}): Promise<AgentResult> {
+    const local = new Map((o.tools ?? []).map((t) => [t.name, t]));
+    const inv = invocationId();
+    const inputsJson = JSON.stringify(inputs);
+    let version = 0;
+    const results: string[] = [];
+    const steps: AgentResult["steps"] = [];
+    const next = (error = "") => skillCall("SkillNext", { name, version, inputs_json: inputsJson, results, error, invocation_id: inv });
+    for (;;) {
+      const n = await next();
+      version = n.version ?? 0;
+      if (n.done) return { text: n.answer ?? "", steps, messages: [] };
+      const args = JSON.parse(n.arguments_json || "{}");
+      const step = { tool: n.tool as string, arguments: args, result: null as string | null, error: null as string | null };
+      steps.push(step);
+      let result = "";
+      let error = "";
+      try {
+        const t = local.get(n.tool);
+        if (t) {
+          const v = await t.fn(args);
+          result = typeof v === "string" ? v : JSON.stringify(v);
+        } else if (o.mcp ?? true) {
+          const r = await call("ToolCall", { invocation_id: inv, name: n.tool, arguments_json: n.arguments_json });
+          result = r.content ?? "";
+          if (r.is_error) error = result || "the tool reported an error";
+        } else {
+          throw new Error(`no tool ${n.tool}: pass it in tools`);
+        }
+      } catch (e) {
+        error = `${(e as Error).name}: ${(e as Error).message}`;
+      }
+      step.result = result.slice(0, 65536);
+      step.error = error || null;
+      if (error) {
+        await next(error);
+        throw new SkillStepFailed(name, n.step ?? 0, n.tool, error);
+      }
+      results.push(result);
+    }
+  }
+}
+
+export interface Hit {
+  id: string; score: number; text: string; metadata: Record<string, string>; similarity: number; keyword: number;
+  /** The re-ranking model's score (then also the score); 0 when not re-ranked. */
+  rerank: number;
+  /** True when a re-ranking model chose these hits. */
+  reranked: boolean;
+}
 
 /** The app's private vector collections; ingested documents are in "sources". */
 export class Vectors {
-  /** Best matches first. mode: "vector" (meaning), "keyword" (BM25) or "hybrid". */
-  async search(collection: string, query: string | number[], o: { k?: number; filter?: Record<string, string>; mode?: "vector" | "keyword" | "hybrid" } = {}): Promise<Hit[]> {
-    const req: Record<string, unknown> = { collection, k: o.k ?? 5, filter: toStruct(o.filter), mode: o.mode ?? "vector" };
+  /**
+   * Best matches first. mode: "vector" (meaning), "keyword" (BM25) or "hybrid".
+   * Re-ranking reads the question with each of the best `candidates` results
+   * and keeps the best k. By default the app's `search: rerank:` applies;
+   * `rerank: true` requires it, `rerank: "model"` names one of the app's
+   * re-ranking models, and `rerank: false` turns it off. Needs a text query.
+   */
+  async search(collection: string, query: string | number[], o: { k?: number; filter?: Record<string, string>; mode?: "vector" | "keyword" | "hybrid"; rerank?: string | boolean; candidates?: number } = {}): Promise<Hit[]> {
+    const rerank = o.rerank === false ? "none" : o.rerank === true ? "default" : o.rerank ?? "";
+    const req: Record<string, unknown> = { collection, k: o.k ?? 5, filter: toStruct(o.filter), mode: o.mode ?? "vector", rerank, candidates: o.candidates ?? 0 };
     if (typeof query === "string") req.query_text = query; else req.query_vector = { values: query };
     const r = await call("VectorSearch", req);
     return (r.hits ?? []).map((h: any) => ({
-      id: h.id, score: h.score, text: h.text, similarity: h.similarity, keyword: h.keyword,
+      id: h.id, score: h.score, text: h.text, similarity: h.similarity, keyword: h.keyword, rerank: h.rerank ?? 0, reranked: !!h.reranked,
       metadata: Object.fromEntries(Object.entries(fromStruct(h.metadata)).map(([k, v]) => [k, String(v)])),
     }));
   }
@@ -350,6 +627,26 @@ async function tableTx(ops: TableOp[]): Promise<TableDoc[]> {
   return (r.docs ?? []).map(tdoc);
 }
 
+/**
+ * What table.clean did with a record (ADR 0110). status: new (stored as its
+ * own record), duplicate (the same as stored record id), review (held for a
+ * person: review names it) or invalid (a required field is missing or
+ * unreadable: nothing stored).
+ */
+export interface CleanResult {
+  status: "new" | "duplicate" | "review" | "invalid";
+  id: string | null;
+  record: Record<string, unknown>;
+  score: number;
+  match: { id: string; score: number; fields: Record<string, number>; record?: Record<string, unknown> } | null;
+  changes: { field: string; from: unknown; to: unknown }[];
+  problems: { field: string; value?: unknown; problem: string }[];
+  lookups: { field: string; table: string; id?: string; score: number; status: string }[];
+  review: string | null;
+  reasons: string[];
+  dryRun: boolean;
+}
+
 /** A table of JSON documents: app.table("claims"). Declare indexes under tables: in ai-app.yaml. A version conflict throws TableConflict. */
 export class Table {
   constructor(readonly name: string) {}
@@ -368,6 +665,137 @@ export class Table {
     const r = await call("TableFind", { table: this.name, where_json: Buffer.from(JSON.stringify(where)), order_by: o.orderBy ?? "", desc: o.desc ?? false,
       limit: o.limit ?? 50, after: o.after ?? "", range_json: Buffer.from(JSON.stringify(o.range ?? {})) });
     return { docs: (r.docs ?? []).map(tdoc), next: r.next || null };
+  }
+  /**
+   * Cleans a record into this table (tables: NAME: clean: in ai-app.yaml): normalizes its fields,
+   * completes them from lookups, and stores it, unless it is already there or a person must decide.
+   * dryRun: say what would happen, write nothing.
+   */
+  async clean(record: Record<string, unknown>, o: { id?: string; dryRun?: boolean } = {}): Promise<CleanResult> {
+    const r = await call("CleanRecord", { invocation_id: invocationId(), table: this.name, id: o.id ?? "",
+      record_json: Buffer.from(JSON.stringify(record)), dry_run: o.dryRun ?? false }).catch((e: any) => {
+      throw e?.code === "ABORTED" ? new TableConflict(e.message) : e;
+    });
+    const d = JSON.parse(Buffer.from(r.result_json ?? []).toString("utf8") || "{}");
+    return { status: d.status, id: d.id || null, record: d.record ?? {}, score: d.score ?? 0, match: d.match ?? null,
+      changes: d.changes ?? [], problems: d.problems ?? [], lookups: d.lookups ?? [], review: d.review || null,
+      reasons: d.reasons ?? [], dryRun: !!d.dry_run };
+  }
+}
+
+/** A prompt's text and the version it came from. */
+export interface Prompt { text: string; version: number; sha: string }
+
+/** One request of a batch. */
+export interface BatchRequest {
+  id?: string;
+  user?: string;
+  messages?: Message[];
+  system?: string;
+  temperature?: number;
+  maxTokens?: number;
+  effort?: Effort;
+}
+
+/** A batch of model requests; `status` is queued, running, done, failed or canceled. */
+/** The answer chosen from several attempts (Model.bestOf). */
+export interface BestOf {
+  text: string;
+  /** Attempts made (fewer than n when the token cap or a majority stopped them). */
+  attempts: number;
+  /** Which attempt was used, from 1. */
+  chosen: number;
+  /** Share of attempts that gave this answer. */
+  agreement: number;
+  /** All attempts, and the judge. */
+  costUsd: number;
+  /** Beyond the chosen attempt's own cost. */
+  extraCostUsd: number;
+  /** Every attempt's answer ("" if it failed). */
+  candidates: string[];
+  /** Why the judge chose it. */
+  reason: string;
+}
+
+/**
+ * Personal data behind tokens (tokenize: in ai-app.yaml). Models see [EMAIL_7f3a2c91] instead of an address.
+ * restore puts the values back, for a caller with one of tokenize.restore_roles, or in any call when
+ * tokenize.in_code is on. Each restore is audited with its purpose, never the values.
+ */
+export class Tokens {
+  async restore(text: string, o: { purpose: string }): Promise<string> {
+    try {
+      const r: any = await call("Detokenize", { invocation_id: invocationId(), text, purpose: o.purpose ?? "" });
+      return r.text ?? "";
+    } catch (e: any) {
+      if (e?.code === "PERMISSION_DENIED" || e?.code === "FAILED_PRECONDITION") {
+        const err = new Error(e.message);
+        err.name = "PermissionError";
+        throw err;
+      }
+      throw e;
+    }
+  }
+}
+
+/** One sentence of an answer, checked against the passages (app.checkClaims). */
+export interface Claim {
+  text: string;
+  /** supported, partial, unsupported, contradicted or unclear */
+  verdict: string;
+  /** The passage numbers it cites, as in [1]. */
+  cites: number[];
+  /** The passage that supports or contradicts it. */
+  passage: number | null;
+  /** The words of that passage. */
+  quote: string;
+  reason: string;
+}
+
+/** An answer's claims; confidence is null where it wouldn't be reliable (note says why). */
+export interface ClaimCheck {
+  claims: Claim[];
+  confidence: number | null;
+  note: string;
+}
+
+export interface Batch {
+  id: string;
+  status: string;
+  total: number;
+  completed: number;
+  failed: number;
+  costUsd: number;
+  /** false: the server ran it at the normal price (the provider has no batch API). */
+  providerBatch: boolean;
+  error: string;
+  job: string;
+  ended: boolean;
+  results: { id: string; text: string; error: string }[];
+}
+
+function toBatch(b: any): Batch {
+  const status = b.status ?? "";
+  return {
+    id: b.id ?? "", status, total: b.total ?? 0, completed: b.completed ?? 0, failed: b.failed ?? 0, costUsd: b.cost_usd ?? 0,
+    providerBatch: !!b.provider_batch, error: b.error ?? "", job: b.job ?? "", ended: ["done", "failed", "canceled"].includes(status),
+    results: (b.results ?? []).map((r: any) => ({ id: r.id ?? "", text: r.text ?? "", error: r.error ?? "" })),
+  };
+}
+
+/** The app's model batches (`app.models.NAME.batch`). */
+export class Batches {
+  /** The batch, with up to `limit` results from `offset`, in request order. */
+  async get(id: string, o: { offset?: number; limit?: number } = {}): Promise<Batch> {
+    return toBatch(await call("BatchGet", { invocation_id: invocationId(), id, offset: o.offset ?? 0, limit: o.limit ?? 1000 }));
+  }
+}
+
+/** The app's prompts, versioned apart from its deploys (files in prompts/, changed in Admin). The request's model calls record which version they used. */
+export class Prompts {
+  async get(name: string, o: { version?: number } = {}): Promise<Prompt> {
+    const r = await call("PromptGet", { invocation_id: invocationId(), name, version: o.version ?? 0 });
+    return { text: r.text ?? "", version: r.version ?? 0, sha: r.sha ?? "" };
   }
 }
 
@@ -478,6 +906,206 @@ export class SQL {
     return { columns: r.columns, rows: JSON.parse(r.rows_json || "[]"), truncated: r.truncated };
   }
 }
+
+/** A query on approved metrics (insights.metrics). */
+export interface MetricQuery {
+  metrics: string | string[];
+  /** Dimensions, and at most one time grain: day, week, month, quarter, year. */
+  by?: string[];
+  where?: Record<string, string | number | (string | number)[]>;
+  /** YYYY-MM-DD, inclusive. */
+  from?: string;
+  /** YYYY-MM-DD, exclusive. */
+  to?: string;
+  order?: "asc" | "desc";
+  limit?: number;
+}
+
+export interface MetricResult {
+  sql: string;
+  database: string;
+  columns: string[];
+  time: string | null;
+  ran: boolean;
+  rows?: string[][];
+  truncated?: boolean;
+}
+
+/** Approved business figures under `insights.metrics`, compiled to SQL by the core (ADR 0111). */
+export class Metrics {
+  async list(): Promise<{ name: string; description?: string; database: string; dimensions: string[]; time: boolean; unit?: string }[]> {
+    const r = await call("MetricQuery", { list: true });
+    return JSON.parse(r.list_json || "[]");
+  }
+  private async call(run: boolean, q: MetricQuery): Promise<MetricResult> {
+    const body = { ...q, metrics: typeof q.metrics === "string" ? [q.metrics] : q.metrics };
+    const r = await call("MetricQuery", { query_json: JSON.stringify(body), run });
+    const out: MetricResult = { sql: r.sql, database: r.database, columns: r.columns || [], time: r.time || null, ran: !!r.ran };
+    if (r.ran) { out.rows = JSON.parse(r.rows_json || "[]"); out.truncated = !!r.truncated; }
+    return out;
+  }
+  /** The SQL for a query, not run. */
+  sql(q: MetricQuery): Promise<MetricResult> { return this.call(false, q); }
+  /** Runs it. Metrics on the CSV files ("files") come back with ran false: the app queries those itself. */
+  query(q: MetricQuery): Promise<MetricResult> { return this.call(true, q); }
+}
+
+/** An entity in the knowledge graph. */
+export interface GraphEntity { id: string; name: string; type: string; aliases?: string[] }
+
+/** A relation, as a line of text, with the passage it was read in. */
+export interface GraphFact {
+  text: string; from: string; relation: string; to: string;
+  quote?: string; source?: string; page?: string; link?: string; doc: string; chunk: number;
+}
+
+export interface GraphWalk {
+  entities: GraphEntity[];
+  edges: { from: string; relation: string; to: string; from_name: string; to_name: string; sources: { doc: string; chunk: number; quote?: string; meta?: Record<string, string> }[] }[];
+  facts: GraphFact[];
+}
+
+export interface GraphOptions {
+  hops?: number;
+  relations?: string[];
+  /** Only relations read in passages with this metadata, as search's filter. */
+  filter?: Record<string, string>;
+  limit?: number;
+}
+
+/** The app's knowledge graph (`graph:` in ai-app.yaml, ADR 0112). */
+export class Graph {
+  private async ask(op: string, q: Record<string, unknown>): Promise<any> {
+    const r = await call("Graph", { op, query_json: JSON.stringify(q) });
+    return JSON.parse(r.answer_json || "{}");
+  }
+  async stats(): Promise<{ entities: number; relations: number; documents: number }> { return (await this.ask("stats", {})).stats ?? { entities: 0, relations: 0, documents: 0 }; }
+  /** The entities a text names, by name or alias. */
+  async find(text: string): Promise<GraphEntity[]> { return (await this.ask("find", { text })).entities ?? []; }
+  /** One entity by name, alias or id. */
+  async lookup(name: string): Promise<GraphEntity | null> { return (await this.ask("lookup", { name })).entities?.[0] ?? null; }
+  /** Entities whose name contains q, the most named first. */
+  async search(q = "", limit = 0): Promise<GraphEntity[]> { return (await this.ask("search", { q, limit })).entities ?? []; }
+  /** What an entity relates to, up to hops steps (at most 3). */
+  async neighbors(entity: string, o: GraphOptions = {}): Promise<GraphWalk> { return walk(await this.ask("neighbors", { name: entity, ...o })); }
+  /** The facts that help answer a question: around the entities it names and those in passages search found ("DOC#N"). */
+  async context(question: string, o: GraphOptions & { passages?: string[] } = {}): Promise<GraphWalk> { return walk(await this.ask("context", { text: question, ...o })); }
+}
+
+/** One line of a loop's history. what: opened, handed, taken, said, noted, next, proof, chase, late, stuck, extended, retracted, closed, cancelled. */
+export interface LoopEntry { id: number; at: string; by: string; role?: string; what: string; to?: string; re?: number; text?: string }
+/** A promise: who has it, by when, what is next and what it waits for (ADR 0140). */
+export interface Loop {
+  id: string; kind: string; key?: string; title: string; about?: string; for?: string; data?: any; status: "open" | "closed" | "cancelled";
+  owner: { role: string; person?: string }; due: string; first_due: string; next?: { text: string; at?: string }; told?: string;
+  needs: string[]; missing: string[]; proof?: { proof: string; ref: string; note?: string; by: string; at: string; by_hand?: boolean; untrusted?: string[] }[];
+  late?: boolean; stuck?: boolean; chases?: number; opened: string; ended?: string; why?: string; log: LoopEntry[]; new?: boolean;
+}
+/** A loop, its id, or its kind and key. */
+export type LoopRef = string | { id: string } | [kind: string, key: string];
+
+const loopTime = (t?: string | Date) => (t instanceof Date ? t.toISOString() : t);
+const loopRef = (l: LoopRef) => (typeof l === "string" ? { id: l } : Array.isArray(l) ? { kind: l[0], key: l[1] } : { id: l.id });
+
+/**
+ * Promises the app and its people make, with loops: in ai-app.yaml (ADR 0140). Each has an
+ * owner, a deadline and the proof that closes it; nobody can call one done. The kind's handler
+ * gets {event, loop, kind}: event is chase, next, late, stuck or closed, loop is the id.
+ * A time is a Date or text: "2027-01-18", or "5d" from now.
+ */
+export class Loops {
+  private async ask(op: string, q: Record<string, unknown>): Promise<any> {
+    const r = await call("Loops", { op, query_json: JSON.stringify(q) });
+    return JSON.parse(r.answer_json || "{}");
+  }
+  private async do(op: string, loop: LoopRef, q: Record<string, unknown> = {}): Promise<Loop> { return (await this.ask(op, { ...loopRef(loop), ...q })).loop; }
+  /** Makes a promise. With a key, the open one with that key is returned instead of a second (new says which). */
+  async open(kind: string, o: { key?: string; title?: string; about?: string; for?: string; data?: unknown; to?: string; next?: string; at?: string | Date; due?: string | Date; tell?: string } = {}): Promise<Loop> {
+    const { next, at, due, ...rest } = o;
+    const r = await this.ask("open", { kind, ...rest, text: next, at: loopTime(at), due: loopTime(due) });
+    return { ...r.loop, new: !!r.new };
+  }
+  /** The loop as it is now, or null. [kind, key] finds an open one. */
+  async get(loop: LoopRef): Promise<Loop | null> {
+    try { return await this.do("get", loop); } catch (e: any) { if (e?.code === "NOT_FOUND") return null; throw e; }
+  }
+  /** Loops by status: open (nearest deadline first), late, stuck, closed, cancelled (latest first) or all. */
+  async list(status = "open", o: { kind?: string; key?: string; owner?: string; for?: string; limit?: number } = {}): Promise<Loop[]> {
+    const { owner, ...rest } = o;
+    return (await this.ask("list", { status, ...rest, to: owner })).loops ?? [];
+  }
+  /** Says what happens next. Until at the loop isn't chased; then the handler gets "next". tell is what the person it's for sees. */
+  next(loop: LoopRef, text: string, o: { at?: string | Date; tell?: string } = {}) { return this.do("next", loop, { text, at: loopTime(o.at), tell: o.tell }); }
+  /** Writes down what the app did. It doesn't count as a move, so chasing goes on. */
+  note(loop: LoopRef, text: string) { return this.do("note", loop, { text }); }
+  /** Says something to the team, asks a role (to) or answers a message (re). */
+  say(loop: LoopRef, text: string, o: { to?: string; re?: number } = {}) { return this.do("say", loop, { text, ...o }); }
+  /** Gives it to another role of its team. */
+  hand(loop: LoopRef, to: string, text?: string) { return this.do("hand", loop, { to, text }); }
+  /** Records a proof that arrived; the same one twice counts once, and the last one it needs closes the loop. */
+  prove(loop: LoopRef, proof: string, ref: string, note?: string) { return this.do("prove", loop, { proof, ref, text: note }); }
+  /** Gives it more time, with a reason that is kept. */
+  extend(loop: LoopRef, due: string | Date, why: string) { return this.do("extend", loop, { due: loopTime(due), why }); }
+  /** Ends it without its proof: it counts as cancelled, never as done. */
+  cancel(loop: LoopRef, why: string) { return this.do("cancel", loop, { why }); }
+  /** Takes back a proof that was wrong; a closed loop opens again. */
+  retract(loop: LoopRef, proof: string, why: string, ref?: string) { return this.do("retract", loop, { proof, why, ref }); }
+}
+
+/** An approved correction found for a question (ADR 0119). */
+export interface RelevantCorrection { id: string; text: string; question?: string; approved_by: string; approved: string; score: number }
+
+/**
+ * What people corrected in the app's answers, with corrections: in ai-app.yaml (ADR 0119).
+ * A correction is used only once someone with an approver role approves it; relevant()
+ * counts each use with the answer being made, so a wrong one can be found and retired.
+ */
+export class Corrections {
+  private async ask(op: string, q: Record<string, unknown>): Promise<any> {
+    const r = await call("Corrections", { op, query_json: JSON.stringify(q) });
+    return JSON.parse(r.answer_json || "{}");
+  }
+  /** Keeps a correction for approval, as the person making the request. */
+  async propose(text: string, o: { question?: string; answer?: string; invocationId?: string } = {}): Promise<{ id: string; status: string; [k: string]: unknown }> {
+    return this.ask("propose", { text, question: o.question, answer: o.answer, invocation_id: o.invocationId });
+  }
+  /** The approved corrections closest to a question (at most corrections.use). */
+  async relevant(question: string, k = 0): Promise<RelevantCorrection[]> { return (await this.ask("relevant", { question, k })).corrections ?? []; }
+}
+
+/**
+ * Answers that went wrong, kept as test data, with failures: in ai-app.yaml (ADR 0121).
+ * Personal data is taken out before it is kept; a person reviews it in Admin, and
+ * approved ones become evaluation cases and training examples.
+ */
+export class Failures {
+  /** Keeps a failure for review: input is what was asked, answer the answer that failed, expect
+   * what a good answer must do, ideal a good answer. redacted counts what was taken out, by kind. */
+  async report(input: string, answer = "", o: { reason?: string; expect?: string; ideal?: string } = {}): Promise<{ id: string; status: string; redacted?: Record<string, number> }> {
+    const q = Object.fromEntries(Object.entries({ input, answer, ...o }).filter(([, v]) => v));
+    const r = await call("Failures", { invocation_id: invocationId(), op: "report", query_json: JSON.stringify(q) });
+    return JSON.parse(r.answer_json || "{}");
+  }
+}
+
+/** Content marked as made by this server, with provenance: in ai-app.yaml (ADR 0122). */
+export interface Marked { data: Buffer; record: string; c2pa: boolean; c2paError: string; watermark: boolean; watermarkError: string }
+
+/**
+ * Marks content the handler keeps or sends another way (the app's responses are marked on
+ * their way out): pictures, audio and video get an embedded C2PA manifest, and everything a
+ * signed record that POST /provenance/verify checks.
+ */
+export class Provenance {
+  async mark(data: Uint8Array | string, contentType: string, o: { title?: string } = {}): Promise<Marked> {
+    const bytes = typeof data === "string" ? Buffer.from(data) : Buffer.from(data);
+    const r = await call("Provenance", { invocation_id: invocationId(), data: bytes, content_type: contentType, title: o.title ?? "" });
+    return { data: Buffer.from(r.data ?? []), record: r.record ?? "", c2pa: !!r.c2pa, c2paError: r.c2pa_error ?? "",
+      watermark: !!r.watermark, watermarkError: r.watermark_error ?? "" };
+  }
+}
+
+function walk(a: any): GraphWalk { return { entities: a.entities ?? [], edges: a.edges ?? [], facts: a.facts ?? [] }; }
 
 // --- spans -----------------------------------------------------------------
 
@@ -643,12 +1271,18 @@ export class App {
   });
   readonly kv = new KV();
   readonly memory = new Memory(this.kv);
+  readonly skills = new Skills();
   readonly vectors = new Vectors();
   readonly files = new Files();
   readonly ocr = new OCR();
   readonly audit = new Audit();
   readonly links = new Links();
   table(name: string): Table { return new Table(name); }
+  /** What became of a record clean held for review: status waiting, same, new or discarded; result is the record's id once decided. null: no such review. */
+  async cleanReview(review: string): Promise<{ status: string; result?: string; by?: string; decided?: string; note?: string; table: string } | null> {
+    const r = await call("CleanReview", { invocation_id: invocationId(), review });
+    return r.found ? JSON.parse(Buffer.from(r.review_json ?? []).toString("utf8")) : null;
+  }
   /** PII and policies.documents patterns blacked out in a scan or image (needs ocr:). Excepted roles get the original. */
   async redact(document: Uint8Array): Promise<{ document: Buffer; contentType: string; unredacted: boolean; regions: { page: number; box: number[]; label: string }[] }> {
     const r = await call("Redact", { document: Buffer.from(document) });
@@ -666,11 +1300,41 @@ export class App {
     }
     return { data: JSON.parse(r.data_json?.length ? Buffer.from(r.data_json).toString("utf8") : "{}"), fields, pages: r.pages ?? 0, truncated: !!r.truncated, reader: r.reader ?? "" };
   }
+  /**
+   * Checks each sentence of an answer against the passages it was written from. Passages are strings, numbered
+   * 1, 2, ... in order, or objects (or search hits) with text and, optionally, n (the number the answer cites) and source.
+   * Sentences that state no fact are left out. Put the result in the end metadata with setMetadata("claims", check).
+   */
+  async checkClaims(answer: string, passages: (string | { text: string; n?: number; source?: string; metadata?: Record<string, unknown> })[], o: { model?: string } = {}): Promise<ClaimCheck> {
+    const items = passages.map((p, i) => typeof p === "string" ? { n: i + 1, text: p, source: "" }
+      : { n: p.n ?? i + 1, text: p.text ?? "", source: String(p.source ?? p.metadata?.source ?? "") });
+    let r: any;
+    try {
+      r = await call("CheckClaims", { invocation_id: invocationId(), answer, passages: items, model: o.model ?? "" });
+    } catch (e: any) {
+      if (e?.name === "QuotaExceeded") throw new ModelError("budget_exceeded", e.message, false);
+      if (["UNAVAILABLE", "NOT_FOUND", "INTERNAL"].includes(e?.code)) throw new ModelError("check_failed", e.message, e.code === "UNAVAILABLE");
+      throw e;
+    }
+    return {
+      claims: (r.claims ?? []).map((c: any) => ({ text: c.text, verdict: c.verdict, cites: c.cites ?? [], passage: c.passage || null, quote: c.quote ?? "", reason: c.reason ?? "" })),
+      confidence: r.has_confidence ? r.confidence : null, note: r.note ?? "",
+    };
+  }
   readonly tables = { /** Writes several documents, all or none. */ transaction: (ops: TableOp[]): Promise<TableDoc[]> => tableTx(ops) };
   readonly jobs = new Jobs();
   readonly events = new Events();
   readonly sql = new SQL();
+  readonly metrics = new Metrics();
+  readonly graph = new Graph();
+  readonly corrections = new Corrections();
+  readonly loops = new Loops();
+  readonly failures = new Failures();
+  readonly provenance = new Provenance();
   readonly agents = new Agents();
+  readonly prompts = new Prompts();
+  readonly batches = new Batches();
+  readonly tokens = new Tokens();
 
   /** Declares a tool for app.models.X.run: `app.tool({ name, description, parameters }, fn)`. */
   tool = tool;

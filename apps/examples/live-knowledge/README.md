@@ -1,6 +1,6 @@
 # A help center that keeps up
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 A chat over a help center whose answers follow edits within seconds. The articles live in a PostgreSQL table and the manuals in an S3-compatible bucket (MinIO here). Edit an article, unpublish one or upload a manual, and the next answer already uses it: no waiting for the next sync.
 
@@ -21,7 +21,7 @@ A notice only says *which* document changed. The server asks the source for it, 
 | `sample/manuals/` | a first manual |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Updates within seconds](https://sandaal.github.io/ai-app-server/build/documents/#updates-within-seconds) (on the docs site from 4.4.0).
+Guide: [Updates within seconds](https://sandaal.github.io/ai-app-server/build/documents/#updates-within-seconds).
 
 ## Run it
 

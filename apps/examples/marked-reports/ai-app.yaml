@@ -1,7 +1,7 @@
 # Reports marked as made by AI (feature 66): answers streamed as they are
 # written, pages the model lays out, and PDF reports all carry a signed
 # record, and the PDFs a C2PA manifest that any C2PA tool reads. Anyone can
-# check content at /provenance/verify. Needs AI App Server 4.4.0.
+# check content at /provenance/verify. Needs AI App Server 4.5.0.
 app: marked-reports
 version: "1"
 models:

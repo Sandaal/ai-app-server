@@ -1,6 +1,6 @@
 # Plan a budget together
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 The model drafts a store's budget for next quarter as a page: a heading, what to decide, a calculator for staff costs, and open questions. The team saves it and changes it together in the browser:
 
@@ -15,7 +15,7 @@ The model drafts a store's budget for next quarter as a page: a heading, what to
 | `handlers.py` | asks the model for the page from the store's numbers; keeps the plan the calculator's button sends |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Generated pages → Calculators](https://sandaal.github.io/ai-app-server/build/pages/#calculators) and [Change a page together](https://sandaal.github.io/ai-app-server/build/pages/#together) (on the docs site from 4.4.0).
+Guide: [Generated pages → Calculators](https://sandaal.github.io/ai-app-server/build/pages/#calculators) and [Change a page together](https://sandaal.github.io/ai-app-server/build/pages/#together).
 
 ## Run it
 

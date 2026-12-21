@@ -1,0 +1,12 @@
+# The benchmark app: one embedding model and two re-rankers, all local.
+# The driver chooses the re-ranker per search, so search: rerank: isn't set.
+app: rerank-bench
+version: "1"
+models:
+  embedding: { provider: local, model: embed }
+  bge:       { provider: local, model: bge }
+  tiny:      { provider: local, model: tiny }
+rate_limit: 100000
+routes:
+  - { path: /load, handler: "handlers:load", max_body: 30MB }
+  - { path: /search, handler: "handlers:search" }

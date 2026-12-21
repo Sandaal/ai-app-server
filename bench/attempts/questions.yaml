@@ -1,0 +1,42 @@
+# Questions with one exact numeric answer, written by gen.py (seed 7).
+questions:
+  - { q: "On which day of the week was 13 March 1865? Give the number: Monday is 1 and Sunday is 7.", a: 1 }
+  - { q: "On which day of the week was 27 February 1724? Give the number: Monday is 1 and Sunday is 7.", a: 7 }
+  - { q: "On which day of the week was 12 February 1974? Give the number: Monday is 1 and Sunday is 7.", a: 2 }
+  - { q: "On which day of the week was 17 January 1998? Give the number: Monday is 1 and Sunday is 7.", a: 6 }
+  - { q: "On which day of the week was 3 January 1809? Give the number: Monday is 1 and Sunday is 7.", a: 2 }
+  - { q: "On which day of the week was 3 July 1922? Give the number: Monday is 1 and Sunday is 7.", a: 1 }
+  - { q: "On which day of the week was 18 February 1823? Give the number: Monday is 1 and Sunday is 7.", a: 2 }
+  - { q: "On which day of the week was 27 January 1917? Give the number: Monday is 1 and Sunday is 7.", a: 6 }
+  - { q: "On which day of the week was 8 February 1989? Give the number: Monday is 1 and Sunday is 7.", a: 3 }
+  - { q: "On which day of the week was 19 January 1998? Give the number: Monday is 1 and Sunday is 7.", a: 1 }
+  - { q: "On which day of the week was 2 July 1999? Give the number: Monday is 1 and Sunday is 7.", a: 5 }
+  - { q: "On which day of the week was 18 January 1813? Give the number: Monday is 1 and Sunday is 7.", a: 1 }
+  - { q: "On which day of the week was 14 May 1768? Give the number: Monday is 1 and Sunday is 7.", a: 6 }
+  - { q: "On which day of the week was 4 September 1773? Give the number: Monday is 1 and Sunday is 7.", a: 6 }
+  - { q: "On which day of the week was 18 May 1992? Give the number: Monday is 1 and Sunday is 7.", a: 1 }
+  - { q: "Compute 3961 × 205 − 709851, exactly.", a: 102154 }
+  - { q: "Compute 4078 × 481 − 202163, exactly.", a: 1759355 }
+  - { q: "Compute 9974 × 829 − 165839, exactly.", a: 8102607 }
+  - { q: "Compute 1976 × 733 − 315963, exactly.", a: 1132445 }
+  - { q: "Compute 9133 × 796 − 657549, exactly.", a: 6612319 }
+  - { q: "Compute 8005 × 895 − 429407, exactly.", a: 6735068 }
+  - { q: "Compute 8628 × 699 − 575198, exactly.", a: 5455774 }
+  - { q: "Compute 6924 × 406 − 360494, exactly.", a: 2450650 }
+  - { q: "Compute 3945 × 815 − 917710, exactly.", a: 2297465 }
+  - { q: "Compute 4999 × 183 − 702326, exactly.", a: 212491 }
+  - { q: "Compute 5919 × 637 − 619167, exactly.", a: 3151236 }
+  - { q: "Compute 6627 × 846 − 570636, exactly.", a: 5035806 }
+  - { q: "Compute 5717 × 723 − 176756, exactly.", a: 3956635 }
+  - { q: "Compute 2934 × 624 − 538433, exactly.", a: 1292383 }
+  - { q: "Compute 3702 × 875 − 458671, exactly.", a: 2780579 }
+  - { q: "How many times does the letter 'e' appear in this sentence: \"the quick brown fox jumps over the lazy dog near the riverbank every evening\"?", a: 10 }
+  - { q: "How many times does the letter 's' appear in this sentence: \"she sells seashells by the seashore and the shells she sells are surely seashells\"?", a: 17 }
+  - { q: "How many times does the letter 'p' appear in this sentence: \"peter piper picked a peck of pickled peppers from the pepper patch\"?", a: 13 }
+  - { q: "How many times does the letter 'b' appear in this sentence: \"a big black bug bit a big black bear and made the big black bear bleed\"?", a: 11 }
+  - { q: "How many times does the letter 'o' appear in this sentence: \"how much wood would a woodchuck chuck if a woodchuck could chuck wood\"?", a: 11 }
+  - { q: "How many times does the letter 'r' appear in this sentence: \"red lorry yellow lorry red lorry yellow lorry rolled along the road\"?", a: 12 }
+  - { q: "How many times does the letter 't' appear in this sentence: \"betty bought a bit of butter but the butter betty bought was bitter\"?", a: 15 }
+  - { q: "How many times does the letter 's' appear in this sentence: \"six sticky skeletons sat silently in the stuffy storeroom\"?", a: 8 }
+  - { q: "How many times does the letter 'e' appear in this sentence: \"fresh french fried fly fritters are not on the menu tonight\"?", a: 7 }
+  - { q: "How many times does the letter 'e' appear in this sentence: \"unique new york unique new york you know you need unique new york\"?", a: 8 }

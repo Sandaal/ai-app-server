@@ -1,6 +1,6 @@
 # Project status and help wanted
 
-*Updated 2026-12-16 for v4.3.0.*
+*Updated 2026-12-20 for v4.5.0.*
 
 AI App Server is built and tested by a very small team. Much of it runs on any computer and has been tested for real. Some of it is for hardware and paid services we don't have yet, such as GPU servers, DPUs, CXL memory and confidential VMs. Those parts are built and tested against **emulated hardware or fakes of the services**, and this page says exactly which ones. If you have access to that hardware, [you can help](#how-you-can-help).
 
@@ -17,6 +17,7 @@ AI App Server is built and tested by a very small team. Much of it runs on any c
 | 4.1 | v4.1.0 | Production gaps closed (data lifecycle, step-up sign-in, field and row policies, object storage, OCR, signed releases and SBOMs, checks against real Azure services); the first long-term-support line | Released (LTS proposed) |
 | 4.2 | v4.2.0 | Support for an AI management system (ISO/IEC 42001): AI system descriptions and impact assessments checked on deploy, the register, signed evidence bundles, concern reporting, opt-in content capture, live quality monitoring | Released |
 | 4.3 | v4.3.0 | A home page, and Admin to manage the server and its apps in a browser; usage, cost and budgets by person and team; reasoning effort | Released |
+| 4.5 | v4.5.0 | Promises that can't be forgotten (loops, with owners, deadlines and proof); a complete family-practice example; agents that learn and remember (skills from solved work, memory by meaning, prompt tuning with live trials); claims checked against sources; provenance marks and picture watermarks; live voice and video; generated pages; approved metrics and charts; safe rollouts, autoscaling workers, data residency with bursting, fleets of sites; a key per customer organization | Released. Most new features are built and tested here, but not yet tried by an outside user |
 
 ## What "tested" means here
 
@@ -34,6 +35,8 @@ Every push runs the full test suite with the race detector on Linux. Release tag
 | All ten blueprints, from `aiapp new` to a correct answer | Real local models (Ollama `llama3.2:3b`, `nomic-embed-text`) on an 8-core desktop |
 | Linux, macOS and Windows builds; Docker; Kubernetes (Helm) | CI, plus container and Helm restart tests that keep the data |
 | AI governance (v4.2): `ai_system` and governance, impact assessments, the register, signed evidence bundles and their verification, concerns, content capture, live quality monitoring and its alerts | End to end with a real server and Python apps (48 checks), with an OpenAI-compatible stand-in for the model and the judge; Prime Health's nine agents deploy with their descriptions and assessments |
+| Live checks on Azure OpenAI (v4.5) | With `gpt-5.4-mini`, `text-embedding-3-small` and the realtime model: the Responses API with tools and effort; memory recalled by meaning and summarized into facts; a model choosing skills for free-text requests; live voice; prompt tuning started by a quality alert, with a live trial; provenance on streamed answers, pages and PDFs, read by an outside C2PA tool |
+| Everything else new in v4.5 | End-to-end tests with real servers and Python and JavaScript apps, with stand-ins for models where the run must repeat. Picture watermarks were measured on four public-domain photos and eight charts and screenshots |
 | The home page and Admin (v4.3) | In a browser, with real apps on Linux: changing and undoing app settings, keys, secrets, server settings and a restart. The hosted Admin with a real OIDC provider (Dex). Turning on Presidio, Azure Content Safety or OCR from a form isn't tested end to end |
 | Restarts, backup and restore, version rollback | End-to-end tests on a server running all ten apps |
 | App isolation (memory, disk, files, budgets, request floods) | A misbehaving app next to a well-behaved one, on Linux |

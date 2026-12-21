@@ -1,6 +1,6 @@
 # An order desk that learns skills
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 The first time someone asks to cancel an order, a model works it out with your tools. The app proposes the run as a **skill**. Once a person approves it, later requests make the same tool calls without a model: at once, at no cost, and the same way each time.
 
@@ -13,7 +13,7 @@ The first time someone asks to cancel an order, a model works it out with your t
 | `handlers.py` | the tools, the run-or-solve-and-propose pattern, and `app.skills.handle` for free text |
 | `tests/` | tests: `aiapp test` |
 
-Guide: [Learned skills](https://sandaal.github.io/ai-app-server/build/skills/), with [Branches](https://sandaal.github.io/ai-app-server/build/skills/#branches) and [Choose a skill for a request](https://sandaal.github.io/ai-app-server/build/skills/#choose-a-skill-for-a-request) (on the docs site from 4.4.0).
+Guide: [Learned skills](https://sandaal.github.io/ai-app-server/build/skills/), with [Branches](https://sandaal.github.io/ai-app-server/build/skills/#branches) and [Choose a skill for a request](https://sandaal.github.io/ai-app-server/build/skills/#choose-a-skill-for-a-request).
 
 ## Run it
 

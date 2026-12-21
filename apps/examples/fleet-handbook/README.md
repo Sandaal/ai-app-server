@@ -1,6 +1,6 @@
 # One app, sent to every store
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 A head office writes the store handbook and runs this assistant on its own server, the fleet's **hub**. The hub sends the app to every store's server. Each store deploys it, indexes the handbook on its own machine, uses its own model key, and keeps answering when the link to head office is down. A new version of the handbook reaches every store at its next sync.
 
@@ -10,7 +10,7 @@ A head office writes the store handbook and runs this assistant on its own serve
 | `handbook/` | returns, opening the store, safety |
 | `tests/` | tests: `aiapp test`, the same on the hub and on every store |
 
-Guide: [Many sites, one view → Send apps](https://sandaal.github.io/ai-app-server/operate/fleet/#send-apps) (on the docs site from 4.4.0).
+Guide: [Many sites, one view → Send apps](https://sandaal.github.io/ai-app-server/operate/fleet/#send-apps).
 
 ## Run it
 

@@ -1,6 +1,6 @@
 # Live video: a site-safety camera
 
-> **Needs AI App Server 4.4.0**, which isn't released yet.
+> **Needs AI App Server 4.5.0** or later.
 
 Share a camera or a screen from the browser. A model that reads pictures looks at it, about once a second:
 
@@ -9,7 +9,7 @@ Share a camera or a screen from the browser. A model that reads pictures looks a
 - **Guardrails:** questions and answers pass them. This example refuses to identify people.
 - **Records:** each session is audited. Questions, answers and alerts are kept, with the picture each alert was raised on (`keep: transcript`).
 
-Guide: [Live video](https://sandaal.github.io/ai-app-server/build/video/) (on the docs site from 4.4.0).
+Guide: [Live video](https://sandaal.github.io/ai-app-server/build/video/).
 
 ## Run it
 

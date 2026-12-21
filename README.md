@@ -27,7 +27,20 @@ cd hr-bot && aiapp source add ./policies/            # your documents
 aiapp deploy                                         # live: chat with citations at /apps/hr-bot/
 ```
 
-## New in v4.3: manage it in a browser
+## New in v4.5: agents that learn, remember and show their work
+
+Two more things in v4.5. **Promises that can't be forgotten**: a referral, a refund or a call back gets an owner, a deadline and the proof that closes it, is chased when nobody moves it, and survives restarts ([Loops](https://sandaal.github.io/ai-app-server/build/loops/)). And **[Nine Oaks](https://github.com/Sandaal/ai-app-server/tree/main/apps/nine-oaks)**, a complete example for a family practice with seven offices: an AI front desk by message, text or call whose bookings code checks, a fax inbox, claims in X12, a workspace for every role, and a simulated week against a plain agent with the results published.
+
+Most AI apps answer the same way on day one hundred as on day one. In v4.5, apps get better at your work, and people approve new skills and prompts before they run:
+- **Learn skills from solved work:** a task the model solved once becomes a tested routine that runs without a model, once a person approves it. A model picks the right skill for a free-text request, or none.
+- **Remember each person:** memory found by meaning, and conversations summarized into lasting facts people can see and delete.
+- **Propose better prompts:** when live quality drops, a tuning run writes a better prompt, checks it on cases kept apart, and can try it on real requests before anyone approves.
+- **Show proof:** claims checked against their sources; signed records on streamed answers; C2PA in PDF and Office files; watermarks in photos.
+- **Also new:** live voice and video, generated pages people change together, approved metrics and charts, safe rollouts, autoscaling workers, data that stays home with cloud bursting, fleets of sites, and a key per customer organization.
+
+**[Watch the walkthrough: agents that learn](https://sandaal.github.io/ai-app-server/videos/#9-agents-that-learn)**
+
+## Also new in v4.3: manage it in a browser
 
 <img src="docs/assets/console/server.png" alt="Admin: your server and apps on the left, their features with their state in the middle, actions on the right" width="820">
 
@@ -201,7 +214,7 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 
 ## Project status and help wanted
 
-**v4.3** is the current release, adding a home page and Admin, to manage the server and its apps in a browser, with costs and budgets by person and team; **v4.1** is the first long-term-support line (proposed). The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Azure Blob, AI Search, Document Intelligence, Content Safety, Key Vault and Entra ID sign-in are tested against the real services; most other hosted model providers and services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
+**v4.5** is the current release, adding agents that learn skills, remember people and propose better prompts, with people in charge, proof of origin for what they make, and safer operations; most of its new features are tested here but not yet by an outside user. **v4.3** added a home page and Admin, with costs and budgets by person and team; **v4.1** is the first long-term-support line (proposed). The single-server platform, the ten blueprints, local models on CPU and clusters are tested on real systems. The **agent mesh**, new in v4.0, is a preview: tested end to end with real workers and a real model, benchmarked on Azure, and running there as Prime Health. The newest features, for GPUs, BlueField DPUs, CXL memory and SEV-SNP/TDX confidential VMs, are **in preview**: built, but tested only on emulated hardware so far. Azure Blob, AI Search, Document Intelligence, Content Safety, Key Vault and Entra ID sign-in are tested against the real services; most other hosted model providers and services are tested against fakes of their APIs. **[Project status](https://sandaal.github.io/ai-app-server/status/)** lists exactly what was tested how.
 
 🙌 **Have that hardware, or cloud credits?** [Open a hardware offer](https://github.com/Sandaal/ai-app-server/issues/new?template=hardware-offer.yml). Remote access for a few days helps verify a feature for everyone.
 

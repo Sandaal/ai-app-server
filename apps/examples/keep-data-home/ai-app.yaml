@@ -1,6 +1,6 @@
 # An HR assistant whose model calls stay on your own machines when they hold
 # personal data, and may use a hosted model when they don't (needs AI App
-# Server 4.4.0). The rules are the server's, in gateway.yaml (see the one in
+# Server 4.5.0). The rules are the server's, in gateway.yaml (see the one in
 # this folder): the app only names the shared model.
 app: keep-data-home
 version: "1"

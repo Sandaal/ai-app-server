@@ -20,13 +20,14 @@ guardrails:
 
 | Guardrail | Stage | What it does | Settings |
 |---|---|---|---|
-| `pii-redaction` | model calls | redacts emails, phone numbers, card numbers (Luhn-checked), US SSNs and IP addresses in everything sent to a model provider | |
+| `pii-redaction` | model calls | redacts emails, phone numbers, card numbers (Luhn-checked), US SSNs and IP addresses in everything sent to a model provider. To put values back for some roles, use [tokens](../operate/data-lifecycle.md#tokens) instead | |
 | `output-pii` | output | redacts the same in answers, also while streaming | |
 | `prompt-injection` | input | refuses attempts to override the instructions | `threshold` (default 3; lower is stricter) |
 | `blocked-topics` | input (or `stage: output` / `both`) | refuses subjects by keyword or pattern | `topics: [{name, keywords, patterns}]` |
 | `max-input` | input | refuses requests with too much text | `chars` |
 | `citations-required` | output | withholds answers that cite no document | `routes` |
 | `presidio` | input (or `output` / `both`) | redacts **names, places** and other entities with Microsoft Presidio | `entities`, `score`, `language`, `model` |
+| `toxicity` | input and output | blocks hate, harassment and threats (and, if asked, sexual content, self-harm and swearing) with a built-in check; no outside service ([below](#toxicity)) | `categories`, `model`, `severity` |
 | `azure-content-safety` | input and output | blocks hate, self-harm, sexual and violent content with Azure AI Content Safety; optional Prompt Shields | `severity`, `categories`, `prompt_shields`, `blocklists`, `endpoint`, `api_key_env` |
 
 **Common settings on any guardrail:** `routes: [/chat]` (only these routes), `message:` (what the caller sees when blocked), `stage: input|output|both`, `dry_run: true`, `on_error: allow` (default is to refuse when a guardrail itself fails).
@@ -46,6 +47,25 @@ guardrails:
 ```
 
 "Please ask Maria Garcia in Seattle to call back" becomes "Please ask [PERSON] in [LOCATION] to call back".
+
+## Toxicity, without an outside service { #toxicity }
+
+```yaml
+guardrails:
+  - toxicity                                    # hate, harassment and threats
+  - toxicity:
+      categories: [hate, harassment, threat, sexual, self_harm, profanity]
+      model: judge                              # optional: one of the app's models also grades the text
+      severity: 2                               # with model: block at this grade or above (1 to 3, default 2)
+      message: "Let's keep it kind."
+```
+
+- **The word check** runs on every request and costs nothing. It finds slurs, swearing, insults aimed at the reader ("you are an idiot"), threats ("I will hurt you") and talk of self-harm, also when letters are swapped for digits or symbols, repeated, or spaced out (`k1ll`, `fuuuck`, `f.u.c.k`). Its slurs and swear words are stored as hashes, not as text. It knows **English** only. It doesn't understand context: a quote of an insult is blocked like the insult, and a polite put-down gets through.
+- **With `model:`**, text that passes the word check goes to one of the app's models with a fixed rubric. The model grades each category from 0 to 3, and a grade at `severity` or above blocks. Any model works, including a [local one](../install/local-models.md), so nothing has to leave your servers. That's one more model call for each request and answer checked. Its tokens show in the model metrics, not in the app's budget.
+- **Self-harm** isn't checked unless you list it. An app that does may want to answer with help rather than refuse: set `message:` to point people to it.
+- Every block is in the audit log with its category (`toxicity (word check): harassment`), never with the text.
+
+For many languages, or images, use Azure AI Content Safety (below) or your own [guardrail in Python](#write-your-own-in-python).
 
 ## Azure AI Content Safety
 
