@@ -12,7 +12,7 @@ Vector search, memory, jobs, a model gateway, guardrails, sign-in and audit are 
 [![Platforms](https://img.shields.io/badge/runs%20on-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Docker%20%7C%20Kubernetes-00b8d4)](https://sandaal.github.io/ai-app-server/install/)
 [![SDK license](https://img.shields.io/badge/SDKs%20%26%20examples-Apache%202.0-green)](LICENSE)
 
-**[Documentation](https://sandaal.github.io/ai-app-server/)** · **[Quickstart](https://sandaal.github.io/ai-app-server/get-started/quickstart/)** · **[Download](https://github.com/Sandaal/ai-app-server/releases/latest)** · **[Project status](https://sandaal.github.io/ai-app-server/status/)**
+**[Documentation](https://sandaal.github.io/ai-app-server/)** · **[Quickstart](https://sandaal.github.io/ai-app-server/get-started/quickstart/)** · **[Download](https://github.com/Sandaal/ai-app-server/releases/latest)** · **[Every feature](Features.md)** · **[Project status](https://sandaal.github.io/ai-app-server/status/)**
 
 </div>
 
@@ -124,6 +124,8 @@ An AI demo takes a day. The production app takes months, because the model call 
 
 You write only what makes your app different: settings, plus Python or JavaScript handlers when you need them.
 
+**[Every feature, by category](Features.md)**: about 220 features in 17 sections, each with the release that added it, and what's still a preview.
+
 ## What it replaces on Azure, AWS and Google Cloud
 
 An AI app built from cloud services uses one service for each job in the table below. With AI App Server, each of these jobs is done by the server, so you run one program on one VM or container instead of wiring the services together.
@@ -228,5 +230,6 @@ Kubernetes (Helm) and Azure (`azd`) templates are in [`deploy/`](deploy/). The V
 | [`bench/`](bench/) | The agent mesh benchmark: Prime Health on the usual stack, the driver, and the published results |
 | [`schema/`](schema/) | JSON Schema for `ai-app.yaml`, for editor checks |
 | [`docs/`](docs/) | Source of the [documentation site](https://sandaal.github.io/ai-app-server/) |
+| [`Features.md`](Features.md) | Every feature, by category, updated with each release |
 
 The server itself is distributed as binaries and a Docker image, and is free to use. The SDKs, example apps and templates here are licensed under the [Apache License 2.0](LICENSE). Films are on the official [YouTube channel](https://www.youtube.com/channel/UCP6IFZgucQqyAQYKiLsoYOQ). Questions and ideas are welcome in [Discussions](https://github.com/Sandaal/ai-app-server/discussions), and bug reports as [issues](https://github.com/Sandaal/ai-app-server/issues); for security issues see [SECURITY.md](SECURITY.md).
