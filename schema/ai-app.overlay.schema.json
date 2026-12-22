@@ -2334,6 +2334,34 @@
       "description": "Event topics with retention.",
       "type": "object"
     },
+    "try_as": {
+      "description": "Demo people to try the app as, on the server's own machine: name, label, roles, claims. A page sends try:NAME instead of an API key; the server accepts it only from a browser it has allowed (aiapp try).",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "claims": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
     "ui": {
       "description": "A built-in page at /apps/APP/ (chat-widget, extract-widget, ...) or a folder of static files.",
       "type": "string"
