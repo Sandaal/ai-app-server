@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/favicon.svg" alt="AI App Server logo" width="96">
+
 # AI App Server
 
 ### Ship AI apps, not infrastructure.

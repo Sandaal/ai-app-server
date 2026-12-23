@@ -34,7 +34,7 @@ theme:
       toggle: { icon: material/weather-sunny, name: Light mode }
   icon:
     repo: fontawesome/brands/github
-    logo: material/robot-happy-outline
+  logo: assets/logo-white.svg
   favicon: assets/favicon.svg
 
 extra:
